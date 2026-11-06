@@ -1,0 +1,109 @@
+"""
+[2단계] 관절 좌표(npz) → 학습용 데이터셋 (30프레임 윈도우)
+
+제공 코드 p2_create_dataset.py 와 같은 점
+  - SEQ_LENGTH=30, STRIDE=15, VAL_RATIO=0.2, SEED=42
+  - **영상 단위로** train/val 분리 (같은 영상의 윈도우가 train과 val에 섞이지 않게 → 부정행위 방지)
+달라진 점
+  - test셋 추가: data/test_keypoints/<동작>/ 의 영상은 test로만 쓴다 (학습·모델 선택에 절대 사용 안 함)
+  - 사람이 안 잡힌 프레임: 짧으면 보간, 길면 구간 분리 (common.fill_gaps)
+    → 제공 코드는 NaN이 있으면 에러, 빠진 프레임은 그냥 이어 붙였음
+  - 윈도우마다 '어느 영상에서 왔는지'(video id)를 같이 저장
+    → 테스트에서 영상 단위 정확도 계산, 가설 2(라벨 영상 수 10/5/3개) 실험에 사용
+  - 데이터셋 요약을 results/dataset_summary.json 에 저장 (보고서의 데이터셋 표)
+
+출력 (data/dataset/):
+  X_{train,val,test}.npy  (N, 30, 99)   y_*.npy (N,)   g_*.npy (N,) = video id
+  labels.json   videos.json (video id → 이름/동작/split)
+"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from common import DATA_DIR, RESULTS_DIR, SEQ_LENGTH, STRIDE, list_class_dirs, video_to_windows
+
+VAL_RATIO = 0.2
+SEED = 42
+
+
+def split_videos(paths, rng):
+    """제공 코드 split_video_paths 와 같은 방식 (영상 목록을 섞은 뒤 20%를 val로)"""
+    paths = list(paths)
+    rng.shuffle(paths)
+    if len(paths) < 2:
+        raise ValueError("동작마다 영상이 최소 2개 있어야 train/val로 나눌 수 있습니다.")
+    n_val = min(max(1, round(len(paths) * VAL_RATIO)), len(paths) - 1)
+    return paths[n_val:], paths[:n_val]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", default=str(DATA_DIR))
+    ap.add_argument("--results-dir", default=str(RESULTS_DIR))
+    args = ap.parse_args()
+    data_dir, results_dir = Path(args.data_dir), Path(args.results_dir)
+    out_dir = data_dir / "dataset"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    class_dirs = list_class_dirs(data_dir / "raw_keypoints")
+    if not class_dirs:
+        raise SystemExit(f"동작 폴더가 없습니다: {data_dir / 'raw_keypoints'}  (먼저 s1 실행)")
+    labels = {d.name: i for i, d in enumerate(class_dirs)}
+    rng = np.random.default_rng(SEED)
+
+    buckets = {s: {"X": [], "y": [], "g": []} for s in ("train", "val", "test")}
+    videos, summary = [], {"labels": labels, "seq_length": SEQ_LENGTH, "stride": STRIDE,
+                           "val_ratio": VAL_RATIO, "seed": SEED, "classes": {}}
+
+    def add(path, split, label, action):
+        X, st = video_to_windows(path)
+        vid = len(videos)
+        videos.append(dict(id=vid, name=path.stem, action=action, split=split, **st))
+        if len(X) == 0:
+            print(f"  ⚠ 건너뜀 (사용 가능한 30프레임 구간 없음): {split}/{action}/{path.name}")
+            return
+        buckets[split]["X"].append(X)
+        buckets[split]["y"].append(np.full(len(X), label, np.int64))
+        buckets[split]["g"].append(np.full(len(X), vid, np.int64))
+
+    for d in class_dirs:
+        label = labels[d.name]
+        train_paths, val_paths = split_videos(sorted(d.glob("*.npz")), rng)
+        test_dir = data_dir / "test_keypoints" / d.name
+        test_paths = sorted(test_dir.glob("*.npz")) if test_dir.exists() else []
+        for split, paths in (("train", train_paths), ("val", val_paths), ("test", test_paths)):
+            for p in paths:
+                add(p, split, label, d.name)
+        summary["classes"][d.name] = {
+            s: {"videos": sum(1 for v in videos if v["action"] == d.name and v["split"] == s),
+                "windows": int(sum(v["windows"] for v in videos if v["action"] == d.name and v["split"] == s))}
+            for s in ("train", "val", "test")}
+        c = summary["classes"][d.name]
+        print(f"{d.name:15s} train {c['train']['videos']:2d}영상/{c['train']['windows']:4d}윈도우 | "
+              f"val {c['val']['videos']:2d}/{c['val']['windows']:4d} | test {c['test']['videos']:2d}/{c['test']['windows']:4d}")
+        if not test_paths:
+            print(f"  ⚠ {d.name}: test 영상이 없습니다 (data/test_videos/{d.name}/)")
+
+    for s, b in buckets.items():
+        X = np.concatenate(b["X"]) if b["X"] else np.zeros((0, SEQ_LENGTH, 99), np.float32)
+        y = np.concatenate(b["y"]) if b["y"] else np.zeros(0, np.int64)
+        g = np.concatenate(b["g"]) if b["g"] else np.zeros(0, np.int64)
+        np.save(out_dir / f"X_{s}.npy", X.astype(np.float32))
+        np.save(out_dir / f"y_{s}.npy", y)
+        np.save(out_dir / f"g_{s}.npy", g)
+        summary[f"n_{s}"] = int(len(X))
+
+    with open(out_dir / "labels.json", "w", encoding="utf-8") as f:
+        json.dump(labels, f, indent=2, ensure_ascii=False)
+    with open(out_dir / "videos.json", "w", encoding="utf-8") as f:
+        json.dump(videos, f, indent=2, ensure_ascii=False)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    with open(results_dir / "dataset_summary.json", "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2, ensure_ascii=False)
+    print(f"\n저장: {out_dir}  (train {summary['n_train']}, val {summary['n_val']}, test {summary['n_test']} 윈도우)")
+
+
+if __name__ == "__main__":
+    main()
