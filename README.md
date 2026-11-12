@@ -24,8 +24,8 @@ checkpoints/           학습된 모델
 
 ## 실행 순서
 ```bash
-cd final_project/scripts
-PY=../../../.venv/bin/python
+cd scripts
+PY=../../.venv/bin/python   # AI_ML_UnityProject/.venv
 
 $PY s1_extract_keypoints.py                 # 1. 영상 → 관절 좌표
 $PY s2_build_dataset.py                     # 2. 데이터셋 만들기
