@@ -25,6 +25,14 @@
 - `environment.yml`에 **PyTorch가 빠져 있음.**
 - `ex2_mnist.py`는 별도 과제(MNIST)용이라 이 프로젝트와 무관.
 
+## 11주차 추가 내용 (PPT 59~70쪽)
+- **p1_2_post_processing.py** (새로 받은 파일, 원본: `AI_ML_UnityProject/AI_ML_Python_Final/final_project/scripts/`): raw 관절 좌표의 높이를 보정해 발을 바닥(y=0)에 세우고, `data/processed/`에 `_raw.npy`, `_target.npy`, Unity용 `_target.csv` 저장.
+  → 이 파일을 개선하는 건 **별도 과제** (`5undura/MotionPostProcessing`). 거기서 만든 후처리를 이 프로젝트 입력에도 쓸 수 있음 (raw vs 후처리 입력 비교 실험 가능).
+- **Unity로 결과 보여주기** (Apply the Results): Unity 프로젝트(`AI_ML_UnityProject/AI_ML_Unity_Final/UnityProject`, 씬 `Assets/Scenes/BlazePose`)에서
+  1) 프로젝트 설정 → 2) Play 모드에서 모션 CSV 갱신 → 3) 리깅된 캐릭터로 모션 시각화 → 4) 시연 영상 녹화.
+  교수님 말로는 현재 버전에 큰 문제 없음. 시연 영상에 Unity 캐릭터 + 예측 동작 이름을 함께 보여주면 좋음.
+- Unity 프로젝트는 용량이 커서(약 340MB) git에 올리지 않음.
+
 ## 작업 규칙
 - **원본 제공 파일은 수정하지 말고**, 고친 버전은 새 파일로 만든다.
 - 단계마다 git 커밋한다. 저장소는 비공개(private).
