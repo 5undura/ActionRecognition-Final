@@ -25,6 +25,20 @@
 - `environment.yml`에 **PyTorch가 빠져 있음.**
 - `ex2_mnist.py`는 별도 과제(MNIST)용이라 이 프로젝트와 무관.
 
+## 보고서 원칙 (교수님 강조, 2026-11-19)
+- 모델 구조 분석만이 아니라 **학습 과정 자체를 바꾼 실험**(손실 함수, 학습률·스케줄, 옵티마이저 등)도 중요하다.
+- 각 변경은 **특정 실험으로 before → after를 보여주며** 설명한다: 같은 데이터·분할·시드, **한 번에 하나만** 바꾸고, 학습 곡선과 test 결과를 나란히.
+
+### 실험 D: 학습 과정 바꾸기 (B의 LSTM을 기준으로, 하나씩)
+| 바꾸는 것 | before | after | 확인할 것 |
+|---|---|---|---|
+| 학습률 | Adam 1e-3 고정 | 3e-4 / 3e-3, 또는 OneCycle·cosine 스케줄 | 수렴 속도, 최종 val/test, loss 곡선 흔들림 |
+| 손실 함수 | CrossEntropy | + label smoothing 0.1 / 클래스 가중치 | 과신(틀린 답 확신도), 클래스 불균형 |
+| 정규화·과적합 | 없음 | dropout·weight decay·early stopping | train-val 차이(과적합) |
+| 입력 전처리 | raw 좌표 | 몸 크기 정규화, 속도(프레임 차이) 추가, MotionPostProcessing 후처리 좌표 | 다른 사람·거리에서 찍은 test 영상 성능 |
+| 데이터 증강 | 없음 | 좌우 반전, 작은 회전·잡음, 속도 변화 | 라벨 영상이 적을 때(가설 2) |
+→ `s3_train.py`에 옵션으로 추가해서 결과를 `results/<tag>/`에 자동 저장 (아직 미구현)
+
 ## 11주차 추가 내용 (PPT 59~70쪽)
 - **p1_2_post_processing.py** (새로 받은 파일, 원본: `AI_ML_UnityProject/AI_ML_Python_Final/final_project/scripts/`): raw 관절 좌표의 높이를 보정해 발을 바닥(y=0)에 세우고, `data/processed/`에 `_raw.npy`, `_target.npy`, Unity용 `_target.csv` 저장.
   → 이 파일을 개선하는 건 **별도 과제** (`5undura/MotionPostProcessing`). 거기서 만든 후처리를 이 프로젝트 입력에도 쓸 수 있음 (raw vs 후처리 입력 비교 실험 가능).
