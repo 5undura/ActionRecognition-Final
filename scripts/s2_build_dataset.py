@@ -42,13 +42,15 @@ def split_videos(paths, rng):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=str(DATA_DIR))
+    ap.add_argument("--keep-excluded", action="store_true",
+                    help="sources.csv의 use=no 영상도 포함 (데이터 정리 전·후 비교용) → data/dataset<sfx>_all")
     ap.add_argument("--source", choices=["raw", "provided", "ours"], default="raw",
                     help="실험 3: 어떤 키포인트로 만들지. raw=원본, provided=제공 후처리, ours=내 후처리 (s1b 먼저)")
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     args = ap.parse_args()
     data_dir, results_dir = Path(args.data_dir), Path(args.results_dir)
     sfx = "" if args.source == "raw" else f"_{args.source}"
-    out_dir = data_dir / f"dataset{sfx}"
+    out_dir = data_dir / (f"dataset{sfx}" + ("_all" if args.keep_excluded else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     class_dirs = list_class_dirs(data_dir / f"raw_keypoints{sfx}")
@@ -73,11 +75,23 @@ def main():
         buckets[split]["g"].append(np.full(len(X), vid, np.int64))
         buckets[split]["m"].append(window_motion(X))
 
+    # sources.csv에서 use=no 로 표시한 영상은 뺀다 (예: 화면에 두 사람이라 엉뚱한 사람을 추적한 영상)
+    excluded = set()
+    src = Path(__file__).resolve().parent.parent / "sources.csv"
+    if src.exists():
+        import csv
+        excluded = {r["video_id"] for r in csv.DictReader(open(src, encoding="utf-8")) if r.get("use", "yes") == "no"}
+    if args.keep_excluded:
+        excluded = set()
+
+    def keep(p):
+        return p.stem.rsplit("_", 1)[0] not in excluded
+
     for d in class_dirs:
         label = labels[d.name]
-        train_paths, val_paths = split_videos(sorted(d.glob("*.npz")), rng)
+        train_paths, val_paths = split_videos(sorted(p for p in d.glob("*.npz") if keep(p)), rng)
         test_dir = data_dir / f"test_keypoints{sfx}" / d.name
-        test_paths = sorted(test_dir.glob("*.npz")) if test_dir.exists() else []
+        test_paths = sorted(p for p in test_dir.glob("*.npz") if keep(p)) if test_dir.exists() else []
         for split, paths in (("train", train_paths), ("val", val_paths), ("test", test_paths)):
             for p in paths:
                 add(p, split, label, d.name)

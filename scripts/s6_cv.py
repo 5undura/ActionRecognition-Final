@@ -101,11 +101,15 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--kick-filter", type=float, default=None,
                     help="학습 윈도우 중 발목이 엉덩이 기준 이 높이[m]보다 높이 올라간 것만 사용 (평가 윈도우는 그대로)")
+    ap.add_argument("--train-videos", type=int, default=None,
+                    help="E9: 겹마다 클래스당 학습 영상을 이 개수만 무작위로 사용 (영상 수 학습 곡선)")
     ap.add_argument("--normalize", action="store_true")
     ap.add_argument("--class-weight", action="store_true")
     ap.add_argument("--mirror", action="store_true")
     ap.add_argument("--dropout", type=float, default=0.0)
     ap.add_argument("--weight-decay", type=float, default=0.0)
+    ap.add_argument("--eval-used-only", action="store_true",
+                    help="sources.csv에서 use=no인 영상은 평가에서 뺌 (학습에는 남음). 데이터 정리 전·후를 같은 영상으로 비교할 때")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     a = ap.parse_args()
@@ -121,6 +125,10 @@ def main():
         X = normalize_windows(X)
     kick = kick_score(np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")]))  # 정규화 전 좌표로 판정
     fold = make_folds(videos)
+    excluded = {r["video_id"] for r in csv.DictReader(open(FINAL_ROOT / "sources.csv", encoding="utf-8"))
+                if r.get("use", "yes") == "no"} if a.eval_used_only else set()
+    evalable = {v["id"] for v in videos if v["name"].rsplit("_", 1)[0] not in excluded}
+    ev = np.array([int(v) in evalable for v in g])
     fvec = np.array([fold[int(v)] for v in g])
     n_cls = len(names)
     device = torch.device("cpu")
@@ -130,23 +138,30 @@ def main():
         P = np.zeros((len(X), n_cls), np.float32)
         for f in sorted(set(fold.values())):
             tr, te = fvec != f, fvec == f
+            if a.train_videos:
+                rng = np.random.default_rng(seed * 100 + f)
+                keep_v = []
+                for c in range(n_cls):
+                    vids = np.unique(g[tr & (y == c)])
+                    keep_v += list(rng.choice(vids, min(a.train_videos, len(vids)), replace=False))
+                tr = tr & np.isin(g, keep_v)
             if a.kick_filter is not None:
                 tr = tr & (kick > a.kick_filter)
             P[te] = train_eval(X[tr], y[tr], X[te], n_cls, a, seed, device)
         pred = P.argmax(1)
-        rec = [float((pred[y == c] == c).mean()) for c in range(n_cls)]
+        rec = [float((pred[ev & (y == c)] == c).mean()) for c in range(n_cls)]
         vt, vp, vpk = [], [], []
-        for vid in np.unique(g):
+        for vid in np.unique(g[ev]):
             m = g == vid
             vt.append(int(y[m][0]))
             vp.append(int(P[m].mean(0).argmax()))
             mk = m & (kick > -0.4)
             vpk.append(int(P[mk].mean(0).argmax()) if mk.any() else vp[-1])
-        runs.append(dict(seed=seed, bal_acc=float(np.mean(rec)), window_acc=float((pred == y).mean()),
+        runs.append(dict(seed=seed, bal_acc=float(np.mean(rec)), window_acc=float((pred[ev] == y[ev]).mean()),
                          video_acc=float(np.mean(np.array(vt) == np.array(vp))),
                          video_acc_kick=float(np.mean(np.array(vt) == np.array(vpk))),
                          **{f"recall_{names[c]}": rec[c] for c in range(n_cls)},
-                         wrong_videos=[videos_by_id(videos, int(v))["name"] for v, t, p in zip(np.unique(g), vt, vp) if t != p]))
+                         wrong_videos=[videos_by_id(videos, int(v))["name"] for v, t, p in zip(np.unique(g[ev]), vt, vp) if t != p]))
         print(f"[{a.tag}] seed {seed}: bal_acc {runs[-1]['bal_acc']:.3f} | video {runs[-1]['video_acc']:.3f} | "
               + " ".join(f"{n[:5]} {r:.2f}" for n, r in zip(names, rec)))
 
@@ -157,7 +172,7 @@ def main():
     json.dump(dict(tag=a.tag, desc=a.desc, args=vars(a), folds={v["name"]: fold[v["id"]] for v in videos},
                    runs=runs, summary=summ), open(out / f"{a.tag}.json", "w"), indent=1, ensure_ascii=False)
     rows = [json.load(open(p)) for p in sorted(out.glob("*.json"))]
-    md = ["| 실험 | 바꾼 것 | balanced acc | 영상 정확도 (16) | " + " | ".join(f"재현율 {n}" for n in names) + " |",
+    md = ["| 실험 | 바꾼 것 | balanced acc | 영상 정확도 | " + " | ".join(f"재현율 {n}" for n in names) + " |",
           "|---" * (4 + n_cls) + "|"]
     for r in rows:
         s = r["summary"]

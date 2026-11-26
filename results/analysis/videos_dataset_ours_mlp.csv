@@ -1,0 +1,17 @@
+video,action,windows,kick_pct,yaw_med,yaw_iqr,acc,acc_kick,predicted_most
+aWjz5NgzhTw_39-63.0,front_kick,47,23,23,3,0.11,0.0,tornado_kick
+vFVL81miTgQ_91-107.0,front_kick,24,0,57,1,0.0,,tornado_kick
+lq5NkYgVprQ_261-290.0,front_kick,56,57,36,90,0.04,0.0,roundhouse_kick
+Fm79KIjEWnk_77-125.0,front_kick,95,16,20,49,0.28,0.4,tornado_kick
+D01r29wCzwI_265-355.0,front_kick,178,21,13,17,0.12,0.11,roundhouse_kick
+jmZgJXwHNQY_107-120.0,front_kick,20,95,17,57,0.0,0.0,tornado_kick
+rERjXT_2xTo_54-79.0,roundhouse_kick,49,67,20,57,0.45,0.67,roundhouse_kick
+CeLD84vV5S0_79-101.0,roundhouse_kick,34,0,129,16,0.0,,tornado_kick
+J787Ia8Lxy4_17-69.0,roundhouse_kick,102,17,6,22,0.5,1.0,roundhouse_kick
+mCq88uV_JpA_19-33.0,roundhouse_kick,21,14,-27,13,0.24,0.0,front_kick
+YANw1yTjDeY_222-312.0,roundhouse_kick,178,31,9,21,0.97,0.91,roundhouse_kick
+oVhVn1Qm9M0_232-322.0,tornado_kick,179,17,46,93,0.3,0.43,front_kick
+RlxAAeqyAmA_38-52.0,tornado_kick,23,52,-35,85,0.74,1.0,tornado_kick
+oU3yIVx0qK0_9-99.0,tornado_kick,179,35,17,51,0.99,1.0,tornado_kick
+Y1rmsLtq96Y_186-218.0,tornado_kick,62,71,110,88,0.76,0.66,tornado_kick
+dJcLrZRc1Bc_115-150.0,tornado_kick,69,45,21,41,0.33,0.35,front_kick
