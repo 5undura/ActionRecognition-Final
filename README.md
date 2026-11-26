@@ -17,9 +17,12 @@ scripts/
   s1_extract_keypoints.py   영상 폴더 → 관절 좌표 npz (3D + 2D)
   s1b_postprocess.py        제공 후처리 / 내 후처리(motion_post.py) 입력 만들기
   s2_build_dataset.py       npz → 데이터셋 (--source raw|provided|ours)
-  models.py                 ActionMLP(제공 모델과 동일) / ActionLSTM
+  models.py                 ActionMLP(제공 모델과 동일) / ActionLSTM / ActionCNN(1D-CNN, 최종)
   s3_train.py               학습 + test 평가 (제공 p3 + 클래스 수 버그 수정, LSTM, mps)
   s6_cv.py                  채널 단위 교차검증 (주 평가)
+  s7_final.py               최종 모델 학습 + test 1회 평가 + 데모 타임라인
+  s8_demo_overlay.py        (맥북) 타임라인을 test 영상 위에 그려 데모 mp4
+  s9_figures.py             보고서 그림
   s4_demo_video.py          영상 위에 예측 동작·확률 표시 → mp4 (시연 영상)
 data/
   raw_keypoints/, test_keypoints/   키포인트 (git에 올림)
@@ -31,10 +34,28 @@ results/               실험 결과 (보고서용)
 ```bash
 cd scripts
 python s0_download_sources.py      # (맥북) 유튜브 구간 → data/raw_videos, data/test_videos
-python s1_extract_keypoints.py     # 영상 → 관절 좌표
-python s1b_postprocess.py          # 후처리 입력 만들기
+python s1_extract_keypoints.py     # 영상 → 관절 좌표 (키포인트는 저장소에 들어 있으므로 여기부터 생략 가능)
+python s1b_postprocess.py          # 후처리 입력 만들기 (비교 실험용)
 python s2_build_dataset.py --source raw
 python s2_build_dataset.py --source ours
-python s6_cv.py --tag baseline --model mlp --dataset dataset_ours   # 교차검증 → results/cv/
-python s4_demo_video.py --all-test --tag <tag>                     # 시연 영상
+
+# 교차검증 (채널 단위 5겹, 겹 배정 3가지 × 시드 3) → results/cv/
+python s6_cv.py --tag R0_mlp_raw --model mlp --dataset dataset --fold-repeats 3 --save-preds   # 베이스라인
+python s6_cv.py --tag R7_cnn_raw --model cnn --dataset dataset --fold-repeats 3 --save-preds   # 최종 설정
+
+# 최종 모델 학습 + test 8영상 평가(한 번만) + 데모 타임라인 → results/final/, checkpoints/
+python s7_final.py --tag final_cnn_raw --model cnn --dataset dataset
+python s7_final.py --tag final_mlp_raw_baseline --model mlp --dataset dataset
+
+python s9_figures.py --chain R0_mlp_raw R7_cnn_raw --base R0_mlp_raw --final R7_cnn_raw   # 그림 → results/figures/
+python s8_demo_overlay.py --tag final_cnn_raw   # (맥북, test 영상 필요) 데모 영상
 ```
+CPU에서 돌리면 `OMP_NUM_THREADS=1`을 주고 여러 개를 동시에 돌리는 편이 빠르다. 교차검증 한 번(9회 학습)은 약 15분.
+
+## 결과 요약
+| | 교차검증 발차기 윈도우 BA | test 발차기 윈도우 BA | test 영상 |
+|---|---|---|---|
+| 베이스라인 MLP + 원본 좌표 | 0.380 ± 0.022 | 0.559 ± 0.045 | 3 / 8 |
+| 최종 1D-CNN + 원본 좌표 | 0.447 ± 0.026 | 0.557 ± 0.058 | 3 / 8 |
+
+실험 과정은 `docs/process.md`, 숫자는 `docs/experiment_log.md`.
