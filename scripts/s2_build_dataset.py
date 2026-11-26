@@ -42,13 +42,16 @@ def split_videos(paths, rng):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=str(DATA_DIR))
+    ap.add_argument("--source", choices=["raw", "provided", "ours"], default="raw",
+                    help="실험 3: 어떤 키포인트로 만들지. raw=원본, provided=제공 후처리, ours=내 후처리 (s1b 먼저)")
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     args = ap.parse_args()
     data_dir, results_dir = Path(args.data_dir), Path(args.results_dir)
-    out_dir = data_dir / "dataset"
+    sfx = "" if args.source == "raw" else f"_{args.source}"
+    out_dir = data_dir / f"dataset{sfx}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    class_dirs = list_class_dirs(data_dir / "raw_keypoints")
+    class_dirs = list_class_dirs(data_dir / f"raw_keypoints{sfx}")
     if not class_dirs:
         raise SystemExit(f"동작 폴더가 없습니다: {data_dir / 'raw_keypoints'}  (먼저 s1 실행)")
     labels = {d.name: i for i, d in enumerate(class_dirs)}
@@ -73,7 +76,7 @@ def main():
     for d in class_dirs:
         label = labels[d.name]
         train_paths, val_paths = split_videos(sorted(d.glob("*.npz")), rng)
-        test_dir = data_dir / "test_keypoints" / d.name
+        test_dir = data_dir / f"test_keypoints{sfx}" / d.name
         test_paths = sorted(test_dir.glob("*.npz")) if test_dir.exists() else []
         for split, paths in (("train", train_paths), ("val", val_paths), ("test", test_paths)):
             for p in paths:
@@ -103,7 +106,7 @@ def main():
     with open(out_dir / "videos.json", "w", encoding="utf-8") as f:
         json.dump(videos, f, indent=2, ensure_ascii=False)
     results_dir.mkdir(parents=True, exist_ok=True)
-    with open(results_dir / "dataset_summary.json", "w", encoding="utf-8") as f:
+    with open(results_dir / f"dataset_summary{sfx}.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
     print(f"\n저장: {out_dir}  (train {summary['n_train']}, val {summary['n_val']}, test {summary['n_test']} 윈도우)")
 
