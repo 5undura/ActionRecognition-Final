@@ -35,7 +35,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from common import CHECKPOINT_DIR, DATA_DIR, RESULTS_DIR
+from common import normalize_windows, CHECKPOINT_DIR, DATA_DIR, RESULTS_DIR
 from models import build_model
 
 
@@ -120,6 +120,8 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--tag", default=None)
     ap.add_argument("--dataset", default="dataset", help="data/<이름> 폴더 (s2 --source 에 따라 dataset / dataset_provided / dataset_ours)")
+    ap.add_argument("--normalize", action="store_true", help="E5: 윈도우마다 몸 방향·크기 정규화 (common.normalize_windows)")
+    ap.add_argument("--class-weight", action="store_true", help="E5: 클래스별 윈도우 수에 반비례하는 손실 가중치")
     ap.add_argument("--mirror", action="store_true", help="실험 4: 좌우 반전으로 train 데이터 2배")
     ap.add_argument("--dropout", type=float, default=0.0, help="실험 4: 드롭아웃 비율")
     ap.add_argument("--weight-decay", type=float, default=0.0, help="실험 4: 가중치 감쇠 (Adam의 L2)")
@@ -157,6 +159,8 @@ def main():
     if args.train_videos:
         mask, used_train_videos = subset_train_videos(y_tr, g_tr, args.train_videos, args.seed)
         X_tr, y_tr, g_tr = X_tr[mask], y_tr[mask], g_tr[mask]
+    if args.normalize:
+        X_tr, X_va, X_te = normalize_windows(X_tr), normalize_windows(X_va), normalize_windows(X_te)
     if args.mirror:
         X_tr = np.concatenate([X_tr, mirror(X_tr)])
         y_tr, g_tr = np.concatenate([y_tr, y_tr]), np.concatenate([g_tr, g_tr])
@@ -168,7 +172,14 @@ def main():
                               generator=torch.Generator().manual_seed(args.seed))
     model = build_model(args.model, n_cls, dropout=args.dropout).to(device)
     n_params = sum(p.numel() for p in model.parameters())
-    criterion = nn.CrossEntropyLoss()
+    if args.class_weight:
+        # 많은 클래스는 덜, 적은 클래스는 더 중요하게: 가중치 = 전체 / (클래스 수 × 그 클래스 윈도우 수)
+        cnt = np.bincount(y_tr, minlength=n_cls).astype(np.float64)
+        w = torch.tensor(cnt.sum() / (n_cls * np.maximum(cnt, 1)), dtype=torch.float32, device=device)
+        print(f"class weights: {dict(zip(names, np.round(w.cpu().numpy(), 2)))}")
+        criterion = nn.CrossEntropyLoss(weight=w)
+    else:
+        criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
 
     hist, best_acc, best_epoch = [], -1.0, -1

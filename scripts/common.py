@@ -99,6 +99,26 @@ def window_motion(windows):
     return np.linalg.norm(np.diff(w, axis=1), axis=-1).mean(axis=(1, 2)).astype(np.float32)
 
 
+def normalize_windows(X):
+    """[E5 후보] 몸 방향·크기 정규화 (윈도우마다)
+    MediaPipe world 좌표는 엉덩이가 원점이지만 x·z 축은 '카메라 방향' 기준이다.
+    그래서 같은 발차기도 정면에서 찍은 영상과 옆에서 찍은 영상의 좌표가 완전히 다르다.
+    1) 회전: 윈도우 첫 프레임의 '오른쪽 엉덩이 → 왼쪽 엉덩이' 방향이 +x축이 되게 y축(수직) 기준으로 돌림
+       (첫 프레임 하나로만 정하므로 윈도우 안에서 몸이 도는 것, 즉 회오리 발차기의 회전 정보는 그대로 남음)
+    2) 크기: 윈도우 평균 몸통 길이(어깨 중심 ~ 엉덩이 중심)로 나눔 → 키가 다른 사람도 같은 크기
+    입력·출력: (N, T, 99)"""
+    W = X.reshape(len(X), X.shape[1], N_JOINTS, 3).astype(np.float64)
+    hip_vec = W[:, 0, 23] - W[:, 0, 24]                          # 오른쪽(24) → 왼쪽(23) 엉덩이
+    ang = np.arctan2(hip_vec[:, 2], hip_vec[:, 0])               # x-z 평면에서의 각도
+    c, s_ = np.cos(-ang), np.sin(-ang)
+    x, z = W[..., 0].copy(), W[..., 2].copy()
+    W[..., 0] = c[:, None, None] * x - s_[:, None, None] * z
+    W[..., 2] = s_[:, None, None] * x + c[:, None, None] * z
+    torso = np.linalg.norm(W[:, :, [11, 12]].mean(2) - W[:, :, [23, 24]].mean(2), axis=-1).mean(1)
+    W /= np.maximum(torso, 1e-6)[:, None, None, None]
+    return W.reshape(X.shape).astype(np.float32)
+
+
 def video_to_windows(npz_path):
     """npz 하나 -> (N, 30, 99) 윈도우 + 통계"""
     frames, motion = load_keypoints(npz_path)
