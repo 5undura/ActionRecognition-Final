@@ -1,0 +1,16 @@
+{
+  "tag": "E3a_lstm_provided_s43",
+  "model": "lstm",
+  "params": 249731,
+  "best_epoch": 4,
+  "best_val_window_acc": 0.5692883895131086,
+  "train_windows": 1016,
+  "train_videos_per_class": null,
+  "train_time_s": 15.7,
+  "val_window_acc": 0.5692883895131086,
+  "val_video_acc": 0.6666666666666666,
+  "val_videos": 3,
+  "test_window_acc": 0.4319526627218935,
+  "test_video_acc": 0.125,
+  "test_videos": 8
+}

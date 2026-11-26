@@ -1,0 +1,16 @@
+{
+  "tag": "E4a_mirror_s44",
+  "model": "lstm",
+  "params": 249731,
+  "best_epoch": 30,
+  "best_val_window_acc": 0.5056179775280899,
+  "train_windows": 2098,
+  "train_videos_per_class": null,
+  "train_time_s": 32.5,
+  "val_window_acc": 0.5056179775280899,
+  "val_video_acc": 0.6666666666666666,
+  "val_videos": 3,
+  "test_window_acc": 0.5597667638483965,
+  "test_video_acc": 0.625,
+  "test_videos": 8
+}

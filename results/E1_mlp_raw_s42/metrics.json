@@ -1,0 +1,16 @@
+{
+  "tag": "E1_mlp_raw_s42",
+  "model": "mlp",
+  "params": 388739,
+  "best_epoch": 8,
+  "best_val_window_acc": 0.40823970037453183,
+  "train_windows": 1016,
+  "train_videos_per_class": null,
+  "train_time_s": 7.3,
+  "val_window_acc": 0.40823970037453183,
+  "val_video_acc": 0.3333333333333333,
+  "val_videos": 3,
+  "test_window_acc": 0.48520710059171596,
+  "test_video_acc": 0.625,
+  "test_videos": 8
+}

@@ -1,0 +1,9 @@
+video,actual,predicted,correct,windows,window_acc,p_front_kick,p_roundhouse_kick,p_tornado_kick
+0KcjUUnD7Fg_75-165.0,front_kick,front_kick,True,178,0.567,0.5742,0.0768,0.349
+VGdFB19ILq8_0-10.0,front_kick,tornado_kick,False,18,0.0,0.0094,0.0013,0.9893
+l8m06qzbQPo_164-190.0,front_kick,tornado_kick,False,50,0.22,0.3097,0.0846,0.6058
+8fIblMEcMec_26-32.0,roundhouse_kick,tornado_kick,False,9,0.333,0.3175,0.2312,0.4513
+BBSV6f2JNEA_35-59.0,roundhouse_kick,tornado_kick,False,34,0.0,0.1467,0.0047,0.8486
+f8G9l5L7T24_8-14.0,roundhouse_kick,tornado_kick,False,11,0.0,0.0221,0.0075,0.9704
+D3kQzD361uY_62-76.0,tornado_kick,tornado_kick,True,21,0.905,0.1874,0.0321,0.7805
+RHvPB8NLPsg_8-17.0,tornado_kick,tornado_kick,True,17,0.765,0.0479,0.2458,0.7063

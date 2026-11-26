@@ -1,0 +1,16 @@
+{
+  "tag": "E2_lstm_raw_s43",
+  "model": "lstm",
+  "params": 249731,
+  "best_epoch": 2,
+  "best_val_window_acc": 0.6292134831460674,
+  "train_windows": 1016,
+  "train_videos_per_class": null,
+  "train_time_s": 15.6,
+  "val_window_acc": 0.6292134831460674,
+  "val_video_acc": 0.6666666666666666,
+  "val_videos": 3,
+  "test_window_acc": 0.2869822485207101,
+  "test_video_acc": 0.25,
+  "test_videos": 8
+}

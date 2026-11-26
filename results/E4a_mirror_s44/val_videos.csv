@@ -1,0 +1,4 @@
+video,actual,predicted,correct,windows,window_acc,p_front_kick,p_roundhouse_kick,p_tornado_kick
+jmZgJXwHNQY_107-120.0,front_kick,roundhouse_kick,False,20,0.0,0.0107,0.5276,0.4617
+YANw1yTjDeY_222-312.0,roundhouse_kick,roundhouse_kick,True,178,0.596,0.3275,0.5602,0.1123
+dJcLrZRc1Bc_115-150.0,tornado_kick,tornado_kick,True,69,0.42,0.4054,0.1644,0.4301
