@@ -50,9 +50,30 @@ class ActionLSTM(nn.Module):
 MODELS = {"mlp": ActionMLP, "lstm": ActionLSTM}
 
 
+class ActionCNN(nn.Module):
+    """1D-CNN: 시간축으로 합성곱. 입력 (배치, 30, 99) → (배치, 99, 30)로 바꿔서
+    Conv1d(99→64, 커널 5) → ReLU → MaxPool(2) → Conv1d(64→64, 커널 5) → ReLU → 시간축 최댓값 → Linear(64→클래스).
+    커널 5 = 약 1/6초 구간의 움직임 패턴을 보고, 마지막 최댓값은 '창 안 어디서든 그 패턴이 나왔나'를 뜻함
+    (발차기가 창의 어느 위치에 있든 같은 특징이 잡히게)."""
+
+    def __init__(self, num_classes, input_size=99, channels=64):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(input_size, channels, 5, padding=2), nn.ReLU(), nn.MaxPool1d(2),
+            nn.Conv1d(channels, channels, 5, padding=2), nn.ReLU(),
+        )
+        self.fc = nn.Linear(channels, num_classes)
+
+    def forward(self, x):
+        h = self.net(x.transpose(1, 2))
+        return self.fc(h.max(dim=2).values)
+
+
 def build_model(name, num_classes, dropout=0.0, frame_dim=99, seq_len=30):
     """dropout: 실험 4(정규화)에서만 켬. MLP는 은닉층 사이, LSTM은 마지막 분류층 앞
     frame_dim: 프레임당 숫자 개수 (좌표 99개, 각도 특징 22개 등). 은닉층 크기(128, 64)는 베이스라인과 같음"""
     if name == "mlp":
         return ActionMLP(num_classes=num_classes, input_size=seq_len * frame_dim, dropout=dropout)
+    if name == "cnn":
+        return ActionCNN(num_classes=num_classes, input_size=frame_dim)
     return ActionLSTM(num_classes=num_classes, input_size=frame_dim, head_dropout=dropout)

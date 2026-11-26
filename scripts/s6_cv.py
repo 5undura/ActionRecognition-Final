@@ -100,7 +100,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
     ap.add_argument("--desc", default="")
-    ap.add_argument("--model", choices=["mlp", "lstm"], required=True)
+    ap.add_argument("--model", choices=["mlp", "lstm", "cnn"], required=True)
     ap.add_argument("--dataset", default="dataset")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--lr", type=float, default=1e-3)
