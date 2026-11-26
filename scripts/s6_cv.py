@@ -65,7 +65,7 @@ def make_folds(videos, n_folds=5):
     return {v["id"]: fold_of[ch.get(v["name"].rsplit("_", 1)[0], v["name"])] for v in videos}
 
 
-def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device):
+def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device, return_model=False):
     torch.manual_seed(seed)
     np.random.seed(seed)
     if getattr(a, "standardize", False):
@@ -93,6 +93,8 @@ def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device):
             opt.zero_grad()
             loss.backward()
             opt.step()
+    if return_model:
+        return predict_probs(model, Xte, device), model, (mu, sd) if getattr(a, "standardize", False) else None
     return predict_probs(model, Xte, device)
 
 

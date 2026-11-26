@@ -1,0 +1,174 @@
+{
+ "tag": "H3_cnn_ours_idle",
+ "desc": "[H] 1D-CNN + 내 후처리 + idle (최종 후보)",
+ "args": {
+  "tag": "H3_cnn_ours_idle",
+  "desc": "[H] 1D-CNN + 내 후처리 + idle (최종 후보)",
+  "model": "cnn",
+  "dataset": "dataset_ours",
+  "epochs": 10,
+  "lr": 0.001,
+  "kick_filter": null,
+  "train_videos": null,
+  "features": "coords",
+  "standardize": false,
+  "idle_class": -0.4,
+  "leg_norm": false,
+  "normalize": false,
+  "class_weight": false,
+  "mirror": false,
+  "dropout": 0.0,
+  "weight_decay": 0.0,
+  "eval_used_only": false,
+  "eval_same_as": null,
+  "data_dir": "/home/user/ActionRecognition-Final/data",
+  "results_dir": "/home/user/ActionRecognition-Final/results"
+ },
+ "folds": {
+  "U3KxTSadA7A_20-69.0": 4,
+  "lq5NkYgVprQ_261-290.0": 3,
+  "jmZgJXwHNQY_107-120.0": 2,
+  "Fm79KIjEWnk_77-125.0": 3,
+  "D01r29wCzwI_265-355.0": 0,
+  "aWjz5NgzhTw_39-63.0": 1,
+  "rERjXT_2xTo_54-79.0": 4,
+  "Bp_QVO7kYtg_100-172.0": 3,
+  "J787Ia8Lxy4_17-69.0": 2,
+  "mCq88uV_JpA_19-33.0": 1,
+  "YANw1yTjDeY_222-312.0": 0,
+  "oU3yIVx0qK0_9-99.0": 0,
+  "Y1rmsLtq96Y_186-218.0": 4,
+  "dJcLrZRc1Bc_115-150.0": 0,
+  "b0kc_Xu7qQQ_8-47.0": 1,
+  "RlxAAeqyAmA_38-52.0": 0,
+  "SB7yobt82GA_14-46.0": 2,
+  "oVhVn1Qm9M0_232-322.0": 3
+ },
+ "runs": [
+  {
+   "seed": 42,
+   "bal_acc": 0.35579984870646353,
+   "kbal_acc": 0.48506911174988465,
+   "idle_acc": 0.30592734225621415,
+   "krecall_front_kick": 0.22043010752688172,
+   "krecall_roundhouse_kick": 0.4625,
+   "krecall_tornado_kick": 0.7722772277227723,
+   "window_acc": 0.3707653701380176,
+   "video_acc": 0.5555555555555556,
+   "video_acc_kick": 0.5555555555555556,
+   "recall_front_kick": 0.12605042016806722,
+   "recall_roundhouse_kick": 0.4349593495934959,
+   "recall_tornado_kick": 0.5063897763578274,
+   "wrong_videos": [
+    "lq5NkYgVprQ_261-290.0",
+    "jmZgJXwHNQY_107-120.0",
+    "Fm79KIjEWnk_77-125.0",
+    "D01r29wCzwI_265-355.0",
+    "aWjz5NgzhTw_39-63.0",
+    "rERjXT_2xTo_54-79.0",
+    "Bp_QVO7kYtg_100-172.0",
+    "J787Ia8Lxy4_17-69.0"
+   ]
+  },
+  {
+   "seed": 43,
+   "bal_acc": 0.3664318139006557,
+   "kbal_acc": 0.48357664395471806,
+   "idle_acc": 0.31453154875717015,
+   "krecall_front_kick": 0.23655913978494625,
+   "krecall_roundhouse_kick": 0.50625,
+   "krecall_tornado_kick": 0.7079207920792079,
+   "window_acc": 0.37452948557089083,
+   "video_acc": 0.3888888888888889,
+   "video_acc_kick": 0.5555555555555556,
+   "recall_front_kick": 0.21008403361344538,
+   "recall_roundhouse_kick": 0.4451219512195122,
+   "recall_tornado_kick": 0.4440894568690096,
+   "wrong_videos": [
+    "lq5NkYgVprQ_261-290.0",
+    "jmZgJXwHNQY_107-120.0",
+    "Fm79KIjEWnk_77-125.0",
+    "D01r29wCzwI_265-355.0",
+    "aWjz5NgzhTw_39-63.0",
+    "rERjXT_2xTo_54-79.0",
+    "Bp_QVO7kYtg_100-172.0",
+    "mCq88uV_JpA_19-33.0",
+    "Y1rmsLtq96Y_186-218.0",
+    "dJcLrZRc1Bc_115-150.0",
+    "oVhVn1Qm9M0_232-322.0"
+   ]
+  },
+  {
+   "seed": 44,
+   "bal_acc": 0.39570442842452963,
+   "kbal_acc": 0.46469933283650944,
+   "idle_acc": 0.3738049713193117,
+   "krecall_front_kick": 0.1989247311827957,
+   "krecall_roundhouse_kick": 0.4625,
+   "krecall_tornado_kick": 0.7326732673267327,
+   "window_acc": 0.4077791718946048,
+   "video_acc": 0.5,
+   "video_acc_kick": 0.5555555555555556,
+   "recall_front_kick": 0.11974789915966387,
+   "recall_roundhouse_kick": 0.5609756097560976,
+   "recall_tornado_kick": 0.5063897763578274,
+   "wrong_videos": [
+    "lq5NkYgVprQ_261-290.0",
+    "jmZgJXwHNQY_107-120.0",
+    "Fm79KIjEWnk_77-125.0",
+    "D01r29wCzwI_265-355.0",
+    "aWjz5NgzhTw_39-63.0",
+    "rERjXT_2xTo_54-79.0",
+    "Bp_QVO7kYtg_100-172.0",
+    "mCq88uV_JpA_19-33.0",
+    "oVhVn1Qm9M0_232-322.0"
+   ]
+  }
+ ],
+ "summary": {
+  "bal_acc": [
+   0.3726453636772163,
+   0.01687305586308578
+  ],
+  "kbal_acc": [
+   0.4777816961803707,
+   0.00927067196505576
+  ],
+  "idle_acc": [
+   0.331421287444232,
+   0.030174940889141664
+  ],
+  "video_acc": [
+   0.48148148148148145,
+   0.06928995160692485
+  ],
+  "video_acc_kick": [
+   0.5555555555555556,
+   0.0
+  ],
+  "recall_front_kick": [
+   0.1519607843137255,
+   0.04117980512041781
+  ],
+  "recall_roundhouse_kick": [
+   0.48035230352303526,
+   0.057160054518955186
+  ],
+  "recall_tornado_kick": [
+   0.4856230031948881,
+   0.02936865225375436
+  ],
+  "krecall_front_kick": [
+   0.21863799283154126,
+   0.015416353525166007
+  ],
+  "krecall_roundhouse_kick": [
+   0.4770833333333333,
+   0.020623947784607615
+  ],
+  "krecall_tornado_kick": [
+   0.7376237623762375,
+   0.026505574924437333
+  ]
+ }
+}
