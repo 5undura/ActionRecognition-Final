@@ -49,19 +49,24 @@ def video_channel():
     return {r["video_id"]: r["channel"] for r in csv.DictReader(open(FINAL_ROOT / "sources.csv", encoding="utf-8"))}
 
 
-def make_folds(videos, n_folds=5):
-    """채널을 겹에 배정. 여러 클래스에 걸친 채널을 먼저 배정해서, 각 겹에 클래스별로 채널이 하나씩 가도록"""
+def make_folds(videos, n_folds=5, rng=None):
+    """채널을 겹에 배정. 여러 클래스에 걸친 채널을 먼저 배정해서, 각 겹에 클래스별로 채널이 하나씩 가도록.
+    rng를 주면 같은 조건의 채널끼리 순서를 섞어서 다른 배정을 만든다 (--fold-repeats)"""
     ch = video_channel()
     by_ch = {}
     for v in videos:
         c = ch.get(v["name"].rsplit("_", 1)[0], v["name"])
         by_ch.setdefault(c, set()).add(v["action"])
-    order = sorted(by_ch, key=lambda c: (-len(by_ch[c]), c))
-    fold_of, used = {}, [set() for _ in range(n_folds)]
+    tie = {c: (rng.random() if rng is not None else 0.0) for c in by_ch}
+    order = sorted(by_ch, key=lambda c: (-len(by_ch[c]), tie[c], c))
+    # 겹마다 클래스별 채널 수를 세서, 이 채널의 클래스가 가장 적게 들어간 겹에 넣는다
+    # (처음 버전은 클래스 '종류'만 봐서, 회오리 채널 7개가 3·1·1·1·1로 한 겹에 몰렸음 → 2·2·1·1·1로 고침)
+    fold_of, cnt = {}, [dict() for _ in range(n_folds)]
     for c in order:
-        f = min(range(n_folds), key=lambda k: (len(used[k] & by_ch[c]), len(used[k]), k))
+        f = min(range(n_folds), key=lambda k: (max(cnt[k].get(x, 0) for x in by_ch[c]), sum(cnt[k].values()), k))
         fold_of[c] = f
-        used[f] |= by_ch[c]
+        for x in by_ch[c]:
+            cnt[f][x] = cnt[f].get(x, 0) + 1
     return {v["id"]: fold_of[ch.get(v["name"].rsplit("_", 1)[0], v["name"])] for v in videos}
 
 
@@ -127,6 +132,8 @@ def main():
                     help="sources.csv에서 use=no인 영상은 평가에서 뺌 (학습에는 남음). 데이터 정리 전·후를 같은 영상으로 비교할 때")
     ap.add_argument("--eval-same-as", default=None,
                     help="이 tag의 결과에 있던 영상만 평가 (학습은 전부). 영상을 추가했을 때 같은 평가 영상으로 비교")
+    ap.add_argument("--fold-repeats", type=int, default=1,
+                    help="겹 배정을 이 횟수만큼 바꿔 가며 반복 (1 = 기본 배정만). 겹 배정에 따른 흔들림까지 평균·편차에 넣기 위해")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     a = ap.parse_args()
@@ -150,7 +157,9 @@ def main():
     if a.features != "coords":
         F = angle_features(X)
         X = F if a.features == "angles" else np.concatenate([X, F], -1)
-    fold = make_folds(videos)
+    fold_sets = [make_folds(videos)] + [make_folds(videos, rng=np.random.default_rng(1000 + r))
+                                        for r in range(1, a.fold_repeats)]
+    fold = fold_sets[0]
     excluded = {r["video_id"] for r in csv.DictReader(open(FINAL_ROOT / "sources.csv", encoding="utf-8"))
                 if r.get("use", "yes") == "no"} if a.eval_used_only else set()
     evalable = {v["id"] for v in videos if v["name"].rsplit("_", 1)[0] not in excluded}
@@ -161,12 +170,14 @@ def main():
             prev_eval = {n for n in prev_eval if n.rsplit("_", 1)[0] not in excluded}
         evalable = {v["id"] for v in videos if v["name"] in prev_eval and v["id"] in evalable}
     ev = np.array([int(v) in evalable for v in g])
-    fvec = np.array([fold[int(v)] for v in g])
+
     n_cls = len(names)
     device = torch.device("cpu")
 
     runs = []
-    for seed in SEEDS:
+    for rep_i, fold in enumerate(fold_sets):
+      fvec = np.array([fold[int(v)] for v in g])
+      for seed in SEEDS:
         P = np.zeros((len(X), n_cls), np.float32)
         for f in sorted(set(fold.values())):
             tr, te = fvec != f, fvec == f
@@ -197,14 +208,14 @@ def main():
             vp.append(int(P[m].mean(0).argmax()))
             mk = m & (kick > -0.4)
             vpk.append(int(P[mk].mean(0).argmax()) if mk.any() else vp[-1])
-        runs.append(dict(seed=seed, bal_acc=float(np.mean(rec)), kbal_acc=float(np.mean(krec)),
+        runs.append(dict(seed=seed, fold_rep=rep_i, bal_acc=float(np.mean(rec)), kbal_acc=float(np.mean(krec)),
                          idle_acc=float((pred[ev & ~km] == y[ev & ~km]).mean()),
                          **{f"krecall_{names[c]}": krec[c] for c in range(n_cls)}, window_acc=float((pred[ev] == y[ev]).mean()),
                          video_acc=float(np.mean(np.array(vt) == np.array(vp))),
                          video_acc_kick=float(np.mean(np.array(vt) == np.array(vpk))),
                          **{f"recall_{names[c]}": rec[c] for c in range(n_cls)},
                          wrong_videos=[videos_by_id(videos, int(v))["name"] for v, t, p in zip(np.unique(g[ev]), vt, vp) if t != p]))
-        print(f"[{a.tag}] seed {seed}: bal_acc {runs[-1]['bal_acc']:.3f} | kick {runs[-1]['kbal_acc']:.3f} | video {runs[-1]['video_acc']:.3f} | "
+        print(f"[{a.tag}] folds {rep_i} seed {seed}: bal_acc {runs[-1]['bal_acc']:.3f} | kick {runs[-1]['kbal_acc']:.3f} | video {runs[-1]['video_acc']:.3f} | "
               + " ".join(f"{n[:5]} {r:.2f}" for n, r in zip(names, rec)))
 
     keys = (["bal_acc", "kbal_acc", "idle_acc", "video_acc", "video_acc_kick"] + [f"recall_{n}" for n in names]
@@ -212,7 +223,7 @@ def main():
     summ = {k: (float(np.mean([r[k] for r in runs])), float(np.std([r[k] for r in runs]))) for k in keys}
     out = Path(a.results_dir) / "cv"
     out.mkdir(parents=True, exist_ok=True)
-    json.dump(dict(tag=a.tag, desc=a.desc, args=vars(a), folds={v["name"]: fold[v["id"]] for v in videos},
+    json.dump(dict(tag=a.tag, desc=a.desc, args=vars(a), folds={v["name"]: fold_sets[0][v["id"]] for v in videos},
                    runs=runs, summary=summ), open(out / f"{a.tag}.json", "w"), indent=1, ensure_ascii=False)
     rows = [json.load(open(p)) for p in sorted(out.glob("*.json"))]
     md = ["| 실험 | 바꾼 것 | balanced acc | 발차기 윈도우 bal acc | 영상 정확도 | " + " | ".join(f"재현율 {n}" for n in names) + " |",
