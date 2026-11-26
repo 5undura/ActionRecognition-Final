@@ -1,0 +1,25 @@
+class,split,video_id,start_s,end_s,channel,note
+front_kick,train,D01r29wCzwI,265,355,Ginger Ninja Trickster,TKD front snap kick tutorial
+front_kick,train,Fm79KIjEWnk,77,125,Andrews Garage Dojo,ap chagi
+front_kick,train,lq5NkYgVprQ,261,290,TaekwondoShawn,fundamentals
+front_kick,train,jmZgJXwHNQY,107,120,Taekwondo Guide,basic kicks
+front_kick,train,aWjz5NgzhTw,39,63,Howcast,karate front kick
+front_kick,train,vFVL81miTgQ,91,107,Howcast,jump front kick
+front_kick,test,VGdFB19ILq8,0,10,World Taekwondo,jumping triple ap chagi (breaking)
+front_kick,test,0KcjUUnD7Fg,75,165,kuro-obi world,karate mae-geri (other style)
+front_kick,test,l8m06qzbQPo,164,190,ITF lesson (channel unknown),Taekwon-Do lesson
+roundhouse_kick,train,YANw1yTjDeY,222,312,Ginger Ninja Trickster,turning kick tutorial
+roundhouse_kick,train,J787Ia8Lxy4,17,69,NXG HQ,dollyo chagi
+roundhouse_kick,train,CeLD84vV5S0,79,101,Alex Wong,roundhouse tutorial
+roundhouse_kick,train,mCq88uV_JpA,19,33,Howcast,hop step roundhouse
+roundhouse_kick,train,rERjXT_2xTo,54,79,unknown (biomechanics),roundhouse explained
+roundhouse_kick,test,f8G9l5L7T24,8,14,JR School of Taekwondo,turning kick
+roundhouse_kick,test,BBSV6f2JNEA,35,59,FIGHTCOACH.TV,muay thai roundhouse (other style)
+roundhouse_kick,test,8fIblMEcMec,26,32,unknown (how to roundhouse),short demo
+tornado_kick,train,dJcLrZRc1Bc,115,150,pdbtkd,same clip as post-processing assignment
+tornado_kick,train,oVhVn1Qm9M0,232,322,US National Taekwondo Academy NJ,tutorial
+tornado_kick,train,Y1rmsLtq96Y,186,218,Champions Taekwondo Academy,tutorial one take
+tornado_kick,train,oU3yIVx0qK0,9,99,차차차태권도,540 kick 4 steps
+tornado_kick,train,RlxAAeqyAmA,38,52,더스페셜태권도,540 kick
+tornado_kick,test,RHvPB8NLPsg,8,17,HanKuk Taekwondo,540 triple kick
+tornado_kick,test,D3kQzD361uY,62,76,JADE XU,wushu tornado kick (other style)

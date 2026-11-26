@@ -14,6 +14,7 @@
 
 출력 (data/dataset/):
   X_{train,val,test}.npy  (N, 30, 99)   y_*.npy (N,)   g_*.npy (N,) = video id
+  m_*.npy (N,) = 윈도우의 움직임 점수 (common.window_motion, s3의 --min-motion 필터용)
   labels.json   videos.json (video id → 이름/동작/split)
 """
 import argparse
@@ -22,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from common import DATA_DIR, RESULTS_DIR, SEQ_LENGTH, STRIDE, list_class_dirs, video_to_windows
+from common import DATA_DIR, RESULTS_DIR, SEQ_LENGTH, STRIDE, list_class_dirs, video_to_windows, window_motion
 
 VAL_RATIO = 0.2
 SEED = 42
@@ -41,19 +42,22 @@ def split_videos(paths, rng):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=str(DATA_DIR))
+    ap.add_argument("--source", choices=["raw", "provided", "ours"], default="raw",
+                    help="실험 3: 어떤 키포인트로 만들지. raw=원본, provided=제공 후처리, ours=내 후처리 (s1b 먼저)")
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     args = ap.parse_args()
     data_dir, results_dir = Path(args.data_dir), Path(args.results_dir)
-    out_dir = data_dir / "dataset"
+    sfx = "" if args.source == "raw" else f"_{args.source}"
+    out_dir = data_dir / f"dataset{sfx}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    class_dirs = list_class_dirs(data_dir / "raw_keypoints")
+    class_dirs = list_class_dirs(data_dir / f"raw_keypoints{sfx}")
     if not class_dirs:
         raise SystemExit(f"동작 폴더가 없습니다: {data_dir / 'raw_keypoints'}  (먼저 s1 실행)")
     labels = {d.name: i for i, d in enumerate(class_dirs)}
     rng = np.random.default_rng(SEED)
 
-    buckets = {s: {"X": [], "y": [], "g": []} for s in ("train", "val", "test")}
+    buckets = {s: {"X": [], "y": [], "g": [], "m": []} for s in ("train", "val", "test")}
     videos, summary = [], {"labels": labels, "seq_length": SEQ_LENGTH, "stride": STRIDE,
                            "val_ratio": VAL_RATIO, "seed": SEED, "classes": {}}
 
@@ -67,11 +71,12 @@ def main():
         buckets[split]["X"].append(X)
         buckets[split]["y"].append(np.full(len(X), label, np.int64))
         buckets[split]["g"].append(np.full(len(X), vid, np.int64))
+        buckets[split]["m"].append(window_motion(X))
 
     for d in class_dirs:
         label = labels[d.name]
         train_paths, val_paths = split_videos(sorted(d.glob("*.npz")), rng)
-        test_dir = data_dir / "test_keypoints" / d.name
+        test_dir = data_dir / f"test_keypoints{sfx}" / d.name
         test_paths = sorted(test_dir.glob("*.npz")) if test_dir.exists() else []
         for split, paths in (("train", train_paths), ("val", val_paths), ("test", test_paths)):
             for p in paths:
@@ -93,6 +98,7 @@ def main():
         np.save(out_dir / f"X_{s}.npy", X.astype(np.float32))
         np.save(out_dir / f"y_{s}.npy", y)
         np.save(out_dir / f"g_{s}.npy", g)
+        np.save(out_dir / f"m_{s}.npy", np.concatenate(b["m"]) if b["m"] else np.zeros(0, np.float32))
         summary[f"n_{s}"] = int(len(X))
 
     with open(out_dir / "labels.json", "w", encoding="utf-8") as f:
@@ -100,7 +106,7 @@ def main():
     with open(out_dir / "videos.json", "w", encoding="utf-8") as f:
         json.dump(videos, f, indent=2, ensure_ascii=False)
     results_dir.mkdir(parents=True, exist_ok=True)
-    with open(results_dir / "dataset_summary.json", "w", encoding="utf-8") as f:
+    with open(results_dir / f"dataset_summary{sfx}.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
     print(f"\n저장: {out_dir}  (train {summary['n_train']}, val {summary['n_val']}, test {summary['n_test']} 윈도우)")
 

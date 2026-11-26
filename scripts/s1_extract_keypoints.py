@@ -34,14 +34,21 @@ def extract(video_path, pose):
     cap = cv2.VideoCapture(str(video_path))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     rows, frame_idx, detected, longest_gap, gap = [], 0, 0, 0, 0
+    image = []   # 2D 화면 좌표 (T, 33, 4) = x[px], y[px], z, visibility. 안 잡힌 프레임은 NaN
+                 # → MotionPostProcessing 후처리(접촉 판정·높이 복원)에 필요
     while True:
         ok, frame = cap.read()
         if not ok:
             break
         res = pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        h, w = frame.shape[:2]
         if res.pose_world_landmarks:
             for i, lm in enumerate(res.pose_world_landmarks.landmark):
                 rows.append([frame_idx, i, lm.x, -lm.y, lm.z, lm.visibility])  # y 뒤집기 (제공 코드와 동일)
+            image.append([[l.x * w, l.y * h, l.z * w, l.visibility] for l in res.pose_landmarks.landmark])
+        else:
+            image.append(np.full((33, 4), np.nan).tolist())
+        if res.pose_world_landmarks:
             detected += 1
             gap = 0
         else:
@@ -51,6 +58,7 @@ def extract(video_path, pose):
     cap.release()
     stats = dict(frames=frame_idx, fps=round(fps, 2), detected=detected,
                  detection_rate=round(detected / max(frame_idx, 1), 3), longest_gap=longest_gap)
+    stats["image"] = np.asarray(image, np.float32).reshape(-1, 33, 4)
     return np.asarray(rows, dtype=np.float64).reshape(-1, 6), stats
 
 
@@ -87,7 +95,7 @@ def main():
                     enable_segmentation=False, min_detection_confidence=0.5, min_tracking_confidence=0.5)
                 t0 = time.time()
                 rows, st = extract(v, pose)
-                np.savez(out, data=rows, fps=st["fps"], total_frames=st["frames"])
+                np.savez(out, data=rows, image=st.pop("image"), fps=st["fps"], total_frames=st["frames"])
                 st.update(split=split, action=class_dir.name, video=v.name, seconds=round(time.time() - t0, 1))
                 report_rows.append(st)
                 warn = "  ⚠ 검출률 낮음" if st["detection_rate"] < 0.8 else ""

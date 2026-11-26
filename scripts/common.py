@@ -89,6 +89,16 @@ def make_windows(segment, seq_length=SEQ_LENGTH, stride=STRIDE):
     return np.asarray(out, np.float32).reshape(-1, seq_length, N_JOINTS * 3)
 
 
+def window_motion(windows):
+    """윈도우마다 '얼마나 움직였나' 점수: 발목·손목(27,28,15,16)의 프레임 간 이동 거리 평균 [m/프레임]
+    튜토리얼 영상에는 설명하며 서 있는 장면이 섞여 있어서, 그런 윈도우에도 발차기 라벨이 붙는다(라벨 잡음).
+    이 점수로 '거의 안 움직이는 윈도우'를 걸러낼 수 있다 (s3_train.py --min-motion)."""
+    if len(windows) == 0:
+        return np.zeros(0, np.float32)
+    w = windows.reshape(len(windows), windows.shape[1], N_JOINTS, 3)[:, :, [15, 16, 27, 28]]
+    return np.linalg.norm(np.diff(w, axis=1), axis=-1).mean(axis=(1, 2)).astype(np.float32)
+
+
 def video_to_windows(npz_path):
     """npz 하나 -> (N, 30, 99) 윈도우 + 통계"""
     frames, motion = load_keypoints(npz_path)

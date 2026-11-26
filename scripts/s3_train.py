@@ -39,10 +39,31 @@ from common import CHECKPOINT_DIR, DATA_DIR, RESULTS_DIR
 from models import build_model
 
 
+MIN_MOTION = 0.0
+# MediaPipe 왼쪽 ↔ 오른쪽 관절 쌍 (좌우 반전 증강용)
+LR_PAIRS = [(1, 4), (2, 5), (3, 6), (7, 8), (9, 10), (11, 12), (13, 14), (15, 16), (17, 18), (19, 20),
+            (21, 22), (23, 24), (25, 26), (27, 28), (29, 30), (31, 32)]
+
+
+def mirror(X):
+    """좌우 반전: x좌표 부호를 바꾸고 왼쪽·오른쪽 관절 번호를 맞바꿈.
+    오른발 돌려차기 ↔ 왼발 돌려차기가 되므로 라벨은 그대로. 태권도는 양발로 다 차니까 자연스러운 증강."""
+    M = X.reshape(len(X), X.shape[1], 33, 3).copy()
+    M[..., 0] *= -1
+    idx = np.arange(33)
+    for a, b in LR_PAIRS:
+        idx[a], idx[b] = b, a
+    return M[:, :, idx].reshape(X.shape)
+
+
 def load_split(ds_dir, split):
     X = np.load(ds_dir / f"X_{split}.npy")
     y = np.load(ds_dir / f"y_{split}.npy")
     g = np.load(ds_dir / f"g_{split}.npy")
+    mp_ = ds_dir / f"m_{split}.npy"
+    if MIN_MOTION > 0 and mp_.exists():                 # 거의 안 움직이는 윈도우 제외 (라벨 잡음 줄이기)
+        keep = np.load(mp_) >= MIN_MOTION
+        X, y, g = X[keep], y[keep], g[keep]
     return X, y, g
 
 
@@ -98,13 +119,22 @@ def main():
     ap.add_argument("--lr", type=float, default=0.001)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--tag", default=None)
+    ap.add_argument("--dataset", default="dataset", help="data/<이름> 폴더 (s2 --source 에 따라 dataset / dataset_provided / dataset_ours)")
+    ap.add_argument("--mirror", action="store_true", help="실험 4: 좌우 반전으로 train 데이터 2배")
+    ap.add_argument("--dropout", type=float, default=0.0, help="실험 4: 드롭아웃 비율")
+    ap.add_argument("--weight-decay", type=float, default=0.0, help="실험 4: 가중치 감쇠 (Adam의 L2)")
+    ap.add_argument("--patience", type=int, default=0, help="실험 4: val 정확도가 이 epoch 수만큼 안 오르면 멈춤 (0 = 끔)")
+    ap.add_argument("--min-motion", type=float, default=0.0,
+                    help="움직임 점수(발목·손목 m/프레임)가 이보다 작은 윈도우는 학습·평가에서 제외 (0 = 끔)")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     ap.add_argument("--checkpoint-dir", default=str(CHECKPOINT_DIR))
     args = ap.parse_args()
+    global MIN_MOTION
+    MIN_MOTION = args.min_motion
 
-    tag = args.tag or f"{args.model}_v{args.train_videos or 'all'}_s{args.seed}"
-    ds_dir = Path(args.data_dir) / "dataset"
+    tag = args.tag or f"{args.model}_v{args.train_videos or 'all'}_s{args.seed}" + (f"_mm{args.min_motion:g}" if args.min_motion else "")
+    ds_dir = Path(args.data_dir) / args.dataset
     out_dir = Path(args.results_dir) / tag
     ckpt_dir = Path(args.checkpoint_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -127,16 +157,19 @@ def main():
     if args.train_videos:
         mask, used_train_videos = subset_train_videos(y_tr, g_tr, args.train_videos, args.seed)
         X_tr, y_tr, g_tr = X_tr[mask], y_tr[mask], g_tr[mask]
+    if args.mirror:
+        X_tr = np.concatenate([X_tr, mirror(X_tr)])
+        y_tr, g_tr = np.concatenate([y_tr, y_tr]), np.concatenate([g_tr, g_tr])
     print(f"[{tag}] device={device} | classes={names}")
     print(f"train {len(X_tr)} windows ({len(used_train_videos)} videos) | val {len(X_va)} | test {len(X_te)}")
 
     train_loader = DataLoader(TensorDataset(torch.from_numpy(X_tr), torch.from_numpy(y_tr)),
                               batch_size=args.batch_size, shuffle=True,
                               generator=torch.Generator().manual_seed(args.seed))
-    model = build_model(args.model, n_cls).to(device)
+    model = build_model(args.model, n_cls, dropout=args.dropout).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
 
     hist, best_acc, best_epoch = [], -1.0, -1
     ckpt_path = ckpt_dir / f"{tag}.pth"
@@ -164,6 +197,9 @@ def main():
                         "state_dict": model.state_dict()}, ckpt_path)
         print(f"Epoch {epoch:02d}/{args.epochs} | train loss {tot/n:.4f} acc {correct/n:.3f} | "
               f"val loss {val_loss:.4f} acc {val_acc:.3f}")
+        if args.patience and epoch - best_epoch >= args.patience:
+            print(f"early stopping: {args.patience} epoch 동안 val 정확도가 안 오름")
+            break
     train_time = time.time() - t0
 
     # ---- best 모델로 평가
