@@ -111,6 +111,11 @@ def main():
     ap.add_argument("--features", choices=["coords", "angles", "both"], default="coords",
                     help="B: coords=좌표 99개, angles=관절 각도·속도 등 22개, both=둘 다")
     ap.add_argument("--standardize", action="store_true", help="특징마다 학습 겹 평균·표준편차로 표준화")
+    ap.add_argument("--idle-class", type=float, default=None,
+                    help="G1: 학습에서 발목이 엉덩이 기준 이 높이[m]보다 안 올라간 윈도우를 'idle'(4번째 클래스)로 다시 라벨. "
+                         "판정은 발차기 3클래스 중 최댓값")
+    ap.add_argument("--leg-norm", action="store_true",
+                    help="G2: 윈도우마다 더 높이 올라간 발목이 왼쪽이면 좌우 반전해서, 차는 다리를 항상 오른쪽으로 맞춤 (학습·평가 모두)")
     ap.add_argument("--normalize", action="store_true")
     ap.add_argument("--class-weight", action="store_true")
     ap.add_argument("--mirror", action="store_true")
@@ -131,12 +136,18 @@ def main():
     X = np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")])
     y = np.concatenate([np.load(ds / f"y_{s}.npy") for s in ("train", "val")])
     g = np.concatenate([np.load(ds / f"g_{s}.npy") for s in ("train", "val")])
+    kick = kick_score(X)  # 정규화 전 좌표로 판정
+    if a.leg_norm:
+        W = X.reshape(len(X), X.shape[1], 33, 3)
+        hip = W[:, :, [23, 24], 1].mean(2)
+        left = (W[:, :, 27, 1] - hip).max(1) > (W[:, :, 28, 1] - hip).max(1)
+        X = X.copy()
+        X[left] = mirror(X[left])
     if a.normalize:
         X = normalize_windows(X)
     if a.features != "coords":
         F = angle_features(X)
         X = F if a.features == "angles" else np.concatenate([X, F], -1)
-    kick = kick_score(np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")]))  # 정규화 전 좌표로 판정
     fold = make_folds(videos)
     excluded = {r["video_id"] for r in csv.DictReader(open(FINAL_ROOT / "sources.csv", encoding="utf-8"))
                 if r.get("use", "yes") == "no"} if a.eval_used_only else set()
@@ -166,9 +177,17 @@ def main():
                 tr = tr & np.isin(g, keep_v)
             if a.kick_filter is not None:
                 tr = tr & (kick > a.kick_filter)
-            P[te] = train_eval(X[tr], y[tr], X[te], n_cls, a, seed, device)
+            ytr = y[tr].copy()
+            n_out = n_cls
+            if a.idle_class is not None:
+                ytr[kick[tr] <= a.idle_class] = n_cls
+                n_out = n_cls + 1
+            Q = train_eval(X[tr], ytr, X[te], n_out, a, seed, device)[:, :n_cls]
+            P[te] = Q / Q.sum(1, keepdims=True)
         pred = P.argmax(1)
         rec = [float((pred[ev & (y == c)] == c).mean()) for c in range(n_cls)]
+        km = kick > -0.4
+        krec = [float((pred[ev & km & (y == c)] == c).mean()) for c in range(n_cls)]
         vt, vp, vpk = [], [], []
         for vid in np.unique(g[ev]):
             m = g == vid
@@ -176,31 +195,36 @@ def main():
             vp.append(int(P[m].mean(0).argmax()))
             mk = m & (kick > -0.4)
             vpk.append(int(P[mk].mean(0).argmax()) if mk.any() else vp[-1])
-        runs.append(dict(seed=seed, bal_acc=float(np.mean(rec)), window_acc=float((pred[ev] == y[ev]).mean()),
+        runs.append(dict(seed=seed, bal_acc=float(np.mean(rec)), kbal_acc=float(np.mean(krec)),
+                         idle_acc=float((pred[ev & ~km] == y[ev & ~km]).mean()),
+                         **{f"krecall_{names[c]}": krec[c] for c in range(n_cls)}, window_acc=float((pred[ev] == y[ev]).mean()),
                          video_acc=float(np.mean(np.array(vt) == np.array(vp))),
                          video_acc_kick=float(np.mean(np.array(vt) == np.array(vpk))),
                          **{f"recall_{names[c]}": rec[c] for c in range(n_cls)},
                          wrong_videos=[videos_by_id(videos, int(v))["name"] for v, t, p in zip(np.unique(g[ev]), vt, vp) if t != p]))
-        print(f"[{a.tag}] seed {seed}: bal_acc {runs[-1]['bal_acc']:.3f} | video {runs[-1]['video_acc']:.3f} | "
+        print(f"[{a.tag}] seed {seed}: bal_acc {runs[-1]['bal_acc']:.3f} | kick {runs[-1]['kbal_acc']:.3f} | video {runs[-1]['video_acc']:.3f} | "
               + " ".join(f"{n[:5]} {r:.2f}" for n, r in zip(names, rec)))
 
-    keys = ["bal_acc", "video_acc", "video_acc_kick"] + [f"recall_{n}" for n in names]
+    keys = (["bal_acc", "kbal_acc", "idle_acc", "video_acc", "video_acc_kick"] + [f"recall_{n}" for n in names]
+            + [f"krecall_{n}" for n in names])
     summ = {k: (float(np.mean([r[k] for r in runs])), float(np.std([r[k] for r in runs]))) for k in keys}
     out = Path(a.results_dir) / "cv"
     out.mkdir(parents=True, exist_ok=True)
     json.dump(dict(tag=a.tag, desc=a.desc, args=vars(a), folds={v["name"]: fold[v["id"]] for v in videos},
                    runs=runs, summary=summ), open(out / f"{a.tag}.json", "w"), indent=1, ensure_ascii=False)
     rows = [json.load(open(p)) for p in sorted(out.glob("*.json"))]
-    md = ["| 실험 | 바꾼 것 | balanced acc | 영상 정확도 | " + " | ".join(f"재현율 {n}" for n in names) + " |",
-          "|---" * (4 + n_cls) + "|"]
+    md = ["| 실험 | 바꾼 것 | balanced acc | 발차기 윈도우 bal acc | 영상 정확도 | " + " | ".join(f"재현율 {n}" for n in names) + " |",
+          "|---" * (5 + n_cls) + "|"]
     for r in rows:
         s = r["summary"]
-        md.append(f"| {r['tag']} | {r['desc']} | {s['bal_acc'][0]:.3f} ± {s['bal_acc'][1]:.3f} | "
+        kb = f"{s['kbal_acc'][0]:.3f} ± {s['kbal_acc'][1]:.3f}" if "kbal_acc" in s else "-"
+        md.append(f"| {r['tag']} | {r['desc']} | {s['bal_acc'][0]:.3f} ± {s['bal_acc'][1]:.3f} | {kb} | "
                   f"{s['video_acc'][0]:.3f} ± {s['video_acc'][1]:.3f} | "
                   + " | ".join(f"{s['recall_' + n][0]:.2f}" for n in names) + " |")
-    md.append("\n채널 단위 5겹 교차검증, 시드 42·43·44 평균 ± 표준편차. 우연 수준 balanced acc = 0.33")
+    md.append("\n채널 단위 5겹 교차검증, 시드 42·43·44 평균 ± 표준편차. 우연 수준 balanced acc = 0.33. "
+              "발차기 윈도우 = 발목이 엉덩이 아래 0.4m보다 높이 올라간 윈도우만 평가 (재현율 열은 전체 윈도우 기준)")
     (out / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    print(f"→ {a.tag}: bal_acc {summ['bal_acc'][0]:.3f} ± {summ['bal_acc'][1]:.3f}, video {summ['video_acc'][0]:.3f}")
+    print(f"→ {a.tag}: bal_acc {summ['bal_acc'][0]:.3f} ± {summ['bal_acc'][1]:.3f}, kick {summ['kbal_acc'][0]:.3f} ± {summ['kbal_acc'][1]:.3f}, video {summ['video_acc'][0]:.3f}")
 
 
 def videos_by_id(videos, vid):
