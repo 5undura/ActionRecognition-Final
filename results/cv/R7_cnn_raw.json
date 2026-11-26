@@ -1,9 +1,9 @@
 {
  "tag": "R7_cnn_raw",
- "desc": "[R] 1D-CNN + 원본",
+ "desc": "[R] 1D-CNN + 원본 (최종 설정)",
  "args": {
   "tag": "R7_cnn_raw",
-  "desc": "[R] 1D-CNN + 원본",
+  "desc": "[R] 1D-CNN + 원본 (최종 설정)",
   "model": "cnn",
   "dataset": "dataset",
   "epochs": 10,
@@ -16,11 +16,13 @@
   "leg_norm": false,
   "normalize": false,
   "class_weight": false,
+  "label_smoothing": 0.0,
   "mirror": false,
   "dropout": 0.0,
   "weight_decay": 0.0,
   "eval_used_only": false,
   "eval_same_as": null,
+  "save_preds": true,
   "fold_repeats": 3,
   "data_dir": "/home/user/ActionRecognition-Final/data",
   "results_dir": "/home/user/ActionRecognition-Final/results"

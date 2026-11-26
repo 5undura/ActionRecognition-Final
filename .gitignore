@@ -7,3 +7,4 @@ __pycache__/
 
 # 학습된 모델은 실험마다 많이 생겨서 올리지 않음. 최종 제출용 모델만 따로 골라 올린다
 checkpoints/
+results/final/*/demo.mp4

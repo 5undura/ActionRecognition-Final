@@ -25,7 +25,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 W, H = 1280, 720
 SHOW = {"front_kick": "Front kick", "roundhouse_kick": "Roundhouse kick", "tornado_kick": "Tornado kick"}
-COLORS = [(66, 135, 245), (60, 180, 75), (245, 130, 48)]
+COLORS = [(224, 125, 37), (48, 114, 244), (148, 184, 0)]   # BGR: 그림과 같은 파랑·주황·청록
 
 
 def letterbox(frame):

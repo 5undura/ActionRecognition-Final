@@ -23,12 +23,19 @@ from common import DATA_DIR, RESULTS_DIR  # noqa: E402
 
 CLS = ["#257de0", "#f47230", "#00b894"]   # 앞차기·돌려차기·회오리 (고정 순서)
 INK, INK2, GRID = "#191919", "#666666", "#e7e7e7"
+LABEL = {"R0_mlp_raw": "MLP, raw (baseline)", "R1_mlp_ours": "MLP, post-processed input",
+         "R2_mlp_raw_idle": "MLP, raw + idle class", "R3_mlp_ours_idle": "MLP, post-proc. + idle",
+         "R7_cnn_raw": "1D-CNN, raw (final)", "R4_cnn_ours": "1D-CNN, post-processed input",
+         "R6_cnn_raw_idle": "1D-CNN, raw + idle class", "R5_cnn_ours_idle": "1D-CNN, post-proc. + idle",
+         "T1_lr3e-4": "CNN + lr 3e-4", "T2_wd": "CNN + weight decay 1e-3", "T3_ls": "CNN + label smoothing 0.1",
+         "T4_cw": "CNN + class weights", "T5_leg": "CNN + kicking leg -> right", "T6_ep20": "CNN + 20 epochs",
+         "T7_ep5": "CNN + 5 epochs", "T8_mirror": "CNN + left-right flip aug."}
 SHORT = {"front_kick": "front", "roundhouse_kick": "roundhouse", "tornado_kick": "tornado"}
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": "#c2c2c2", "axes.labelcolor": INK2,
                      "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False})
 
 
-def chain(tags, base, out):
+def chain(tags, base, out, final=None):
     rows = []
     for t in tags:
         d = json.load(open(RESULTS_DIR / "cv" / f"{t}.json", encoding="utf-8"))
@@ -38,14 +45,13 @@ def chain(tags, base, out):
     y = np.arange(len(rows))[::-1]
     b = next(r[2] for r in rows if r[0] == base)
     for yi, (t, desc, m, s) in zip(y, rows):
-        good = m - b >= 0.05 and m - b > s
-        ax.barh(yi, m, height=0.6, color="#257de0" if good or t == base else "#9dc8f7")
+        ax.barh(yi, m, height=0.6, color="#257de0" if t in (base, final) else "#9dc8f7")
         ax.errorbar(m, yi, xerr=s, color=INK, capsize=3, lw=1)
         ax.text(m + s + 0.01, yi, f"{m:.3f}", va="center", color=INK, fontsize=9)
-    ax.set_yticks(y, [r[1].split("] ")[-1][:42] for r in rows], fontsize=8)
-    for x, lab, ls in [(1 / 3, "chance 0.33", ":"), (b, "baseline", "--"), (0.60, "goal 0.60", "-")]:
+    ax.set_yticks(y, [LABEL.get(r[0], r[0]) for r in rows], fontsize=8)
+    for x, lab, ls, ha in [(1 / 3, "chance 0.33 ", ":", "right"), (b, " baseline", "--", "left"), (0.60, " goal 0.60", "-", "left")]:
         ax.axvline(x, color=INK2, ls=ls, lw=1)
-        ax.text(x, len(rows) - 0.3, lab, color=INK2, fontsize=8, ha="center")
+        ax.text(x, len(rows) - 0.3, lab, color=INK2, fontsize=8, ha=ha)
     ax.set_xlim(0.25, 0.7)
     ax.set_xlabel("kick-window balanced accuracy (CV, 3 fold splits × 3 seeds)")
     ax.grid(axis="x", color=GRID, lw=0.6)
@@ -123,7 +129,7 @@ def main():
     a = ap.parse_args()
     out = RESULTS_DIR / "figures"
     out.mkdir(parents=True, exist_ok=True)
-    chain(a.chain, a.base, out)
+    chain(a.chain, a.base, out, a.final)
     confusion([a.base, a.final], ["baseline (MLP)", "final"], out)
     leg(a.final, a.dataset, out)
     print(f"→ {out}")

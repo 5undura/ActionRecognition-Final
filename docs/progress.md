@@ -25,13 +25,12 @@
 실행: `python s6_cv.py --tag <이름> --model cnn --dataset dataset --fold-repeats 3`
 
 ## 남은 일
-1. 계획서 제출
-2. 맥북에서 돌려차기 Bp_QVO7kYtg 새 구간(100~172초) 추출 → 18영상으로 데이터 고정, 기준 모델 다시 측정
-3. 영상 판정을 발차기 윈도우 기준으로 바꾼 데모·test 스크립트 (idle 모델용)
-4. 최종 모델로 고정 test 8영상 평가 (한 번만)
-5. 데모 영상: 학습에 안 쓴 영상, 모든 클래스 한 번 이상, 틀리는 장면 1개 이상 (`scripts/s4_demo_video.py`)
-6. 보고서: 데이터셋 / 모델과 실험 / 분석과 시각화 / 재현성
-7. 제출 전: 학습된 모델 파일 올리기, README 재현 순서 확인, 원본 영상이 커밋되지 않았는지 확인, 레포 Public 전환
+1. 계획서 제출, 14주차 베이스라인 숫자 제출
+2. 데모 영상 (맥북): `cd scripts && python s8_demo_overlay.py --tag final_cnn_raw` → `results/final/final_cnn_raw/demo.mp4` (git에 올리지 않음)
+3. 보고서: 데이터셋 / 모델과 실험 / 분석과 시각화 / 재현성. 그림은 `results/figures/`, 숫자는 `docs/experiment_log.md`
+4. 제출 전: README 재현 순서 확인, 학습된 모델(`checkpoints/final_cnn_raw_s*.pth`) 올리기, 원본 영상이 커밋되지 않았는지 확인, 레포 Public 전환
+
+최종 test 결과 (한 번만 평가): 최종 1D-CNN 발차기 BA 0.557 ± 0.058, 베이스라인 MLP 0.559 ± 0.045, 둘 다 영상 3/8.
 
 ## 결정 기록
 - 11-25 주제: 골프나 복싱 경기 영상은 컷 전환이 잦고 사람이 여럿 나와서 뺐다. 점프가 들어간 태권도 발차기로 정했다 (모션 후처리 과제와 영상 공유)
