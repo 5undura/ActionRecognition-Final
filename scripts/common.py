@@ -119,6 +119,41 @@ def normalize_windows(X):
     return W.reshape(X.shape).astype(np.float32)
 
 
+# 관절 각도: (가운데 관절, 한쪽 끝, 다른 쪽 끝)
+ANGLES = [(13, 11, 15), (14, 12, 16),   # 팔꿈치 L/R
+          (11, 23, 13), (12, 24, 14),   # 어깨 (몸통-위팔) L/R
+          (23, 11, 25), (24, 12, 26),   # 엉덩이 (몸통-허벅지) L/R → 다리를 얼마나 들었나
+          (25, 23, 27), (26, 24, 28)]   # 무릎 L/R → 접었다 폈다 (발차기의 핵심)
+
+
+def angle_features(X, fps=30.0):
+    """[B] 좌표 대신 '사람·카메라에 따라 덜 변하는' 특징 (윈도우마다, 프레임마다)
+      - 관절 각도 8개 [rad] 와 프레임당 변화량 8개
+      - 발목 높이 2개, 엉덩이-발목 거리 2개 (다리 길이로 나눔 → 키와 상관없음)
+      - 몸 회전: 윈도우 첫 프레임 대비 엉덩이 선이 돈 각도(수직축 기준) 와 그 속도 → 회오리 발차기 단서
+    각도는 세 점 사이의 각이라 카메라 방향·사람 크기에 영향을 받지 않는다 (좌표는 둘 다에 영향을 받음).
+    입력 (N, T, 99) → 출력 (N, T, 22)"""
+    W = X.reshape(len(X), X.shape[1], N_JOINTS, 3).astype(np.float64)
+    feats = []
+    for c, a, b in ANGLES:
+        u, v = W[:, :, a] - W[:, :, c], W[:, :, b] - W[:, :, c]
+        cos = (u * v).sum(-1) / (np.linalg.norm(u, axis=-1) * np.linalg.norm(v, axis=-1) + 1e-8)
+        feats.append(np.arccos(np.clip(cos, -1, 1)))
+    ang = np.stack(feats, -1)                                       # (N, T, 8)
+    vel = np.gradient(ang, axis=1)                                 # 프레임당 변화량 (rad/프레임, 값 크기를 각도와 비슷하게)
+    leg = (np.linalg.norm(W[:, :, 23] - W[:, :, 25], axis=-1) + np.linalg.norm(W[:, :, 25] - W[:, :, 27], axis=-1)).mean(1)
+    leg = np.maximum(leg, 1e-6)[:, None, None]
+    hip_c = W[:, :, [23, 24]].mean(2)
+    ank_h = (W[:, :, [27, 28], 1] - hip_c[:, :, None, 1]) / leg      # 발목 높이 (엉덩이 기준)
+    ank_d = np.linalg.norm(W[:, :, [27, 28]] - hip_c[:, :, None], axis=-1) / leg
+    hv = W[:, :, 23] - W[:, :, 24]
+    yaw = np.unwrap(np.arctan2(hv[..., 2], hv[..., 0]), axis=1)
+    yaw = yaw - yaw[:, :1]                                         # 첫 프레임 대비 회전량
+    yaw_v = np.gradient(yaw, axis=1)
+    F = np.concatenate([ang, vel, ank_h, ank_d, yaw[..., None], yaw_v[..., None]], -1)
+    return F.astype(np.float32)
+
+
 def video_to_windows(npz_path):
     """npz 하나 -> (N, 30, 99) 윈도우 + 통계"""
     frames, motion = load_keypoints(npz_path)

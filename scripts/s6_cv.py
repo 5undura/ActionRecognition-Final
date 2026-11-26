@@ -31,7 +31,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from common import DATA_DIR, FINAL_ROOT, RESULTS_DIR, normalize_windows
+from common import DATA_DIR, FINAL_ROOT, RESULTS_DIR, angle_features, normalize_windows
 from models import build_model
 from s3_train import mirror, predict_probs
 
@@ -68,9 +68,14 @@ def make_folds(videos, n_folds=5):
 def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device):
     torch.manual_seed(seed)
     np.random.seed(seed)
+    if getattr(a, "standardize", False):
+        # 특징마다 (학습 겹의) 평균 0, 표준편차 1로 맞춤. 평가 겹의 통계는 쓰지 않음 (정보 누출 방지)
+        mu = Xtr.reshape(-1, Xtr.shape[2]).mean(0)
+        sd = Xtr.reshape(-1, Xtr.shape[2]).std(0) + 1e-6
+        Xtr, Xte = ((Xtr - mu) / sd).astype(np.float32), ((Xte - mu) / sd).astype(np.float32)
     if a.mirror:
         Xtr, ytr = np.concatenate([Xtr, mirror(Xtr)]), np.concatenate([ytr, ytr])
-    model = build_model(a.model, n_cls, dropout=a.dropout).to(device)
+    model = build_model(a.model, n_cls, dropout=a.dropout, frame_dim=Xtr.shape[2], seq_len=Xtr.shape[1]).to(device)
     if a.class_weight:
         cnt = np.bincount(ytr, minlength=n_cls).astype(np.float64)
         w = torch.tensor(cnt.sum() / (n_cls * np.maximum(cnt, 1)), dtype=torch.float32, device=device)
@@ -103,6 +108,9 @@ def main():
                     help="학습 윈도우 중 발목이 엉덩이 기준 이 높이[m]보다 높이 올라간 것만 사용 (평가 윈도우는 그대로)")
     ap.add_argument("--train-videos", type=int, default=None,
                     help="E9: 겹마다 클래스당 학습 영상을 이 개수만 무작위로 사용 (영상 수 학습 곡선)")
+    ap.add_argument("--features", choices=["coords", "angles", "both"], default="coords",
+                    help="B: coords=좌표 99개, angles=관절 각도·속도 등 22개, both=둘 다")
+    ap.add_argument("--standardize", action="store_true", help="특징마다 학습 겹 평균·표준편차로 표준화")
     ap.add_argument("--normalize", action="store_true")
     ap.add_argument("--class-weight", action="store_true")
     ap.add_argument("--mirror", action="store_true")
@@ -123,6 +131,9 @@ def main():
     g = np.concatenate([np.load(ds / f"g_{s}.npy") for s in ("train", "val")])
     if a.normalize:
         X = normalize_windows(X)
+    if a.features != "coords":
+        F = angle_features(X)
+        X = F if a.features == "angles" else np.concatenate([X, F], -1)
     kick = kick_score(np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")]))  # 정규화 전 좌표로 판정
     fold = make_folds(videos)
     excluded = {r["video_id"] for r in csv.DictReader(open(FINAL_ROOT / "sources.csv", encoding="utf-8"))

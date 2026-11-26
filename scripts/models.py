@@ -50,8 +50,9 @@ class ActionLSTM(nn.Module):
 MODELS = {"mlp": ActionMLP, "lstm": ActionLSTM}
 
 
-def build_model(name, num_classes, dropout=0.0):
-    """dropout: 실험 4(정규화)에서만 켬. MLP는 은닉층 사이, LSTM은 마지막 분류층 앞"""
+def build_model(name, num_classes, dropout=0.0, frame_dim=99, seq_len=30):
+    """dropout: 실험 4(정규화)에서만 켬. MLP는 은닉층 사이, LSTM은 마지막 분류층 앞
+    frame_dim: 프레임당 숫자 개수 (좌표 99개, 각도 특징 22개 등). 은닉층 크기(128, 64)는 베이스라인과 같음"""
     if name == "mlp":
-        return ActionMLP(num_classes=num_classes, dropout=dropout)
-    return ActionLSTM(num_classes=num_classes, head_dropout=dropout)
+        return ActionMLP(num_classes=num_classes, input_size=seq_len * frame_dim, dropout=dropout)
+    return ActionLSTM(num_classes=num_classes, input_size=frame_dim, head_dropout=dropout)
