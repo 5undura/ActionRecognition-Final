@@ -12,14 +12,17 @@ import torch.nn as nn
 
 
 class ActionMLP(nn.Module):
-    def __init__(self, num_classes, input_size=30 * 99):
+    def __init__(self, num_classes, input_size=30 * 99, dropout=0.0):
+        """dropout=0이면 제공 코드와 완전히 같은 구조 (실험 4에서만 켬)"""
         super().__init__()
         self.network = nn.Sequential(
             nn.Flatten(),
             nn.Linear(input_size, 128),
             nn.ReLU(),
+            nn.Dropout(dropout),
             nn.Linear(128, 64),
             nn.ReLU(),
+            nn.Dropout(dropout),
             nn.Linear(64, num_classes),
         )
 
@@ -28,11 +31,11 @@ class ActionMLP(nn.Module):
 
 
 class ActionLSTM(nn.Module):
-    def __init__(self, num_classes, input_size=99, hidden_size=128, num_layers=2, dropout=0.2):
+    def __init__(self, num_classes, input_size=99, hidden_size=128, num_layers=2, dropout=0.2, head_dropout=0.0):
         super().__init__()
         self.lstm = nn.LSTM(input_size, hidden_size, num_layers=num_layers,
                             batch_first=True, dropout=dropout if num_layers > 1 else 0.0)
-        self.head = nn.Linear(hidden_size, num_classes)
+        self.head = nn.Sequential(nn.Dropout(head_dropout), nn.Linear(hidden_size, num_classes))
 
     def encode(self, x):
         """(B, 30, 99) → (B, hidden) : 마지막 층의 마지막 은닉 상태 = 시퀀스 전체 요약.
@@ -47,5 +50,8 @@ class ActionLSTM(nn.Module):
 MODELS = {"mlp": ActionMLP, "lstm": ActionLSTM}
 
 
-def build_model(name, num_classes):
-    return MODELS[name](num_classes=num_classes)
+def build_model(name, num_classes, dropout=0.0):
+    """dropout: 실험 4(정규화)에서만 켬. MLP는 은닉층 사이, LSTM은 마지막 분류층 앞"""
+    if name == "mlp":
+        return ActionMLP(num_classes=num_classes, dropout=dropout)
+    return ActionLSTM(num_classes=num_classes, head_dropout=dropout)
