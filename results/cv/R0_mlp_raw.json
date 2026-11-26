@@ -16,11 +16,13 @@
   "leg_norm": false,
   "normalize": false,
   "class_weight": false,
+  "label_smoothing": 0.0,
   "mirror": false,
   "dropout": 0.0,
   "weight_decay": 0.0,
   "eval_used_only": false,
   "eval_same_as": null,
+  "save_preds": true,
   "fold_repeats": 3,
   "data_dir": "/home/user/ActionRecognition-Final/data",
   "results_dir": "/home/user/ActionRecognition-Final/results"

@@ -91,6 +91,7 @@ def main():
     ytr = np.concatenate([np.load(ds / f"y_{s}.npy") for s in ("train", "val")])
     Xte, yte, gte = (np.load(ds / f"{k}_test.npy") for k in ("X", "y", "g"))
     ktr, kte = kick_score(Xtr), kick_score(Xte)
+    Xte_raw = Xte
     if a.leg_norm:
         Xtr, Xte = leg_normalize(Xtr), leg_normalize(Xte)
     ytr_fit = ytr.copy()
@@ -105,7 +106,7 @@ def main():
     tl_inputs = {}
     for v in test_videos:
         Xv, Fv = windows_with_frames(DATA_DIR / f"test_keypoints{sfx}" / v["action"] / f"{v['name']}.npz")
-        assert np.allclose(Xv, Xte[gte == v["id"]]), f"{v['name']}: 데이터셋 test 윈도우와 다름"
+        assert np.allclose(Xv, Xte_raw[gte == v["id"]]), f"{v['name']}: 데이터셋 test 윈도우와 다름"
         tl_inputs[v["name"]] = (leg_normalize(Xv) if a.leg_norm else Xv, Fv)
 
     device = torch.device("cpu")
