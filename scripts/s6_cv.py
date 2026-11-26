@@ -84,9 +84,9 @@ def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device, return_model=False):
     if a.class_weight:
         cnt = np.bincount(ytr, minlength=n_cls).astype(np.float64)
         w = torch.tensor(cnt.sum() / (n_cls * np.maximum(cnt, 1)), dtype=torch.float32, device=device)
-        crit = nn.CrossEntropyLoss(weight=w)
+        crit = nn.CrossEntropyLoss(weight=w, label_smoothing=getattr(a, "label_smoothing", 0.0))
     else:
-        crit = nn.CrossEntropyLoss()
+        crit = nn.CrossEntropyLoss(label_smoothing=getattr(a, "label_smoothing", 0.0))
     opt = torch.optim.Adam(model.parameters(), lr=a.lr, weight_decay=a.weight_decay)
     dl = DataLoader(TensorDataset(torch.from_numpy(Xtr), torch.from_numpy(ytr)), batch_size=16, shuffle=True,
                     generator=torch.Generator().manual_seed(seed))
@@ -125,6 +125,8 @@ def main():
                     help="G2: 윈도우마다 더 높이 올라간 발목이 왼쪽이면 좌우 반전해서, 차는 다리를 항상 오른쪽으로 맞춤 (학습·평가 모두)")
     ap.add_argument("--normalize", action="store_true")
     ap.add_argument("--class-weight", action="store_true")
+    ap.add_argument("--label-smoothing", type=float, default=0.0,
+                    help="정답 확률을 1 대신 1-ε로 두고 나머지 클래스에 ε를 나눠 줌. 라벨 잡음이 많을 때 과신을 줄임")
     ap.add_argument("--mirror", action="store_true")
     ap.add_argument("--dropout", type=float, default=0.0)
     ap.add_argument("--weight-decay", type=float, default=0.0)
@@ -132,6 +134,8 @@ def main():
                     help="sources.csv에서 use=no인 영상은 평가에서 뺌 (학습에는 남음). 데이터 정리 전·후를 같은 영상으로 비교할 때")
     ap.add_argument("--eval-same-as", default=None,
                     help="이 tag의 결과에 있던 영상만 평가 (학습은 전부). 영상을 추가했을 때 같은 평가 영상으로 비교")
+    ap.add_argument("--save-preds", action="store_true",
+                    help="9번(겹 배정 × 시드)의 윈도우별 확률 평균을 results/cv/<tag>_preds.npz로 저장 (그림·실패 분석용)")
     ap.add_argument("--fold-repeats", type=int, default=1,
                     help="겹 배정을 이 횟수만큼 바꿔 가며 반복 (1 = 기본 배정만). 겹 배정에 따른 흔들림까지 평균·편차에 넣기 위해")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
@@ -174,7 +178,7 @@ def main():
     n_cls = len(names)
     device = torch.device("cpu")
 
-    runs = []
+    runs, P_all = [], []
     for rep_i, fold in enumerate(fold_sets):
       fvec = np.array([fold[int(v)] for v in g])
       for seed in SEEDS:
@@ -197,6 +201,7 @@ def main():
                 n_out = n_cls + 1
             Q = train_eval(X[tr], ytr, X[te], n_out, a, seed, device)[:, :n_cls]
             P[te] = Q / Q.sum(1, keepdims=True)
+        P_all.append(P.copy())
         pred = P.argmax(1)
         rec = [float((pred[ev & (y == c)] == c).mean()) for c in range(n_cls)]
         km = kick > -0.4
@@ -223,6 +228,8 @@ def main():
     summ = {k: (float(np.mean([r[k] for r in runs])), float(np.std([r[k] for r in runs]))) for k in keys}
     out = Path(a.results_dir) / "cv"
     out.mkdir(parents=True, exist_ok=True)
+    if a.save_preds:
+        np.savez_compressed(out / f"{a.tag}_preds.npz", P=np.mean(P_all, 0), y=y, g=g, kick=kick, ev=ev, names=np.array(names))
     json.dump(dict(tag=a.tag, desc=a.desc, args=vars(a), folds={v["name"]: fold_sets[0][v["id"]] for v in videos},
                    runs=runs, summary=summ), open(out / f"{a.tag}.json", "w"), indent=1, ensure_ascii=False)
     rows = [json.load(open(p)) for p in sorted(out.glob("*.json"))]
