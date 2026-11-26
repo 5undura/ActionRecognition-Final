@@ -44,13 +44,16 @@ def main():
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--keep-excluded", action="store_true",
                     help="sources.csv의 use=no 영상도 포함 (데이터 정리 전·후 비교용) → data/dataset<sfx>_all")
+    ap.add_argument("--drop", default="",
+                    help="쉼표로 구분한 video_id를 빼고 data/dataset<sfx>_<--name>에 저장 (영상 추가 전·후 대조용)")
+    ap.add_argument("--name", default="")
     ap.add_argument("--source", choices=["raw", "provided", "ours"], default="raw",
                     help="실험 3: 어떤 키포인트로 만들지. raw=원본, provided=제공 후처리, ours=내 후처리 (s1b 먼저)")
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     args = ap.parse_args()
     data_dir, results_dir = Path(args.data_dir), Path(args.results_dir)
     sfx = "" if args.source == "raw" else f"_{args.source}"
-    out_dir = data_dir / (f"dataset{sfx}" + ("_all" if args.keep_excluded else ""))
+    out_dir = data_dir / (f"dataset{sfx}" + ("_all" if args.keep_excluded else "") + (f"_{args.name}" if args.name else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     class_dirs = list_class_dirs(data_dir / f"raw_keypoints{sfx}")
@@ -83,6 +86,7 @@ def main():
         excluded = {r["video_id"] for r in csv.DictReader(open(src, encoding="utf-8")) if r.get("use", "yes") == "no"}
     if args.keep_excluded:
         excluded = set()
+    excluded |= {v for v in args.drop.split(",") if v}
 
     def keep(p):
         return p.stem.rsplit("_", 1)[0] not in excluded
@@ -120,7 +124,7 @@ def main():
     with open(out_dir / "videos.json", "w", encoding="utf-8") as f:
         json.dump(videos, f, indent=2, ensure_ascii=False)
     results_dir.mkdir(parents=True, exist_ok=True)
-    with open(results_dir / f"dataset_summary{sfx}.json", "w", encoding="utf-8") as f:
+    with open(results_dir / f"dataset_summary{sfx}{'_' + args.name if args.name else ''}.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
     print(f"\n저장: {out_dir}  (train {summary['n_train']}, val {summary['n_val']}, test {summary['n_test']} 윈도우)")
 
