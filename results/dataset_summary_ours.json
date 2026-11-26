@@ -12,21 +12,21 @@
     "front_kick": {
       "train": {
         "videos": 5,
-        "windows": 400
+        "windows": 429
       },
       "val": {
         "videos": 1,
-        "windows": 20
+        "windows": 47
       },
       "test": {
         "videos": 3,
-        "windows": 246
+        "windows": 263
       }
     },
     "roundhouse_kick": {
       "train": {
         "videos": 4,
-        "windows": 206
+        "windows": 193
       },
       "val": {
         "videos": 1,
@@ -39,12 +39,12 @@
     },
     "tornado_kick": {
       "train": {
-        "videos": 4,
-        "windows": 443
+        "videos": 6,
+        "windows": 447
       },
       "val": {
         "videos": 1,
-        "windows": 69
+        "windows": 179
       },
       "test": {
         "videos": 2,
@@ -52,7 +52,7 @@
       }
     }
   },
-  "n_train": 1049,
-  "n_val": 267,
-  "n_test": 343
+  "n_train": 1069,
+  "n_val": 404,
+  "n_test": 360
 }
