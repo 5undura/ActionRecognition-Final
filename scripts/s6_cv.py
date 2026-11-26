@@ -1,0 +1,177 @@
+"""
+[6단계] 채널 단위 교차검증 + balanced accuracy  (2026-11-27, 방법론 검토 반영)
+
+왜 바꿨나 (docs/review_methodology.md)
+  - 고정 test 8영상은 윈도우의 73%가 앞차기 → '무조건 앞차기'만 해도 윈도우 정확도 0.728. 윈도우 정확도는 판단에 못 씀
+  - val은 클래스당 영상 1개 → 어떤 설정이 나은지 고르는 도구로 너무 작음
+  → 학습·검증 16영상을 **채널(사람) 단위 5겹**으로 돌려 가며 하나씩 빼서 평가하고,
+    클래스별 재현율의 평균(**balanced accuracy**)을 주 지표로 쓴다. 고정 test 8영상은 마지막에 한 번만 본다.
+
+겹(fold) 나누기: 같은 채널은 항상 같은 겹 (GNT·Howcast는 두 클래스에 다 있어서 두 클래스를 같이 뺌)
+  각 겹 = 클래스마다 채널 하나씩 빠짐 → 학습 ~11영상, 평가 ~3영상. 5겹이면 16영상 모두 한 번씩 평가됨.
+학습: epoch 고정 (기본 10. E1~E4에서 val 기준 best epoch이 2~8이었음). 평가 영상으로 epoch을 고르면 정보가 새므로 고정.
+
+지표 (5겹의 평가 결과를 모아서 계산, 시드 3개 평균 ± 표준편차)
+  bal_acc      윈도우 단위 balanced accuracy = 클래스별 재현율 평균 (우연 수준 0.33, 클래스 수가 달라도 공정)
+  recall_<cls> 클래스별 재현율 (어느 클래스를 못 맞히나)
+  video_acc    16영상 중 맞힌 비율 (영상 전체 윈도우 확률 평균의 최댓값)
+  video_acc_kick  발차기 윈도우만 평균해서 영상 판정 (발차기 필터로 학습한 모델은 서 있는 장면을 배운 적이 없으므로)
+
+사용: python s6_cv.py --tag E1cv --model mlp --dataset dataset
+      python s6_cv.py --tag E5cv --model lstm --dataset dataset_ours --kick-filter -0.4
+결과: results/cv/<tag>.json, results/cv/summary.md (실행할 때마다 한 줄씩 갱신)
+"""
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader, TensorDataset
+
+from common import DATA_DIR, FINAL_ROOT, RESULTS_DIR, normalize_windows
+from models import build_model
+from s3_train import mirror, predict_probs
+
+SEEDS = [42, 43, 44]
+
+
+def kick_score(X):
+    """윈도우 안에서 발목이 엉덩이 기준으로 가장 높이 올라간 높이 [m] (y 위쪽 +). 서 있으면 약 -0.65"""
+    W = X.reshape(len(X), X.shape[1], 33, 3)
+    hip = W[:, :, [23, 24], 1].mean(2)
+    return (W[:, :, [27, 28], 1] - hip[:, :, None]).max(axis=(1, 2))
+
+
+def video_channel():
+    return {r["video_id"]: r["channel"] for r in csv.DictReader(open(FINAL_ROOT / "sources.csv", encoding="utf-8"))}
+
+
+def make_folds(videos, n_folds=5):
+    """채널을 겹에 배정. 여러 클래스에 걸친 채널을 먼저 배정해서, 각 겹에 클래스별로 채널이 하나씩 가도록"""
+    ch = video_channel()
+    by_ch = {}
+    for v in videos:
+        c = ch.get(v["name"].rsplit("_", 1)[0], v["name"])
+        by_ch.setdefault(c, set()).add(v["action"])
+    order = sorted(by_ch, key=lambda c: (-len(by_ch[c]), c))
+    fold_of, used = {}, [set() for _ in range(n_folds)]
+    for c in order:
+        f = min(range(n_folds), key=lambda k: (len(used[k] & by_ch[c]), len(used[k]), k))
+        fold_of[c] = f
+        used[f] |= by_ch[c]
+    return {v["id"]: fold_of[ch.get(v["name"].rsplit("_", 1)[0], v["name"])] for v in videos}
+
+
+def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    if a.mirror:
+        Xtr, ytr = np.concatenate([Xtr, mirror(Xtr)]), np.concatenate([ytr, ytr])
+    model = build_model(a.model, n_cls, dropout=a.dropout).to(device)
+    if a.class_weight:
+        cnt = np.bincount(ytr, minlength=n_cls).astype(np.float64)
+        w = torch.tensor(cnt.sum() / (n_cls * np.maximum(cnt, 1)), dtype=torch.float32, device=device)
+        crit = nn.CrossEntropyLoss(weight=w)
+    else:
+        crit = nn.CrossEntropyLoss()
+    opt = torch.optim.Adam(model.parameters(), lr=a.lr, weight_decay=a.weight_decay)
+    dl = DataLoader(TensorDataset(torch.from_numpy(Xtr), torch.from_numpy(ytr)), batch_size=16, shuffle=True,
+                    generator=torch.Generator().manual_seed(seed))
+    for _ in range(a.epochs):
+        model.train()
+        for xb, yb in dl:
+            xb, yb = xb.to(device), yb.to(device)
+            loss = crit(model(xb), yb)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+    return predict_probs(model, Xte, device)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", required=True)
+    ap.add_argument("--desc", default="")
+    ap.add_argument("--model", choices=["mlp", "lstm"], required=True)
+    ap.add_argument("--dataset", default="dataset")
+    ap.add_argument("--epochs", type=int, default=10)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--kick-filter", type=float, default=None,
+                    help="학습 윈도우 중 발목이 엉덩이 기준 이 높이[m]보다 높이 올라간 것만 사용 (평가 윈도우는 그대로)")
+    ap.add_argument("--normalize", action="store_true")
+    ap.add_argument("--class-weight", action="store_true")
+    ap.add_argument("--mirror", action="store_true")
+    ap.add_argument("--dropout", type=float, default=0.0)
+    ap.add_argument("--weight-decay", type=float, default=0.0)
+    ap.add_argument("--data-dir", default=str(DATA_DIR))
+    ap.add_argument("--results-dir", default=str(RESULTS_DIR))
+    a = ap.parse_args()
+
+    ds = Path(a.data_dir) / a.dataset
+    labels = json.load(open(ds / "labels.json", encoding="utf-8"))
+    names = [k for k, _ in sorted(labels.items(), key=lambda kv: kv[1])]
+    videos = [v for v in json.load(open(ds / "videos.json", encoding="utf-8")) if v["split"] in ("train", "val")]
+    X = np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")])
+    y = np.concatenate([np.load(ds / f"y_{s}.npy") for s in ("train", "val")])
+    g = np.concatenate([np.load(ds / f"g_{s}.npy") for s in ("train", "val")])
+    if a.normalize:
+        X = normalize_windows(X)
+    kick = kick_score(np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")]))  # 정규화 전 좌표로 판정
+    fold = make_folds(videos)
+    fvec = np.array([fold[int(v)] for v in g])
+    n_cls = len(names)
+    device = torch.device("cpu")
+
+    runs = []
+    for seed in SEEDS:
+        P = np.zeros((len(X), n_cls), np.float32)
+        for f in sorted(set(fold.values())):
+            tr, te = fvec != f, fvec == f
+            if a.kick_filter is not None:
+                tr = tr & (kick > a.kick_filter)
+            P[te] = train_eval(X[tr], y[tr], X[te], n_cls, a, seed, device)
+        pred = P.argmax(1)
+        rec = [float((pred[y == c] == c).mean()) for c in range(n_cls)]
+        vt, vp, vpk = [], [], []
+        for vid in np.unique(g):
+            m = g == vid
+            vt.append(int(y[m][0]))
+            vp.append(int(P[m].mean(0).argmax()))
+            mk = m & (kick > -0.4)
+            vpk.append(int(P[mk].mean(0).argmax()) if mk.any() else vp[-1])
+        runs.append(dict(seed=seed, bal_acc=float(np.mean(rec)), window_acc=float((pred == y).mean()),
+                         video_acc=float(np.mean(np.array(vt) == np.array(vp))),
+                         video_acc_kick=float(np.mean(np.array(vt) == np.array(vpk))),
+                         **{f"recall_{names[c]}": rec[c] for c in range(n_cls)},
+                         wrong_videos=[videos_by_id(videos, int(v))["name"] for v, t, p in zip(np.unique(g), vt, vp) if t != p]))
+        print(f"[{a.tag}] seed {seed}: bal_acc {runs[-1]['bal_acc']:.3f} | video {runs[-1]['video_acc']:.3f} | "
+              + " ".join(f"{n[:5]} {r:.2f}" for n, r in zip(names, rec)))
+
+    keys = ["bal_acc", "video_acc", "video_acc_kick"] + [f"recall_{n}" for n in names]
+    summ = {k: (float(np.mean([r[k] for r in runs])), float(np.std([r[k] for r in runs]))) for k in keys}
+    out = Path(a.results_dir) / "cv"
+    out.mkdir(parents=True, exist_ok=True)
+    json.dump(dict(tag=a.tag, desc=a.desc, args=vars(a), folds={v["name"]: fold[v["id"]] for v in videos},
+                   runs=runs, summary=summ), open(out / f"{a.tag}.json", "w"), indent=1, ensure_ascii=False)
+    rows = [json.load(open(p)) for p in sorted(out.glob("*.json"))]
+    md = ["| 실험 | 바꾼 것 | balanced acc | 영상 정확도 (16) | " + " | ".join(f"재현율 {n}" for n in names) + " |",
+          "|---" * (4 + n_cls) + "|"]
+    for r in rows:
+        s = r["summary"]
+        md.append(f"| {r['tag']} | {r['desc']} | {s['bal_acc'][0]:.3f} ± {s['bal_acc'][1]:.3f} | "
+                  f"{s['video_acc'][0]:.3f} ± {s['video_acc'][1]:.3f} | "
+                  + " | ".join(f"{s['recall_' + n][0]:.2f}" for n in names) + " |")
+    md.append("\n채널 단위 5겹 교차검증, 시드 42·43·44 평균 ± 표준편차. 우연 수준 balanced acc = 0.33")
+    (out / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print(f"→ {a.tag}: bal_acc {summ['bal_acc'][0]:.3f} ± {summ['bal_acc'][1]:.3f}, video {summ['video_acc'][0]:.3f}")
+
+
+def videos_by_id(videos, vid):
+    return next(v for v in videos if v["id"] == vid)
+
+
+if __name__ == "__main__":
+    main()
