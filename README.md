@@ -41,6 +41,16 @@ $PY s4_demo_video.py --all-test --tag lstm_vall_s42   # 4. 시연 영상
 - 영상마다 조금씩 다르게: 각도, 옷, 배경, 속도, 거리 → 일반화에 중요
 - 테스트 영상은 학습 영상과 **다른 날/다른 장소**에서 찍으면 더 의미 있는 평가가 됨
 
+## 실행 순서 (실제 데이터)
+```bash
+cd scripts
+python s0_download_sources.py      # (맥북) sources.csv의 유튜브 구간 → data/raw_videos, data/test_videos
+python s1_extract_keypoints.py     # 영상 → 관절 좌표 (3D + 2D)
+python s1b_postprocess.py          # 제공 후처리 / 내 후처리 입력 만들기
+python s2_build_dataset.py --source raw && python s2_build_dataset.py --source provided && python s2_build_dataset.py --source ours
+python s5_experiments.py           # E1~E4, 시드 3개 → results/experiments.md
+```
+
 ## 진행 상황 (자세한 건 `docs/progress.md`)
 - [x] 파이프라인 코드 (s1~s4), 가짜 데이터로 동작 확인
 - [x] 동작 3개 확정: 태권도 앞차기 / 돌려차기 / 회오리 발차기 → 13주차 계획 초안 `docs/plan_week13.md`
