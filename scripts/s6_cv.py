@@ -1,8 +1,8 @@
 """
 [6단계] 채널 단위 교차검증 + balanced accuracy  (2026-11-27, 방법론 검토 반영)
 
-왜 바꿨나 (docs/review_methodology.md)
-  - 고정 test 8영상은 윈도우의 73%가 앞차기 → '무조건 앞차기'만 해도 윈도우 정확도 0.728. 윈도우 정확도는 판단에 못 씀
+왜 바꿨나 (docs/evaluation_change.md)
+  - 고정 test 8영상은 윈도우의 73%가 앞차기라서, 무조건 앞차기라고 해도 윈도우 정확도가 0.728. 판단에 못 씀
   - val은 클래스당 영상 1개 → 어떤 설정이 나은지 고르는 도구로 너무 작음
   → 학습·검증 16영상을 **채널(사람) 단위 5겹**으로 돌려 가며 하나씩 빼서 평가하고,
     클래스별 재현율의 평균(**balanced accuracy**)을 주 지표로 쓴다. 고정 test 8영상은 마지막에 한 번만 본다.
@@ -118,6 +118,8 @@ def main():
     ap.add_argument("--weight-decay", type=float, default=0.0)
     ap.add_argument("--eval-used-only", action="store_true",
                     help="sources.csv에서 use=no인 영상은 평가에서 뺌 (학습에는 남음). 데이터 정리 전·후를 같은 영상으로 비교할 때")
+    ap.add_argument("--eval-same-as", default=None,
+                    help="이 tag의 결과에 있던 영상만 평가 (학습은 전부). 영상을 추가했을 때 같은 평가 영상으로 비교")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     a = ap.parse_args()
@@ -139,6 +141,12 @@ def main():
     excluded = {r["video_id"] for r in csv.DictReader(open(FINAL_ROOT / "sources.csv", encoding="utf-8"))
                 if r.get("use", "yes") == "no"} if a.eval_used_only else set()
     evalable = {v["id"] for v in videos if v["name"].rsplit("_", 1)[0] not in excluded}
+    if a.eval_same_as:
+        prev = json.load(open(Path(a.results_dir) / "cv" / f"{a.eval_same_as}.json", encoding="utf-8"))
+        prev_eval = set(prev["folds"])
+        if prev["args"].get("eval_used_only"):
+            prev_eval = {n for n in prev_eval if n.rsplit("_", 1)[0] not in excluded}
+        evalable = {v["id"] for v in videos if v["name"] in prev_eval and v["id"] in evalable}
     ev = np.array([int(v) in evalable for v in g])
     fvec = np.array([fold[int(v)] for v in g])
     n_cls = len(names)

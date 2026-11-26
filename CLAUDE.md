@@ -35,16 +35,6 @@
 - 모델 구조 분석만이 아니라 **학습 과정 자체를 바꾼 실험**(손실 함수, 학습률·스케줄, 옵티마이저 등)도 중요하다.
 - 각 변경은 **특정 실험으로 before → after를 보여주며** 설명한다: 같은 데이터·분할·시드, **한 번에 하나만** 바꾸고, 학습 곡선과 test 결과를 나란히.
 
-### 실험 D: 학습 과정 바꾸기 (B의 LSTM을 기준으로, 하나씩)
-| 바꾸는 것 | before | after | 확인할 것 |
-|---|---|---|---|
-| 학습률 | Adam 1e-3 고정 | 3e-4 / 3e-3, 또는 OneCycle·cosine 스케줄 | 수렴 속도, 최종 val/test, loss 곡선 흔들림 |
-| 손실 함수 | CrossEntropy | + label smoothing 0.1 / 클래스 가중치 | 과신(틀린 답 확신도), 클래스 불균형 |
-| 정규화·과적합 | 없음 | dropout·weight decay·early stopping | train-val 차이(과적합) |
-| 입력 전처리 | raw 좌표 | 몸 크기 정규화, 속도(프레임 차이) 추가, MotionPostProcessing 후처리 좌표 | 다른 사람·거리에서 찍은 test 영상 성능 |
-| 데이터 증강 | 없음 | 좌우 반전, 작은 회전·잡음, 속도 변화 | 라벨 영상이 적을 때(가설 2) |
-→ `s3_train.py`에 옵션으로 추가해서 결과를 `results/<tag>/`에 자동 저장 (아직 미구현)
-
 ## 11주차 추가 내용 (PPT 59~70쪽)
 - **p1_2_post_processing.py** (새로 받은 파일, 원본: `AI_ML_UnityProject/AI_ML_Python_Final/final_project/scripts/`): raw 관절 좌표의 높이를 보정해 발을 바닥(y=0)에 세우고, `data/processed/`에 `_raw.npy`, `_target.npy`, Unity용 `_target.csv` 저장.
   → 이 파일을 개선하는 건 **별도 과제** (`5undura/MotionPostProcessing`). 거기서 만든 후처리를 이 프로젝트 입력에도 쓸 수 있음 (raw vs 후처리 입력 비교 실험 가능).
@@ -60,52 +50,12 @@
 - 비교 실험은 **같은 데이터, 같은 train/val/test 분리, 같은 시드**로 공정하게 한다.
 - 맥북(Apple Silicon)에서 돌린다 → 가능하면 `mps` 사용.
 
-## 확정 실험 계획 (2026-11-26) → `docs/progress.md`, 실행은 `scripts/s5_experiments.py`
-E1 MLP 베이스라인 → E2 LSTM(모델) → E3 원본/제공 후처리/내 후처리 입력(데이터) → E4 좌우 반전 + 정규화(학습 방법), 시드 3개 평균±편차.
-영상은 직접 촬영하지 않고 유튜브만 사용, 테스트는 학습과 다른 채널. 아래 A→B→C 계획 중 C(JEPA)는 '시간 남으면'으로 내림.
-
-## (이전) 실험 계획: A → B → C (어느 단계에서 멈춰도 제출 가능하게)
-| 실험 | 모델 구조 | 학습 방식 | 비교 의미 |
-|---|---|---|---|
-| A | MLP (교수님 예시) | 지도학습 | 기준선 |
-| B | LSTM (10주차에 배움) | 지도학습 | A vs B = **구조** 비교 |
-| C | LSTM 인코더 | **JEPA 자기지도 사전학습** → 지도학습 미세조정 | B vs C = **학습 방식** 비교 |
-
-### 가설 (보고서에 먼저 쓰고 결과로 검증)
-1. 동작은 순서가 중요한 데이터이므로, 프레임을 순서대로 읽는 LSTM이 한 줄로 펴는 MLP보다 정확도가 높을 것이다.
-2. 라벨 영상 수를 줄이면(클래스당 10 → 5 → 3개) 성능이 떨어질 것이다.
-3. 라벨 없는 영상으로 JEPA 사전학습을 하면, 라벨이 적을 때 성능이 덜 떨어질 것이다.
-
-### 단계별 할 일
-**0. 데이터**
-- 동작 3개: **태권도 발차기 = 돌려차기 / 앞차기 / 회오리(점프) 발차기** (2026-11-25 결정, MotionPostProcessing 과제와 같은 영상 사용)
-  후보 영상: MotionPostProcessing 저장소 `results/video_search/*.md`
-- 폴더: `data/raw_videos/<동작>/*.mp4` (학습·검증용, 동작당 5개 이상, 여유 있으면 8~10개), `data/test_videos/<동작>/*.mp4` (테스트 전용, 동작당 약 3개, 학습에 절대 사용 금지)
-- 로컬 mp4 폴더를 한 번에 처리해서 `data/raw_keypoints/<동작>/`, `data/test_keypoints/<동작>/`에 저장하는 p1 버전 만들기
-- 사람이 안 잡힌 프레임 처리 방법도 확인 (현재 코드는 그냥 건너뜀)
-
-**A. MLP**
-- p3 클래스 수 버그 수정, 테스트 영상 정확도 측정
-- 테스트 영상 위에 예측 동작 이름과 확률을 써서 mp4로 저장하는 스크립트 (= 시연 영상)
-- 혼동 행렬, 성공·실패 사례 저장
-
-**B. LSTM**
-- p3에서 모델 부분만 LSTM으로 교체 (입력 (배치, 30, 99) → LSTM → 마지막 은닉 상태 → Linear)
-- A와 같은 설정으로 학습·비교
-- 가설 2: 라벨 영상 수를 10/5/3개로 줄여 A·B 다시 실행
-
-**C. JEPA (확장, A·B 완료 후)**
-- 사전학습 데이터: 유튜브의 같은 종류 동작/운동 영상에서 관절 좌표만 추출 (라벨 불필요)
-- 방식: 시퀀스 일부(예: 뒤쪽 프레임)를 가리고, 보이는 부분의 표현으로 가려진 부분의 **표현(특징)**을 예측. 좌표값 자체를 복원하는 게 아님.
-- 표현 붕괴 방지는 LeJEPA의 SIGReg 방식처럼 단순한 방법 우선
-- 사전학습한 LSTM 인코더 + 분류기를 내 라벨 데이터로 미세조정 → B와 비교 (가설 2·3)
-
-## 참고 논문 (보고서 관련 연구)
-- Balestriero & LeCun, "Proving and Improving the Platonic Representation Hypothesis with JEPAs", arXiv 2610.39302 — "좋은 뷰"로 학습한 JEPA는 같은 표현에 도달한다는 이론. 프로젝트 동기.
-- Balestriero & LeCun, "LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics", arXiv 2511.08544 — 단순한 JEPA 학습 방법(SIGReg). C단계 구현 참고.
-- "V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning", arXiv 2603.14482 (Meta FAIR) — 영상 JEPA, 코드·가중치 공개. 여유 있으면 영상 특징 비교용.
-- "Exploring Adaptive Masked Reconstruction for Self-Supervised Skeleton-Based Action Recognition", arXiv 2606.11450 — 관절 좌표 복원 방식 사전학습. JEPA와 대비되는 방식.
-- "Foundation Model for Skeleton-Based Human Action Understanding" (USDRL), arXiv 2508.12586 — 관절 기반 자기지도 사전학습 파운데이션 모델.
+## 현재 상태 (2026-11-27)
+- 클래스: 태권도 앞차기 / 돌려차기 / 회오리 발차기. 유튜브 영상만 사용(직접 촬영 안 함), 테스트는 학습과 다른 채널
+- 평가: 채널 단위 5겹 교차검증 balanced accuracy, 시드 42·43·44 (`scripts/s6_cv.py`). 목표·채택 규칙은 `docs/goals_and_rules.md`
+- 문서: 진행 `docs/progress.md`, 실험 숫자 `docs/experiment_log.md`, 해결 과정 `docs/process.md`, 평가 방법 변경 이유 `docs/evaluation_change.md`
+- JEPA·ST-GCN·가설 2·3(라벨 수 줄이기 + 사전학습)은 하지 않기로 함. 문서에 한 것처럼 쓰지 않는다
+- 문서 말투: 사용자가 직접 쓴 학생 보고서처럼. 굵은 글씨·화살표·이모지 남발 금지, 평서문(~했다)
 
 ## 아직 정해지지 않은 것
 - 정확한 날짜 (13·14·15주차가 달력상 언제인지 확인 후 여기 적기)
