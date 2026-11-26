@@ -14,6 +14,7 @@
 
 출력 (data/dataset/):
   X_{train,val,test}.npy  (N, 30, 99)   y_*.npy (N,)   g_*.npy (N,) = video id
+  m_*.npy (N,) = 윈도우의 움직임 점수 (common.window_motion, s3의 --min-motion 필터용)
   labels.json   videos.json (video id → 이름/동작/split)
 """
 import argparse
@@ -22,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from common import DATA_DIR, RESULTS_DIR, SEQ_LENGTH, STRIDE, list_class_dirs, video_to_windows
+from common import DATA_DIR, RESULTS_DIR, SEQ_LENGTH, STRIDE, list_class_dirs, video_to_windows, window_motion
 
 VAL_RATIO = 0.2
 SEED = 42
@@ -53,7 +54,7 @@ def main():
     labels = {d.name: i for i, d in enumerate(class_dirs)}
     rng = np.random.default_rng(SEED)
 
-    buckets = {s: {"X": [], "y": [], "g": []} for s in ("train", "val", "test")}
+    buckets = {s: {"X": [], "y": [], "g": [], "m": []} for s in ("train", "val", "test")}
     videos, summary = [], {"labels": labels, "seq_length": SEQ_LENGTH, "stride": STRIDE,
                            "val_ratio": VAL_RATIO, "seed": SEED, "classes": {}}
 
@@ -67,6 +68,7 @@ def main():
         buckets[split]["X"].append(X)
         buckets[split]["y"].append(np.full(len(X), label, np.int64))
         buckets[split]["g"].append(np.full(len(X), vid, np.int64))
+        buckets[split]["m"].append(window_motion(X))
 
     for d in class_dirs:
         label = labels[d.name]
@@ -93,6 +95,7 @@ def main():
         np.save(out_dir / f"X_{s}.npy", X.astype(np.float32))
         np.save(out_dir / f"y_{s}.npy", y)
         np.save(out_dir / f"g_{s}.npy", g)
+        np.save(out_dir / f"m_{s}.npy", np.concatenate(b["m"]) if b["m"] else np.zeros(0, np.float32))
         summary[f"n_{s}"] = int(len(X))
 
     with open(out_dir / "labels.json", "w", encoding="utf-8") as f:

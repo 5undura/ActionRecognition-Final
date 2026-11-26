@@ -39,10 +39,17 @@ from common import CHECKPOINT_DIR, DATA_DIR, RESULTS_DIR
 from models import build_model
 
 
+MIN_MOTION = 0.0
+
+
 def load_split(ds_dir, split):
     X = np.load(ds_dir / f"X_{split}.npy")
     y = np.load(ds_dir / f"y_{split}.npy")
     g = np.load(ds_dir / f"g_{split}.npy")
+    mp_ = ds_dir / f"m_{split}.npy"
+    if MIN_MOTION > 0 and mp_.exists():                 # 거의 안 움직이는 윈도우 제외 (라벨 잡음 줄이기)
+        keep = np.load(mp_) >= MIN_MOTION
+        X, y, g = X[keep], y[keep], g[keep]
     return X, y, g
 
 
@@ -98,12 +105,16 @@ def main():
     ap.add_argument("--lr", type=float, default=0.001)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--tag", default=None)
+    ap.add_argument("--min-motion", type=float, default=0.0,
+                    help="움직임 점수(발목·손목 m/프레임)가 이보다 작은 윈도우는 학습·평가에서 제외 (0 = 끔)")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     ap.add_argument("--checkpoint-dir", default=str(CHECKPOINT_DIR))
     args = ap.parse_args()
+    global MIN_MOTION
+    MIN_MOTION = args.min_motion
 
-    tag = args.tag or f"{args.model}_v{args.train_videos or 'all'}_s{args.seed}"
+    tag = args.tag or f"{args.model}_v{args.train_videos or 'all'}_s{args.seed}" + (f"_mm{args.min_motion:g}" if args.min_motion else "")
     ds_dir = Path(args.data_dir) / "dataset"
     out_dir = Path(args.results_dir) / tag
     ckpt_dir = Path(args.checkpoint_dir)
