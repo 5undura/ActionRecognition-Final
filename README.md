@@ -55,7 +55,9 @@ python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 
 python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints
 
 python s9_figures.py --chain R0_mlp_raw R7_cnn_raw --base R0_mlp_raw --final R7_cnn_raw   # 그림 → results/figures/
-python s8_demo_overlay.py --tag final_cnn_raw   # (맥북, test 영상 필요) 데모 영상
+python s10_curves.py                            # 학습 곡선 → results/figures/curves.png
+python s11_timeline_fig.py --tag final_cnn_raw_kimodo --videos 0KcjUUnD7Fg_75-165.0 RHvPB8NLPsg_8-17.0 8fIblMEcMec_26-32.0 BBSV6f2JNEA_35-59.0
+python s8_demo_overlay.py --tag final_cnn_raw_kimodo   # (맥북, test 영상 필요) 데모 영상
 ```
 CPU에서 돌리면 `OMP_NUM_THREADS=1`을 주고 여러 개를 동시에 돌리는 편이 빠르다. 교차검증 한 번(9회 학습)은 약 15분.
 
