@@ -139,6 +139,10 @@ def main():
     ap.add_argument("--synth", default=None,
                     help="K: data/<이 폴더>/<클래스>/*.npz 합성 동작(Kimodo)을 모든 겹의 학습에만 추가. 평가는 실제 영상만")
     ap.add_argument("--synth-classes", nargs="+", default=None, help="이 클래스의 합성 동작만 추가 (기본: 전부)")
+    ap.add_argument("--speed-aug", type=float, nargs="+", default=None,
+                    help="V: 영상을 이 배율로 빠르게 재생한 윈도우를 학습에 추가 (예: 1.5 2.0). 평가에는 안 씀")
+    ap.add_argument("--speed-on", choices=["all", "real", "synth"], default="all",
+                    help="속도 증강을 실제 영상·합성 동작 중 어디에 적용할지")
     ap.add_argument("--fold-repeats", type=int, default=1,
                     help="겹 배정을 이 횟수만큼 바꿔 가며 반복 (1 = 기본 배정만). 겹 배정에 따른 흔들림까지 평균·편차에 넣기 위해")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
@@ -153,6 +157,22 @@ def main():
     y = np.concatenate([np.load(ds / f"y_{s}.npy") for s in ("train", "val")])
     g = np.concatenate([np.load(ds / f"g_{s}.npy") for s in ("train", "val")])
     n_real = len(X)
+    aug = np.zeros(len(X), bool)   # 증강으로 만든 윈도우 (평가에서 제외)
+    if a.speed_aug and a.speed_on in ("all", "real"):
+        from common import speed_windows
+        sfx = a.dataset.replace("dataset", "")
+        Xa, ya, ga = [], [], []
+        for v in videos:
+            p = Path(a.data_dir) / f"raw_keypoints{sfx}" / v["action"] / f"{v['name']}.npz"
+            for f in a.speed_aug:
+                w = speed_windows(p, f)
+                Xa.append(w)
+                ya.append(np.full(len(w), labels[v["action"]], y.dtype))
+                ga.append(np.full(len(w), v["id"], g.dtype))   # 원래 영상과 같은 번호 → 같은 겹 (평가 영상의 빠른 버전이 학습에 새지 않게)
+        n0 = len(X)
+        X, y, g = np.concatenate([X] + Xa).astype(np.float32), np.concatenate([y] + ya), np.concatenate([g] + ga)
+        aug = np.concatenate([aug, np.ones(len(X) - n0, bool)])
+        print(f"실제 영상 속도 증강 {len(X) - n0}개 추가 (배율 {a.speed_aug})")
     if a.synth:
         from common import video_to_windows
         Xs, ys = [], []
@@ -161,12 +181,17 @@ def main():
                 continue
             for p in sorted((Path(a.data_dir) / a.synth / n).glob("*.npz")):
                 w, _ = video_to_windows(p)
+                if a.speed_aug and a.speed_on in ("all", "synth"):
+                    from common import speed_windows
+                    w = np.concatenate([w] + [speed_windows(p, f) for f in a.speed_aug])
                 Xs.append(w)
                 ys.append(np.full(len(w), c, y.dtype))
+        n0 = len(X)
         X = np.concatenate([X] + Xs).astype(np.float32)
         y = np.concatenate([y] + ys)
-        g = np.concatenate([g, np.full(len(X) - n_real, -1, g.dtype)])   # 영상 번호 -1 = 합성 (어느 겹에도 안 들어감 → 항상 학습)
-        print(f"합성 윈도우 {len(X) - n_real}개 추가: " + ", ".join(f"{n} {int((y[n_real:] == c).sum())}" for c, n in enumerate(names)))
+        g = np.concatenate([g, np.full(len(X) - n0, -1, g.dtype)])   # 영상 번호 -1 = 합성 (어느 겹에도 안 들어감 → 항상 학습)
+        aug = np.concatenate([aug, np.ones(len(X) - n0, bool)])
+        print(f"합성 윈도우 {len(X) - n0}개 추가: " + ", ".join(f"{n} {int((y[n0:] == c).sum())}" for c, n in enumerate(names)))
     kick = kick_score(X)  # 정규화 전 좌표로 판정
     if a.leg_norm:
         W = X.reshape(len(X), X.shape[1], 33, 3)
@@ -191,7 +216,7 @@ def main():
         if prev["args"].get("eval_used_only"):
             prev_eval = {n for n in prev_eval if n.rsplit("_", 1)[0] not in excluded}
         evalable = {v["id"] for v in videos if v["name"] in prev_eval and v["id"] in evalable}
-    ev = np.array([int(v) in evalable for v in g])
+    ev = np.array([int(v) in evalable for v in g]) & ~aug
 
     n_cls = len(names)
     device = torch.device("cpu")

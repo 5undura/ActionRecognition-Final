@@ -163,3 +163,19 @@ def video_to_windows(npz_path):
     stats = dict(detected_frames=int(len(frames)), segments=len(segments),
                  usable_frames=int(sum(len(s) for s in segments)), windows=int(len(windows)))
     return windows, stats
+
+
+def speed_windows(npz_path, factor):
+    """영상을 factor배 빠르게 재생한 것처럼 만든 뒤 윈도우로 자름 (속도 증강).
+    끊긴 구간마다 시간축을 선형 보간으로 다시 뽑는다: 새 프레임 i = 원래 시간 i*factor.
+    예) factor 2 → 60프레임 동작이 30프레임이 되어, 같은 30프레임 창 안에 동작이 두 배 빠르게 들어간다."""
+    frames, motion = load_keypoints(npz_path)
+    out = []
+    for seg in fill_gaps(frames, motion):
+        T = len(seg)
+        t = np.arange(0, T - 1 + 1e-9, factor)
+        i0 = np.floor(t).astype(int)
+        i1 = np.minimum(i0 + 1, T - 1)
+        w = (t - i0)[:, None, None]
+        out.append(make_windows(((1 - w) * seg[i0] + w * seg[i1]).astype(np.float32)))
+    return np.concatenate(out) if out else np.zeros((0, SEQ_LENGTH, N_JOINTS * 3), np.float32)
