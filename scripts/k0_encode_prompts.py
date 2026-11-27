@@ -18,9 +18,12 @@ from pathlib import Path
 
 import numpy as np
 
-from k1_generate_kimodo import PROMPTS
+import sys
 
-OUT = Path(__file__).resolve().parent.parent / "data" / "kimodo_raw" / "text_emb.npz"
+from k1_generate_kimodo import PROMPTS, PROMPTS_EXTRA
+
+EXTRA = "--extra" in sys.argv   # K4 문장 → text_emb_extra.npz
+OUT = Path(__file__).resolve().parent.parent / "data" / "kimodo_raw" / ("text_emb_extra.npz" if EXTRA else "text_emb.npz")
 
 
 def main():
@@ -29,7 +32,7 @@ def main():
     from kimodo.model.loading import instantiate_from_dict
 
     enc = instantiate_from_dict(_build_local_text_encoder_conf())
-    prompts = [p for ps in PROMPTS.values() for p in ps]
+    prompts = [p for ps in (PROMPTS_EXTRA if EXTRA else PROMPTS).values() for p in ps]
     embs = []
     for i, p in enumerate(prompts):
         feat, _ = enc([p])                       # (1, 1, 4096): 문장 하나 = 벡터 하나

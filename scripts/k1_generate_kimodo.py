@@ -44,6 +44,29 @@ PROMPTS = {
 }
 
 
+# K4: 실제 발차기에 더 가깝게 (실제는 대부분 발목이 엉덩이보다 낮음) + 왼발·크게 도는 돌려차기
+PROMPTS_EXTRA = {
+    "front_kick": [
+        "A person does a low front kick to waist height with the right leg and pulls the foot back quickly.",
+        "A person does a low front kick to waist height with the left leg and pulls the foot back quickly.",
+        "A person steps forward and does a front push kick to the stomach with the right leg.",
+        "A person in a fighting stance does a quick front snap kick at knee height with the front leg.",
+    ],
+    "roundhouse_kick": [
+        "A person does a roundhouse kick to the body at waist height with the right leg, pivoting on the standing foot.",
+        "A person does a roundhouse kick to the body at waist height with the left leg, pivoting on the standing foot.",
+        "A person turns the hips fully and does a fast roundhouse kick with the left leg, then returns to stance.",
+        "A person does a low roundhouse kick to the thigh with the rear leg and steps back.",
+    ],
+    "tornado_kick": [
+        "A person spins on one foot, jumps and does a spinning hook kick in the air with the left leg.",
+        "A person takes a step, turns around quickly and does a jumping spinning roundhouse kick with the right leg.",
+        "A person does a fast tornado kick, spinning a full turn and kicking at head height, then lands balanced.",
+        "A person does a jumping 360 spin kick from a fighting stance and lands facing forward.",
+    ],
+}
+
+
 class CachedTextEncoder:
     """Kimodo의 텍스트 인코더 자리에 끼우는 대용품: 미리 저장한 문장 벡터를 돌려준다.
     Kimodo 인코더와 같은 모양으로 반환: (문장 수, 1, 4096) 텐서와 길이 목록 [1, 1, ...]. 빈 문장('')은 0 벡터."""
@@ -87,6 +110,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "data" / "kimodo_raw"))
     ap.add_argument("--emb", default=None, help="문장 벡터 파일 (기본: <out>/text_emb.npz)")
+    ap.add_argument("--extra", action="store_true", help="K4: PROMPTS_EXTRA 문장으로 만들기 (파일 이름 q0~q3)")
     a = ap.parse_args()
 
     import torch
@@ -102,19 +126,21 @@ def main():
     fps = float(model.fps)
     out = Path(a.out)
     log = []
-    for ci, (cls, prompts) in enumerate(PROMPTS.items()):
+    table = PROMPTS_EXTRA if a.extra else PROMPTS
+    stem = "q" if a.extra else "p"
+    for ci, (cls, prompts) in enumerate(table.items()):
         if a.only and cls != a.only:
             continue
         (out / cls).mkdir(parents=True, exist_ok=True)
         for pi, prompt in enumerate(prompts):
-            seed_everything(a.seed + 100 * ci + pi)   # 클래스·프롬프트마다 고정된 시드 (재현 가능)
+            seed_everything(a.seed + 100 * ci + pi + (1000 if a.extra else 0))   # 클래스·프롬프트마다 고정된 시드 (재현 가능)
             res = model(prompt, int(a.duration * fps), num_denoising_steps=a.steps, num_samples=a.samples,
                         post_processing=True, return_numpy=True)
             P = np.asarray(res["posed_joints"])
             if P.ndim == 3:
                 P = P[None]
             for si in range(len(P)):
-                path = out / cls / f"p{pi}_s{si:02d}.npz"
+                path = out / cls / f"{stem}{pi}_s{si:02d}.npz"
                 np.savez_compressed(path, posed_joints=P[si].astype(np.float32), fps=np.float32(fps), prompt=prompt)
                 log.append(dict(cls=cls, file=str(path.name), prompt=prompt, frames=int(P[si].shape[0])))
             print(f"[ok] {cls} p{pi}: {len(P)}개  '{prompt[:60]}...'")
