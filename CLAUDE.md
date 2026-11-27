@@ -50,11 +50,12 @@
 - 비교 실험은 **같은 데이터, 같은 train/val/test 분리, 같은 시드**로 공정하게 한다.
 - 맥북(Apple Silicon)에서 돌린다 → 가능하면 `mps` 사용.
 
-## 현재 상태 (2026-11-27)
-- 클래스: 태권도 앞차기 / 돌려차기 / 회오리 발차기. 유튜브 영상만 사용(직접 촬영 안 함), 테스트는 학습과 다른 채널
-- 평가: 채널 단위 5겹 교차검증 balanced accuracy, 시드 42·43·44 (`scripts/s6_cv.py`). 목표·채택 규칙은 `docs/goals_and_rules.md`
-- 문서: 진행 `docs/progress.md`, 실험 숫자 `docs/experiment_log.md`, 해결 과정 `docs/process.md`, 평가 방법 변경 이유 `docs/evaluation_change.md`
-- JEPA·ST-GCN·가설 2·3(라벨 수 줄이기 + 사전학습)은 하지 않기로 함. 문서에 한 것처럼 쓰지 않는다
+## 현재 상태 (2026-11-28)
+- 클래스: 태권도 앞차기 / 돌려차기 / 회오리 발차기. 유튜브 영상만 사용(직접 촬영 안 함), 학습·검증 18영상, test 8영상(다른 채널)
+- 평가: 채널 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy, 겹 배정 3 × 시드 3 (`scripts/s6_cv.py --fold-repeats 3`). 규칙 `docs/goals_and_rules.md`
+- 최종 모델: 1D-CNN + 원본 좌표 + Kimodo 합성 (0.504). 베이스라인 MLP 0.380. test는 세 모델 모두 0.56 근처
+- 문서: 보고서 초안 `docs/report_draft.md`, 진행 `docs/progress.md`, 숫자 `docs/experiment_log.md`, 과정 `docs/process.md`, 시험 대비 `docs/exam_prep.md`
+- 커밋 작성자는 5undura, 커밋 메시지에 AI 공동 작성자 줄을 넣지 않는다 (사용자 요청)
 - 문서 말투: 사용자가 직접 쓴 학생 보고서처럼. 굵은 글씨·화살표·이모지 남발 금지, 평서문(~했다)
 
 ## 아직 정해지지 않은 것
