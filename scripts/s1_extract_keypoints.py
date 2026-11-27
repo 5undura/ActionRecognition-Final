@@ -26,7 +26,8 @@ import numpy as np
 
 from common import DATA_DIR, RESULTS_DIR, VIDEO_EXTS, list_class_dirs
 
-SPLITS = {"train": ("raw_videos", "raw_keypoints"), "test": ("test_videos", "test_keypoints")}
+SPLITS = {"train": ("raw_videos", "raw_keypoints"), "test": ("test_videos", "test_keypoints"),
+          "test2": ("test2_videos", "test2_keypoints")}
 
 
 def extract(video_path, pose):

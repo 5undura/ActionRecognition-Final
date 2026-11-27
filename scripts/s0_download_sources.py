@@ -5,7 +5,7 @@
 
 sources.csv 한 줄 = 영상 한 구간
   class      : front_kick / roundhouse_kick / tornado_kick  (폴더 이름 = 라벨)
-  split      : train (학습·검증) / test (테스트 전용, 학습에 절대 쓰지 않음)
+  split      : train (학습·검증) / test (테스트 전용, 학습에 절대 쓰지 않음) / test2 (모델을 확정한 뒤 한 번만 평가하는 새 test)
   video_id   : 유튜브 영상 id (youtu.be/<id>)
   start_s, end_s : 쓸 구간 [초]. 비워 두면 영상 전체
   channel    : 채널 이름 (같은 사람이 train과 test에 동시에 들어가지 않게 확인용)
@@ -35,7 +35,7 @@ from common import DATA_DIR, FINAL_ROOT
 
 SOURCES = FINAL_ROOT / "sources.csv"
 CACHE = DATA_DIR / "source_videos"
-SPLIT_DIR = {"train": "raw_videos", "test": "test_videos"}
+SPLIT_DIR = {"train": "raw_videos", "test": "test_videos", "test2": "test2_videos"}   # test2: 마지막에 한 번만 평가할 새 test
 
 
 def read_sources():
