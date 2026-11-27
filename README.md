@@ -21,7 +21,7 @@ scripts/
   models.py                 ActionMLP(제공 모델과 동일) / ActionLSTM / ActionCNN(1D-CNN, 최종)
   s3_train.py               학습 + test 평가 (제공 p3 + 클래스 수 버그 수정, LSTM, mps)
   s6_cv.py                  채널 단위 교차검증 (주 평가)
-  s7_final.py               최종 모델 학습 + test 1회 평가 + 데모 타임라인
+  s7_final.py               최종 모델 학습 + test 평가 + 데모 타임라인
   s8_demo_overlay.py        (맥북) 타임라인을 test 영상 위에 그려 데모 mp4
   s9_figures.py             보고서 그림
   k0/k1/k2_*.py             Kimodo(NVIDIA 동작 생성 모델)로 합성 발차기 만들기·변환
@@ -43,9 +43,9 @@ python s2_build_dataset.py --source ours
 
 # 교차검증 (채널 단위 5겹, 겹 배정 3가지 × 시드 3) → results/cv/
 python s6_cv.py --tag R0_mlp_raw --model mlp --dataset dataset --fold-repeats 3 --save-preds   # 베이스라인
-python s6_cv.py --tag R7_cnn_raw --model cnn --dataset dataset --fold-repeats 3 --save-preds   # 최종 설정
+python s6_cv.py --tag R7_cnn_raw --model cnn --dataset dataset --fold-repeats 3 --save-preds   # 1D-CNN (합성 없이)
 
-# 최종 모델 학습 + test 8영상 평가(한 번만) + 데모 타임라인 → results/final/, checkpoints/
+# 최종 모델 학습 + test 8영상 평가 + 데모 타임라인 → results/final/, checkpoints/ (test는 결정에 쓰지 않음, 평가 횟수는 docs/goals_and_rules.md)
 python s7_final.py --tag final_cnn_raw --model cnn --dataset dataset
 python s7_final.py --tag final_mlp_raw_baseline --model mlp --dataset dataset
 
@@ -54,7 +54,7 @@ python k2_kimodo_to_mediapipe.py --src ../data/kimodo_raw --dst ../data/synth_ke
 python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints
 python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints
 
-python s9_figures.py --chain R0_mlp_raw R7_cnn_raw --base R0_mlp_raw --final R7_cnn_raw   # 그림 → results/figures/
+python s9_figures.py --chain R0_mlp_raw R7_cnn_raw K1_synth_all --base R0_mlp_raw --final K1_synth_all   # 그림 → results/figures/
 python s10_curves.py                            # 학습 곡선 → results/figures/curves.png
 python s11_timeline_fig.py --tag final_cnn_raw_kimodo --videos 0KcjUUnD7Fg_75-165.0 RHvPB8NLPsg_8-17.0 8fIblMEcMec_26-32.0 BBSV6f2JNEA_35-59.0
 python s8_demo_overlay.py --tag final_cnn_raw_kimodo   # (맥북, test 영상 필요) 데모 영상
