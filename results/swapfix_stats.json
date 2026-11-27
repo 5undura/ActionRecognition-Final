@@ -1,0 +1,147 @@
+{
+ "raw_keypoints/front_kick/D01r29wCzwI_265-355.0": {
+  "frames": 2697,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/front_kick/Fm79KIjEWnk_77-125.0": {
+  "frames": 1440,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/front_kick/U3KxTSadA7A_20-69.0": {
+  "frames": 1223,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/front_kick/aWjz5NgzhTw_39-63.0": {
+  "frames": 699,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/front_kick/jmZgJXwHNQY_107-120.0": {
+  "frames": 318,
+  "body_swaps": 0,
+  "leg_swaps": 2
+ },
+ "raw_keypoints/front_kick/lq5NkYgVprQ_261-290.0": {
+  "frames": 869,
+  "body_swaps": 0,
+  "leg_swaps": 1
+ },
+ "raw_keypoints/front_kick/vFVL81miTgQ_91-107.0": {
+  "frames": 384,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/roundhouse_kick/Bp_QVO7kYtg_100-172.0": {
+  "frames": 2157,
+  "body_swaps": 0,
+  "leg_swaps": 1
+ },
+ "raw_keypoints/roundhouse_kick/CeLD84vV5S0_79-101.0": {
+  "frames": 527,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/roundhouse_kick/J787Ia8Lxy4_17-69.0": {
+  "frames": 1558,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/roundhouse_kick/YANw1yTjDeY_222-312.0": {
+  "frames": 2697,
+  "body_swaps": 0,
+  "leg_swaps": 9
+ },
+ "raw_keypoints/roundhouse_kick/mCq88uV_JpA_19-33.0": {
+  "frames": 336,
+  "body_swaps": 0,
+  "leg_swaps": 3
+ },
+ "raw_keypoints/roundhouse_kick/rERjXT_2xTo_54-79.0": {
+  "frames": 744,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/tornado_kick/RlxAAeqyAmA_38-52.0": {
+  "frames": 366,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/tornado_kick/SB7yobt82GA_14-46.0": {
+  "frames": 767,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "raw_keypoints/tornado_kick/Y1rmsLtq96Y_186-218.0": {
+  "frames": 959,
+  "body_swaps": 0,
+  "leg_swaps": 5
+ },
+ "raw_keypoints/tornado_kick/b0kc_Xu7qQQ_8-47.0": {
+  "frames": 975,
+  "body_swaps": 0,
+  "leg_swaps": 1
+ },
+ "raw_keypoints/tornado_kick/dJcLrZRc1Bc_115-150.0": {
+  "frames": 1050,
+  "body_swaps": 0,
+  "leg_swaps": 3
+ },
+ "raw_keypoints/tornado_kick/oU3yIVx0qK0_9-99.0": {
+  "frames": 2340,
+  "body_swaps": 0,
+  "leg_swaps": 1
+ },
+ "raw_keypoints/tornado_kick/oVhVn1Qm9M0_232-322.0": {
+  "frames": 2700,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "test_keypoints/front_kick/0KcjUUnD7Fg_75-165.0": {
+  "frames": 2696,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "test_keypoints/front_kick/VGdFB19ILq8_0-10.0": {
+  "frames": 299,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "test_keypoints/front_kick/_oZ9_3FFnZs_52-77.0": {
+  "frames": 546,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "test_keypoints/front_kick/l8m06qzbQPo_164-190.0": {
+  "frames": 779,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "test_keypoints/roundhouse_kick/8fIblMEcMec_26-32.0": {
+  "frames": 150,
+  "body_swaps": 0,
+  "leg_swaps": 4
+ },
+ "test_keypoints/roundhouse_kick/BBSV6f2JNEA_35-59.0": {
+  "frames": 550,
+  "body_swaps": 8,
+  "leg_swaps": 10
+ },
+ "test_keypoints/roundhouse_kick/f8G9l5L7T24_8-14.0": {
+  "frames": 180,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ },
+ "test_keypoints/tornado_kick/D3kQzD361uY_62-76.0": {
+  "frames": 339,
+  "body_swaps": 0,
+  "leg_swaps": 5
+ },
+ "test_keypoints/tornado_kick/RHvPB8NLPsg_8-17.0": {
+  "frames": 269,
+  "body_swaps": 0,
+  "leg_swaps": 0
+ }
+}

@@ -47,7 +47,7 @@ def main():
     ap.add_argument("--drop", default="",
                     help="쉼표로 구분한 video_id를 빼고 data/dataset<sfx>_<--name>에 저장 (영상 추가 전·후 대조용)")
     ap.add_argument("--name", default="")
-    ap.add_argument("--source", choices=["raw", "provided", "ours"], default="raw",
+    ap.add_argument("--source", choices=["raw", "provided", "ours", "swapfix"], default="raw",
                     help="실험 3: 어떤 키포인트로 만들지. raw=원본, provided=제공 후처리, ours=내 후처리 (s1b 먼저)")
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     args = ap.parse_args()
