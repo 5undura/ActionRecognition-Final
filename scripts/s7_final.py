@@ -77,6 +77,8 @@ def main():
     ap.add_argument("--idle-class", type=float, default=None)
     ap.add_argument("--leg-norm", action="store_true")
     ap.add_argument("--synth", default=None, help="data/<폴더>/<클래스>/*.npz 합성 동작을 학습에 추가 (s6_cv.py --synth와 같음)")
+    ap.add_argument("--speed-aug", type=float, nargs="+", default=None, help="s6_cv.py --speed-aug와 같음 (실제 학습 영상 + 합성)")
+    ap.add_argument("--speed-classes", nargs="+", default=None)
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--lr", type=float, default=1e-3)
     a = ap.parse_args()
@@ -90,11 +92,22 @@ def main():
     videos = json.load(open(ds / "videos.json", encoding="utf-8"))
     Xtr = np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")])
     ytr = np.concatenate([np.load(ds / f"y_{s}.npy") for s in ("train", "val")])
+    if a.speed_aug:
+        from common import speed_windows
+        sfx0 = a.dataset.replace("dataset", "")
+        for v in videos:
+            if v["split"] == "test" or (a.speed_classes and v["action"] not in a.speed_classes):
+                continue
+            for f in a.speed_aug:
+                w = speed_windows(DATA_DIR / f"raw_keypoints{sfx0}" / v["action"] / f"{v['name']}.npz", f)
+                Xtr, ytr = np.concatenate([Xtr, w]), np.concatenate([ytr, np.full(len(w), labels[v["action"]], ytr.dtype)])
     if a.synth:
-        from common import video_to_windows
+        from common import video_to_windows, speed_windows
         for c, n in enumerate(names):
             for p in sorted((DATA_DIR / a.synth / n).glob("*.npz")):
                 w, _ = video_to_windows(p)
+                if a.speed_aug and (not a.speed_classes or n in a.speed_classes):
+                    w = np.concatenate([w] + [speed_windows(p, f) for f in a.speed_aug])
                 Xtr, ytr = np.concatenate([Xtr, w]), np.concatenate([ytr, np.full(len(w), c, ytr.dtype)])
     Xte, yte, gte = (np.load(ds / f"{k}_test.npy") for k in ("X", "y", "g"))
     ktr, kte = kick_score(Xtr), kick_score(Xte)
