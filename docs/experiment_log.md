@@ -422,3 +422,7 @@ test 8영상은 결정에 쓰지 않았지만 모두 5번 평가했다. 미리 �
 - 학습 곡선 (`scripts/s10_curves.py`, 겹 배정 0·시드 42, 30 epoch, `results/figures/curves.png`): 세 모델 모두 held-out 손실(발차기 윈도우)이 첫 epoch부터 계속 오른다 (MLP 1.6 → 10 epoch 4.2 → 30 epoch 6.6). held-out balanced accuracy는 첫 epoch 이후 거의 오르지 않는다 (MLP 0.42 → 0.36 → 0.33, 1D-CNN 0.47 → 0.42 → 0.41, + Kimodo 0.49 → 0.49 → 0.49). 학습 데이터에서는 손실이 0.03~0.10까지 내려가므로, 처음 보는 사람의 영상에서 틀린 답을 점점 더 확신하는 과적합이다. Kimodo 합성을 넣으면 손실이 오르는 속도가 느리다 (30 epoch 5.4 vs 6.8).
 - test 타임라인 그림 (`scripts/s11_timeline_fig.py`, `results/figures/timeline.png`): 무에타이 돌려차기(BBSV)는 여러 발차기 구간에서 돌려차기 확률이 높았는데 평균에서 회오리에 0.49 대 0.39로 졌다. 8fIb는 처음 1초만 돌려차기, 이후 회오리.
 - 데이터셋 영상별 표: `results/dataset_videos.md` (길이, fps, 채널, 윈도우, 발차기 윈도우, 왼발 비율, 제외한 영상과 이유).
+
+## 데모 영상에서 찾은 것 (2026-11-28)
+- 데모 영상(`s8_demo_overlay.py --tag final_cnn_raw_kimodo`, 약 2분 4초)의 장면 모음을 확인했다. 클래스 안내, 세 클래스, 영상 위 예측 라벨과 CORRECT/WRONG, 틀리는 장면(돌려차기 → 회오리, 앞차기 → 돌려차기)이 모두 들어 있다.
+- test 돌려차기 8fIb의 화면 자막이 'Turning Kick - Reverse Turning Kick'이었다. 이 구간에는 뒤돌려차기(몸을 뒤로 돌려 차는 회전 발차기)가 섞여 있어서, 1초에 298°라는 골반 회전과 회오리 판정이 설명된다. 미리보기 이미지로만 영상을 골라서 놓친 점이다. 라벨이 애매한 경우로 실패 사례에 남긴다.
