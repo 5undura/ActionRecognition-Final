@@ -32,6 +32,23 @@
 3. 최종 보고서: `docs/report_draft.md`를 바탕으로 제출 양식에 맞춰 정리. 그림은 `results/figures/` (chain, curves, confusion, leg, timeline, kimodo_examples)
 4. 제출 전: 원본 영상이 커밋되지 않았는지 확인, 레포 Public 전환, `claude/...` 작업 브랜치 정리 여부 결정
 
+## test2 (새 test, 맥북에서 받기)
+모델을 확정한 뒤 한 번만 평가할 새 영상 3개를 `sources.csv`에 split=test2로 적어 두었다 (앞차기 1, 돌려차기 2, 채널 겹침 없음). 맥북에서:
+```
+cd ~/ActionRecognition-Final
+git pull
+source ~/MotionPostProcessing/.venv/bin/activate
+cd scripts
+python s0_download_sources.py
+python s1_extract_keypoints.py --only test2
+cd ..
+git add -f data/test2_keypoints
+git commit -m "test2 keypoints"
+git pull --rebase
+git push
+```
+push하면 클라우드에서 `python s13_test2.py final_mlp_raw_baseline final_cnn_raw <최종 모델>`로 한 번만 평가한다. 영상 파일(`data/test2_videos`)은 올리지 않는다.
+
 ## test 결과 (결정에 쓰지 않음, 모두 5번 평가: 미리 정한 비교 2번 + 사후 확인 3번)
 | 모델 | test 발차기 BA | 3모델 평균 판정 |
 |---|---|---|
