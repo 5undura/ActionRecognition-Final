@@ -53,8 +53,9 @@ hf auth login
 마지막 줄에서 읽기 토큰을 붙여 넣는다.
 
 ## 생성
+비공개 저장소라 clone할 때 GitHub 로그인이 필요하다 (맥북에서 쓴 것과 같은 토큰).
 ```
-git clone https://github.com/5undura/ActionRecognition-Final.git   (비공개 저장소라 GitHub 로그인이 필요함. 맥북처럼 토큰으로 로그인)
+git clone https://github.com/5undura/ActionRecognition-Final.git
 cd ActionRecognition-Final/scripts
 TEXT_ENCODER_DEVICE=cpu python k1_generate_kimodo.py --only roundhouse_kick --samples 1
 ```
