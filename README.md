@@ -1,10 +1,11 @@
 # 파이널 프로젝트: 영상 기반 사람 동작 인식 (태권도 발차기 3종)
 
-유튜브 영상(mp4) → MediaPipe BlazePose 3D 관절 33개 → 후처리 → 30프레임 윈도우 → PyTorch 분류기 → 처음 보는 영상에 예측 결과 표시
+유튜브 영상(mp4) → MediaPipe BlazePose 3D 관절 33개 → 30프레임 윈도우 → PyTorch 분류기(1D-CNN) → 처음 보는 영상에 예측 결과 표시. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더한다.
 
 - 클래스: `front_kick`(앞차기) / `roundhouse_kick`(돌려차기) / `tornado_kick`(회오리 발차기)
 - 데이터: 유튜브 튜토리얼·시범 영상만 사용 (직접 촬영 없음). 영상 출처와 사용 구간은 `sources.csv`, 원본 영상은 올리지 않고 키포인트만 올림
-- 평가: 채널(사람) 단위 5-fold 교차검증의 balanced accuracy, 시드 3개(42/43/44) 평균±편차
+- 평가: 채널(사람) 단위 5겹 교차검증, 발차기 윈도우 기준 balanced accuracy, 겹 배정 3가지 × 시드 3개(42/43/44) = 9번 평균 ± 표준편차
+- 보고서 초안: `docs/report_draft.md`, 문제를 풀어 온 과정: `docs/process.md`
 - 실험 기록: `docs/experiment_log.md`, 진행 상황: `docs/progress.md`
 
 ## 폴더 구조
