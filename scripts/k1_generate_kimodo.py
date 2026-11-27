@@ -86,6 +86,7 @@ def main():
     ap.add_argument("--only", default=None, help="이 클래스만")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "data" / "kimodo_raw"))
+    ap.add_argument("--emb", default=None, help="문장 벡터 파일 (기본: <out>/text_emb.npz)")
     a = ap.parse_args()
 
     import torch
@@ -94,7 +95,7 @@ def main():
 
     device = "cuda:0" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     print("device:", device)
-    emb_path = Path(a.out) / "text_emb.npz"
+    emb_path = Path(a.emb) if a.emb else Path(a.out) / "text_emb.npz"
     text_encoder = CachedTextEncoder(emb_path).to(device) if emb_path.exists() else None
     print("text encoder:", "미리 만든 벡터 " + str(emb_path) if text_encoder else "Llama (메모리 많이 씀)")
     model = load_model(DEFAULT_MODEL, device=device, default_family="Kimodo", text_encoder=text_encoder)
