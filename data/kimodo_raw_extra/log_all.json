@@ -1,0 +1,362 @@
+[
+ {
+  "cls": "front_kick",
+  "file": "q0_s00.npz",
+  "prompt": "A person does a low front kick to waist height with the right leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q0_s01.npz",
+  "prompt": "A person does a low front kick to waist height with the right leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q0_s02.npz",
+  "prompt": "A person does a low front kick to waist height with the right leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q0_s03.npz",
+  "prompt": "A person does a low front kick to waist height with the right leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q0_s04.npz",
+  "prompt": "A person does a low front kick to waist height with the right leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q1_s00.npz",
+  "prompt": "A person does a low front kick to waist height with the left leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q1_s01.npz",
+  "prompt": "A person does a low front kick to waist height with the left leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q1_s02.npz",
+  "prompt": "A person does a low front kick to waist height with the left leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q1_s03.npz",
+  "prompt": "A person does a low front kick to waist height with the left leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q1_s04.npz",
+  "prompt": "A person does a low front kick to waist height with the left leg and pulls the foot back quickly.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q2_s00.npz",
+  "prompt": "A person steps forward and does a front push kick to the stomach with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q2_s01.npz",
+  "prompt": "A person steps forward and does a front push kick to the stomach with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q2_s02.npz",
+  "prompt": "A person steps forward and does a front push kick to the stomach with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q2_s03.npz",
+  "prompt": "A person steps forward and does a front push kick to the stomach with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q2_s04.npz",
+  "prompt": "A person steps forward and does a front push kick to the stomach with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q3_s00.npz",
+  "prompt": "A person in a fighting stance does a quick front snap kick at knee height with the front leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q3_s01.npz",
+  "prompt": "A person in a fighting stance does a quick front snap kick at knee height with the front leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q3_s02.npz",
+  "prompt": "A person in a fighting stance does a quick front snap kick at knee height with the front leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q3_s03.npz",
+  "prompt": "A person in a fighting stance does a quick front snap kick at knee height with the front leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "q3_s04.npz",
+  "prompt": "A person in a fighting stance does a quick front snap kick at knee height with the front leg.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q0_s00.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the right leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q0_s01.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the right leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q0_s02.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the right leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q0_s03.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the right leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q0_s04.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the right leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q1_s00.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the left leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q1_s01.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the left leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q1_s02.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the left leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q1_s03.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the left leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q1_s04.npz",
+  "prompt": "A person does a roundhouse kick to the body at waist height with the left leg, pivoting on the standing foot.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q2_s00.npz",
+  "prompt": "A person turns the hips fully and does a fast roundhouse kick with the left leg, then returns to stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q2_s01.npz",
+  "prompt": "A person turns the hips fully and does a fast roundhouse kick with the left leg, then returns to stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q2_s02.npz",
+  "prompt": "A person turns the hips fully and does a fast roundhouse kick with the left leg, then returns to stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q2_s03.npz",
+  "prompt": "A person turns the hips fully and does a fast roundhouse kick with the left leg, then returns to stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q2_s04.npz",
+  "prompt": "A person turns the hips fully and does a fast roundhouse kick with the left leg, then returns to stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q3_s00.npz",
+  "prompt": "A person does a low roundhouse kick to the thigh with the rear leg and steps back.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q3_s01.npz",
+  "prompt": "A person does a low roundhouse kick to the thigh with the rear leg and steps back.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q3_s02.npz",
+  "prompt": "A person does a low roundhouse kick to the thigh with the rear leg and steps back.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q3_s03.npz",
+  "prompt": "A person does a low roundhouse kick to the thigh with the rear leg and steps back.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "q3_s04.npz",
+  "prompt": "A person does a low roundhouse kick to the thigh with the rear leg and steps back.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q0_s00.npz",
+  "prompt": "A person spins on one foot, jumps and does a spinning hook kick in the air with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q0_s01.npz",
+  "prompt": "A person spins on one foot, jumps and does a spinning hook kick in the air with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q0_s02.npz",
+  "prompt": "A person spins on one foot, jumps and does a spinning hook kick in the air with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q0_s03.npz",
+  "prompt": "A person spins on one foot, jumps and does a spinning hook kick in the air with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q0_s04.npz",
+  "prompt": "A person spins on one foot, jumps and does a spinning hook kick in the air with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q1_s00.npz",
+  "prompt": "A person takes a step, turns around quickly and does a jumping spinning roundhouse kick with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q1_s01.npz",
+  "prompt": "A person takes a step, turns around quickly and does a jumping spinning roundhouse kick with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q1_s02.npz",
+  "prompt": "A person takes a step, turns around quickly and does a jumping spinning roundhouse kick with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q1_s03.npz",
+  "prompt": "A person takes a step, turns around quickly and does a jumping spinning roundhouse kick with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q1_s04.npz",
+  "prompt": "A person takes a step, turns around quickly and does a jumping spinning roundhouse kick with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q2_s00.npz",
+  "prompt": "A person does a fast tornado kick, spinning a full turn and kicking at head height, then lands balanced.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q2_s01.npz",
+  "prompt": "A person does a fast tornado kick, spinning a full turn and kicking at head height, then lands balanced.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q2_s02.npz",
+  "prompt": "A person does a fast tornado kick, spinning a full turn and kicking at head height, then lands balanced.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q2_s03.npz",
+  "prompt": "A person does a fast tornado kick, spinning a full turn and kicking at head height, then lands balanced.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q2_s04.npz",
+  "prompt": "A person does a fast tornado kick, spinning a full turn and kicking at head height, then lands balanced.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q3_s00.npz",
+  "prompt": "A person does a jumping 360 spin kick from a fighting stance and lands facing forward.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q3_s01.npz",
+  "prompt": "A person does a jumping 360 spin kick from a fighting stance and lands facing forward.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q3_s02.npz",
+  "prompt": "A person does a jumping 360 spin kick from a fighting stance and lands facing forward.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q3_s03.npz",
+  "prompt": "A person does a jumping 360 spin kick from a fighting stance and lands facing forward.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "q3_s04.npz",
+  "prompt": "A person does a jumping 360 spin kick from a fighting stance and lands facing forward.",
+  "frames": 120
+ }
+]
