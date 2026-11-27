@@ -1,0 +1,362 @@
+[
+ {
+  "cls": "front_kick",
+  "file": "p0_s00.npz",
+  "prompt": "A person does a martial arts front kick with the right leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p0_s01.npz",
+  "prompt": "A person does a martial arts front kick with the right leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p0_s02.npz",
+  "prompt": "A person does a martial arts front kick with the right leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p0_s03.npz",
+  "prompt": "A person does a martial arts front kick with the right leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p0_s04.npz",
+  "prompt": "A person does a martial arts front kick with the right leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p1_s00.npz",
+  "prompt": "A person does a martial arts front kick with the left leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p1_s01.npz",
+  "prompt": "A person does a martial arts front kick with the left leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p1_s02.npz",
+  "prompt": "A person does a martial arts front kick with the left leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p1_s03.npz",
+  "prompt": "A person does a martial arts front kick with the left leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p1_s04.npz",
+  "prompt": "A person does a martial arts front kick with the left leg, lifting the knee and snapping the foot forward.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p2_s00.npz",
+  "prompt": "A person in a fighting stance quickly does two front kicks with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p2_s01.npz",
+  "prompt": "A person in a fighting stance quickly does two front kicks with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p2_s02.npz",
+  "prompt": "A person in a fighting stance quickly does two front kicks with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p2_s03.npz",
+  "prompt": "A person in a fighting stance quickly does two front kicks with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p2_s04.npz",
+  "prompt": "A person in a fighting stance quickly does two front kicks with the right leg.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p3_s00.npz",
+  "prompt": "A person does a slow front kick with the right leg and returns to a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p3_s01.npz",
+  "prompt": "A person does a slow front kick with the right leg and returns to a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p3_s02.npz",
+  "prompt": "A person does a slow front kick with the right leg and returns to a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p3_s03.npz",
+  "prompt": "A person does a slow front kick with the right leg and returns to a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "front_kick",
+  "file": "p3_s04.npz",
+  "prompt": "A person does a slow front kick with the right leg and returns to a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p0_s00.npz",
+  "prompt": "A person does a roundhouse kick with the right leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p0_s01.npz",
+  "prompt": "A person does a roundhouse kick with the right leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p0_s02.npz",
+  "prompt": "A person does a roundhouse kick with the right leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p0_s03.npz",
+  "prompt": "A person does a roundhouse kick with the right leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p0_s04.npz",
+  "prompt": "A person does a roundhouse kick with the right leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p1_s00.npz",
+  "prompt": "A person does a roundhouse kick with the left leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p1_s01.npz",
+  "prompt": "A person does a roundhouse kick with the left leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p1_s02.npz",
+  "prompt": "A person does a roundhouse kick with the left leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p1_s03.npz",
+  "prompt": "A person does a roundhouse kick with the left leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p1_s04.npz",
+  "prompt": "A person does a roundhouse kick with the left leg, turning the hips and swinging the leg sideways.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p2_s00.npz",
+  "prompt": "A person in a fighting stance quickly does two roundhouse kicks with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p2_s01.npz",
+  "prompt": "A person in a fighting stance quickly does two roundhouse kicks with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p2_s02.npz",
+  "prompt": "A person in a fighting stance quickly does two roundhouse kicks with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p2_s03.npz",
+  "prompt": "A person in a fighting stance quickly does two roundhouse kicks with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p2_s04.npz",
+  "prompt": "A person in a fighting stance quickly does two roundhouse kicks with the left leg.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p3_s00.npz",
+  "prompt": "A person does a fast high roundhouse kick with the right leg and steps back into a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p3_s01.npz",
+  "prompt": "A person does a fast high roundhouse kick with the right leg and steps back into a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p3_s02.npz",
+  "prompt": "A person does a fast high roundhouse kick with the right leg and steps back into a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p3_s03.npz",
+  "prompt": "A person does a fast high roundhouse kick with the right leg and steps back into a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "roundhouse_kick",
+  "file": "p3_s04.npz",
+  "prompt": "A person does a fast high roundhouse kick with the right leg and steps back into a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p0_s00.npz",
+  "prompt": "A person spins around, jumps and does a spinning roundhouse kick in the air, then lands.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p0_s01.npz",
+  "prompt": "A person spins around, jumps and does a spinning roundhouse kick in the air, then lands.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p0_s02.npz",
+  "prompt": "A person spins around, jumps and does a spinning roundhouse kick in the air, then lands.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p0_s03.npz",
+  "prompt": "A person spins around, jumps and does a spinning roundhouse kick in the air, then lands.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p0_s04.npz",
+  "prompt": "A person spins around, jumps and does a spinning roundhouse kick in the air, then lands.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p1_s00.npz",
+  "prompt": "A person does a jumping spinning kick, turning a full circle in the air before kicking.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p1_s01.npz",
+  "prompt": "A person does a jumping spinning kick, turning a full circle in the air before kicking.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p1_s02.npz",
+  "prompt": "A person does a jumping spinning kick, turning a full circle in the air before kicking.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p1_s03.npz",
+  "prompt": "A person does a jumping spinning kick, turning a full circle in the air before kicking.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p1_s04.npz",
+  "prompt": "A person does a jumping spinning kick, turning a full circle in the air before kicking.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p2_s00.npz",
+  "prompt": "A person does a tornado kick: steps, spins, jumps and kicks with the other leg while airborne.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p2_s01.npz",
+  "prompt": "A person does a tornado kick: steps, spins, jumps and kicks with the other leg while airborne.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p2_s02.npz",
+  "prompt": "A person does a tornado kick: steps, spins, jumps and kicks with the other leg while airborne.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p2_s03.npz",
+  "prompt": "A person does a tornado kick: steps, spins, jumps and kicks with the other leg while airborne.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p2_s04.npz",
+  "prompt": "A person does a tornado kick: steps, spins, jumps and kicks with the other leg while airborne.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p3_s00.npz",
+  "prompt": "A person does a 360 degree jumping roundhouse kick and lands in a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p3_s01.npz",
+  "prompt": "A person does a 360 degree jumping roundhouse kick and lands in a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p3_s02.npz",
+  "prompt": "A person does a 360 degree jumping roundhouse kick and lands in a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p3_s03.npz",
+  "prompt": "A person does a 360 degree jumping roundhouse kick and lands in a fighting stance.",
+  "frames": 120
+ },
+ {
+  "cls": "tornado_kick",
+  "file": "p3_s04.npz",
+  "prompt": "A person does a 360 degree jumping roundhouse kick and lands in a fighting stance.",
+  "frames": 120
+ }
+]
