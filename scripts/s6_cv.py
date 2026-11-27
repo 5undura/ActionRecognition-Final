@@ -143,6 +143,8 @@ def main():
                     help="V: 영상을 이 배율로 빠르게 재생한 윈도우를 학습에 추가 (예: 1.5 2.0). 평가에는 안 씀")
     ap.add_argument("--speed-on", choices=["all", "real", "synth"], default="all",
                     help="속도 증강을 실제 영상·합성 동작 중 어디에 적용할지")
+    ap.add_argument("--speed-classes", nargs="+", default=None,
+                    help="속도 증강을 이 클래스에만 (기본: 전부). 클래스마다 속도 분포를 맞추려고")
     ap.add_argument("--fold-repeats", type=int, default=1,
                     help="겹 배정을 이 횟수만큼 바꿔 가며 반복 (1 = 기본 배정만). 겹 배정에 따른 흔들림까지 평균·편차에 넣기 위해")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
@@ -163,6 +165,8 @@ def main():
         sfx = a.dataset.replace("dataset", "")
         Xa, ya, ga = [], [], []
         for v in videos:
+            if a.speed_classes and v["action"] not in a.speed_classes:
+                continue
             p = Path(a.data_dir) / f"raw_keypoints{sfx}" / v["action"] / f"{v['name']}.npz"
             for f in a.speed_aug:
                 w = speed_windows(p, f)
@@ -181,7 +185,7 @@ def main():
                 continue
             for p in sorted((Path(a.data_dir) / a.synth / n).glob("*.npz")):
                 w, _ = video_to_windows(p)
-                if a.speed_aug and a.speed_on in ("all", "synth"):
+                if a.speed_aug and a.speed_on in ("all", "synth") and (not a.speed_classes or n in a.speed_classes):
                     from common import speed_windows
                     w = np.concatenate([w] + [speed_windows(p, f) for f in a.speed_aug])
                 Xs.append(w)
