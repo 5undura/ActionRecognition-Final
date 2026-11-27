@@ -10,9 +10,11 @@
       posed_joints (T, 77, 3) [m], fps, prompt 만 남겨서 작게 저장 (클립 하나 약 0.5MB)
       이 폴더를 git에 올리면 클라우드에서 k2_kimodo_to_mediapipe.py로 변환한다.
 
-사용 (8GB GPU면 텍스트 인코더를 CPU로):
-  TEXT_ENCODER_DEVICE=cpu python k1_generate_kimodo.py --samples 5 --duration 4
-  먼저 한두 개만 확인: python k1_generate_kimodo.py --samples 1 --only roundhouse_kick
+사용:
+  1) k0_encode_prompts.py로 문장 벡터를 먼저 만들어 둔다 (../data/kimodo_raw/text_emb.npz)
+  2) python k1_generate_kimodo.py --samples 1 --only roundhouse_kick     (먼저 하나만 확인)
+     python k1_generate_kimodo.py --samples 5
+  text_emb.npz가 있으면 Llama 없이 그 벡터를 쓴다 (GPU 메모리 3GB 이하, RAM도 적게 씀).
 """
 import argparse
 import json
@@ -42,6 +44,40 @@ PROMPTS = {
 }
 
 
+class CachedTextEncoder:
+    """Kimodo의 텍스트 인코더 자리에 끼우는 대용품: 미리 저장한 문장 벡터를 돌려준다.
+    Kimodo 인코더와 같은 모양으로 반환: (문장 수, 1, 4096) 텐서와 길이 목록 [1, 1, ...]. 빈 문장('')은 0 벡터."""
+
+    def __init__(self, path):
+        import torch
+        z = np.load(path)
+        self.table = {str(p): torch.from_numpy(e) for p, e in zip(z["prompts"], z["emb"])}
+        self.dim = z["emb"].shape[1]
+        self.device = "cpu"
+
+    def to(self, device=None, dtype=None):
+        if device is not None:
+            self.device = device
+        return self
+
+    def eval(self):
+        return self
+
+    def __call__(self, texts):
+        import torch
+        if isinstance(texts, str):
+            texts = [texts]
+        rows = []
+        for t in texts:
+            if not t.strip():
+                rows.append(torch.zeros(self.dim))
+            elif t in self.table:
+                rows.append(self.table[t])
+            else:
+                raise KeyError(f"미리 만든 벡터에 없는 문장: {t!r} → k0_encode_prompts.py를 다시 실행")
+        return torch.stack(rows)[:, None].to(self.device), [1] * len(rows)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--samples", type=int, default=5, help="프롬프트마다 만들 개수")
@@ -58,7 +94,10 @@ def main():
 
     device = "cuda:0" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     print("device:", device)
-    model = load_model(DEFAULT_MODEL, device=device, default_family="Kimodo")
+    emb_path = Path(a.out) / "text_emb.npz"
+    text_encoder = CachedTextEncoder(emb_path).to(device) if emb_path.exists() else None
+    print("text encoder:", "미리 만든 벡터 " + str(emb_path) if text_encoder else "Llama (메모리 많이 씀)")
+    model = load_model(DEFAULT_MODEL, device=device, default_family="Kimodo", text_encoder=text_encoder)
     fps = float(model.fps)
     out = Path(a.out)
     log = []

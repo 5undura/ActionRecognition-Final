@@ -14,29 +14,31 @@ Kimodo(NVIDIA, 2026)는 700시간 분량의 광학 모션캡처로 학습한 동
 | 4. 효과가 있으면 최종 모델 다시 학습 | 클라우드 | `s7_final.py --synth synth_keypoints` |
 
 ## 필요한 것
-- Hugging Face 계정과 두 가지 접근 권한
-  1. `meta-llama/Meta-Llama-3-8B-Instruct`: Kimodo가 글을 숫자로 바꿀 때 쓰는 모델. 모델 페이지에서 이름·소속을 적고 접근 신청 (Meta가 승인, 보통 몇 분~몇 시간)
-  2. 읽기 토큰: huggingface.co/settings/tokens 에서 Read 토큰 생성
-- GPU: Kimodo 본체는 3GB 이하로 돈다. 다만 텍스트 인코더(Llama 8B)를 GPU에 올리면 약 17GB가 필요해서 3060 Ti(8GB)로는 안 된다. `TEXT_ENCODER_DEVICE=cpu`로 텍스트 인코더만 CPU에서 돌린다. 이때 PC 메모리(RAM)가 약 16GB 이상 비어 있어야 한다.
-- Kimodo는 Linux에서 개발·테스트됐다. Windows에서는 WSL2(Windows 안의 Ubuntu)로 돌리는 게 안전하다.
+- Hugging Face 계정과 Llama 접근 승인 (아래 '1. Hugging Face 준비')
+- PC: RAM 16GB, RTX 3060 Ti (8GB)
+  - Kimodo 본체는 GPU 3GB 이하로 돈다.
+  - 문제는 텍스트 인코더(Llama-3-8B 기반)로, 메모리를 약 16GB 쓴다. 8GB GPU에도, 16GB RAM에도 Kimodo와 같이 올리기 어렵다.
+  - 해결: 문장 12개를 인코더로 한 번만 벡터로 바꿔 저장해 두고(`k0_encode_prompts.py`), 동작 생성(`k1`)은 그 벡터를 읽어서 인코더 없이 돈다. 인코더를 띄우는 한 번만 스왑(디스크를 메모리처럼 쓰기)으로 버틴다. 느리지만 한 번이면 된다.
+- Kimodo는 Linux에서 개발·테스트됐다. Windows에서는 WSL2(Windows 안의 Ubuntu)로 돌린다.
 
-## 3060 Ti PC 설치 (WSL2)
+## 1. Hugging Face 준비 (웹 브라우저)
+1. huggingface.co 에 가입하고 로그인
+2. huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct 에 들어가서, 페이지 위쪽 약관 상자의 양식을 채운다 (이름, 생년월일, 소속: 학교 이름, 국가) → 동의 체크 → Submit
+3. 승인을 기다린다 (메일이 옴, 보통 몇 분~몇 시간). huggingface.co/settings/gated-repos 에서 상태를 볼 수 있다
+4. huggingface.co/settings/tokens → Create new token → 종류 Read → 만든 토큰을 복사해 둔다. 토큰은 비밀번호와 같으니 채팅이나 깃허브에 올리지 않는다
+
+## 2. PC 설치 (WSL2)
 PowerShell(관리자)에서 한 번:
 ```
 wsl --install -d Ubuntu-22.04
 ```
-재부팅 후 Ubuntu 창에서:
-```
-nvidia-smi
-```
-GPU 이름이 나오면 Windows 드라이버가 WSL에서도 잡힌 것이다 (WSL 안에 드라이버를 따로 설치하지 않는다).
-
-WSL이 쓸 수 있는 메모리를 늘려 둔다. Windows의 `C:\Users\<이름>\.wslconfig` 파일에:
+WSL이 쓸 메모리와 스왑을 정한다. 메모장으로 `C:\Users\<Windows 사용자 이름>\.wslconfig` 파일을 만들고 아래를 넣는다:
 ```
 [wsl2]
-memory=24GB
+memory=12GB
+swap=32GB
 ```
-(PC 메모리가 32GB일 때. 16GB PC면 이 방법은 어렵다 → 아래 '메모리가 부족하면')
+PowerShell에서 `wsl --shutdown` 후 Ubuntu를 다시 연다. Ubuntu 창에서 `nvidia-smi`를 쳐서 GPU 이름이 나오면 된다 (WSL 안에 드라이버를 따로 설치하지 않는다).
 
 Ubuntu 창에서:
 ```
@@ -50,29 +52,39 @@ pip install git+https://github.com/nv-tlabs/kimodo.git
 pip install --upgrade huggingface_hub
 hf auth login
 ```
-마지막 줄에서 읽기 토큰을 붙여 넣는다.
+마지막 줄에서 1-4에서 만든 토큰을 붙여 넣는다 (화면에 안 보이는 게 정상).
 
-## 생성
-비공개 저장소라 clone할 때 GitHub 로그인이 필요하다 (맥북에서 쓴 것과 같은 토큰).
+비공개 저장소라 clone할 때 GitHub 로그인이 필요하다 (맥북에서 쓴 것과 같은 토큰):
 ```
 git clone https://github.com/5undura/ActionRecognition-Final.git
 cd ActionRecognition-Final/scripts
-TEXT_ENCODER_DEVICE=cpu python k1_generate_kimodo.py --only roundhouse_kick --samples 1
 ```
-처음 실행할 때 Kimodo 가중치와 Llama 모델(약 16GB)을 내려받는다. 이 한 번이 잘 되면 전부 만든다:
+
+## 3. 문장 벡터 만들기 (한 번만, 오래 걸림)
 ```
-TEXT_ENCODER_DEVICE=cpu python k1_generate_kimodo.py --samples 5
+TEXT_ENCODER_DEVICE=cpu python k0_encode_prompts.py
+```
+처음에 Llama 모델(약 16GB)을 내려받고, 스왑을 쓰면서 문장 12개를 벡터로 바꾼다. 30분 이상 걸릴 수 있다. 끝나면 `../data/kimodo_raw/text_emb.npz`가 생긴다.
+
+## 4. 동작 생성 (GPU)
+먼저 하나만 만들어 보고:
+```
+python k1_generate_kimodo.py --only roundhouse_kick --samples 1
+```
+`text encoder: 미리 만든 벡터 ...`라고 나오면 Llama 없이 도는 것이다. 잘 되면 전부:
+```
+python k1_generate_kimodo.py --samples 5
 cd ..
 git add -f data/kimodo_raw
 git commit -m "Kimodo generated kicks"
 git pull --rebase
 git push
 ```
-3클래스 × 프롬프트 4개 × 5개 = 60개 동작 (각 4초). `data/kimodo_raw`는 관절 좌표만 들어 있어 수십 MB 정도다.
+3클래스 × 문장 4개 × 5개 = 60개 동작 (각 4초). 관절 좌표만 저장해서 수십 MB 정도다.
 
-## 메모리가 부족하면
-- 맥북 메모리가 16GB 이상이면 맥북에서 같은 명령을 돌려 볼 수 있다 (`device`가 mps로 잡힘). Kimodo는 맥에서 테스트되지 않아서 안 될 수도 있다.
-- 텍스트 인코딩은 프롬프트 12개만 하면 되므로, 안 되면 프롬프트 수를 줄이거나 다른 방법을 찾는다.
+## 막히면
+- 3단계에서 메모리 부족으로 꺼지면 `.wslconfig`의 swap을 48GB로 늘린다 (C 드라이브 여유 공간 필요).
+- 맥북 메모리가 24GB 이상이면 3단계만 맥북에서 해도 된다 (같은 명령). 만든 `text_emb.npz`를 push하면 PC에서 4단계만 하면 된다.
 
 ## 변환과 확인 (클라우드에서 할 일)
 ```
