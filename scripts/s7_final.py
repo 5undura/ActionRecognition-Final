@@ -76,6 +76,7 @@ def main():
     ap.add_argument("--dataset", default="dataset_ours")
     ap.add_argument("--idle-class", type=float, default=None)
     ap.add_argument("--leg-norm", action="store_true")
+    ap.add_argument("--synth", default=None, help="data/<폴더>/<클래스>/*.npz 합성 동작을 학습에 추가 (s6_cv.py --synth와 같음)")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--lr", type=float, default=1e-3)
     a = ap.parse_args()
@@ -89,6 +90,12 @@ def main():
     videos = json.load(open(ds / "videos.json", encoding="utf-8"))
     Xtr = np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")])
     ytr = np.concatenate([np.load(ds / f"y_{s}.npy") for s in ("train", "val")])
+    if a.synth:
+        from common import video_to_windows
+        for c, n in enumerate(names):
+            for p in sorted((DATA_DIR / a.synth / n).glob("*.npz")):
+                w, _ = video_to_windows(p)
+                Xtr, ytr = np.concatenate([Xtr, w]), np.concatenate([ytr, np.full(len(w), c, ytr.dtype)])
     Xte, yte, gte = (np.load(ds / f"{k}_test.npy") for k in ("X", "y", "g"))
     ktr, kte = kick_score(Xtr), kick_score(Xte)
     Xte_raw = Xte

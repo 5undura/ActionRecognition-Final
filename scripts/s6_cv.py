@@ -136,6 +136,9 @@ def main():
                     help="이 tag의 결과에 있던 영상만 평가 (학습은 전부). 영상을 추가했을 때 같은 평가 영상으로 비교")
     ap.add_argument("--save-preds", action="store_true",
                     help="9번(겹 배정 × 시드)의 윈도우별 확률 평균을 results/cv/<tag>_preds.npz로 저장 (그림·실패 분석용)")
+    ap.add_argument("--synth", default=None,
+                    help="K: data/<이 폴더>/<클래스>/*.npz 합성 동작(Kimodo)을 모든 겹의 학습에만 추가. 평가는 실제 영상만")
+    ap.add_argument("--synth-classes", nargs="+", default=None, help="이 클래스의 합성 동작만 추가 (기본: 전부)")
     ap.add_argument("--fold-repeats", type=int, default=1,
                     help="겹 배정을 이 횟수만큼 바꿔 가며 반복 (1 = 기본 배정만). 겹 배정에 따른 흔들림까지 평균·편차에 넣기 위해")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
@@ -149,6 +152,21 @@ def main():
     X = np.concatenate([np.load(ds / f"X_{s}.npy") for s in ("train", "val")])
     y = np.concatenate([np.load(ds / f"y_{s}.npy") for s in ("train", "val")])
     g = np.concatenate([np.load(ds / f"g_{s}.npy") for s in ("train", "val")])
+    n_real = len(X)
+    if a.synth:
+        from common import video_to_windows
+        Xs, ys = [], []
+        for c, n in enumerate(names):
+            if a.synth_classes and n not in a.synth_classes:
+                continue
+            for p in sorted((Path(a.data_dir) / a.synth / n).glob("*.npz")):
+                w, _ = video_to_windows(p)
+                Xs.append(w)
+                ys.append(np.full(len(w), c, y.dtype))
+        X = np.concatenate([X] + Xs).astype(np.float32)
+        y = np.concatenate([y] + ys)
+        g = np.concatenate([g, np.full(len(X) - n_real, -1, g.dtype)])   # 영상 번호 -1 = 합성 (어느 겹에도 안 들어감 → 항상 학습)
+        print(f"합성 윈도우 {len(X) - n_real}개 추가: " + ", ".join(f"{n} {int((y[n_real:] == c).sum())}" for c, n in enumerate(names)))
     kick = kick_score(X)  # 정규화 전 좌표로 판정
     if a.leg_norm:
         W = X.reshape(len(X), X.shape[1], 33, 3)
@@ -180,7 +198,7 @@ def main():
 
     runs, P_all = [], []
     for rep_i, fold in enumerate(fold_sets):
-      fvec = np.array([fold[int(v)] for v in g])
+      fvec = np.array([fold.get(int(v), -1) for v in g])
       for seed in SEEDS:
         P = np.zeros((len(X), n_cls), np.float32)
         for f in sorted(set(fold.values())):
