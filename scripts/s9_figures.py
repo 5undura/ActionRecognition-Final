@@ -25,11 +25,13 @@ CLS = ["#257de0", "#f47230", "#00b894"]   # 앞차기·돌려차기·회오리 (
 INK, INK2, GRID = "#191919", "#666666", "#e7e7e7"
 LABEL = {"R0_mlp_raw": "MLP, raw (baseline)", "R1_mlp_ours": "MLP, post-processed input",
          "R2_mlp_raw_idle": "MLP, raw + idle class", "R3_mlp_ours_idle": "MLP, post-proc. + idle",
-         "R7_cnn_raw": "1D-CNN, raw (final)", "R4_cnn_ours": "1D-CNN, post-processed input",
+         "R7_cnn_raw": "1D-CNN, raw", "R4_cnn_ours": "1D-CNN, post-processed input",
          "R6_cnn_raw_idle": "1D-CNN, raw + idle class", "R5_cnn_ours_idle": "1D-CNN, post-proc. + idle",
          "T1_lr3e-4": "CNN + lr 3e-4", "T2_wd": "CNN + weight decay 1e-3", "T3_ls": "CNN + label smoothing 0.1",
          "T4_cw": "CNN + class weights", "T5_leg": "CNN + kicking leg -> right", "T6_ep20": "CNN + 20 epochs",
-         "T7_ep5": "CNN + 5 epochs", "T8_mirror": "CNN + left-right flip aug."}
+         "T7_ep5": "CNN + 5 epochs", "T8_mirror": "CNN + left-right flip aug.",
+         "K1_synth_all": "CNN + Kimodo synthetic (final)", "K2_synth_round": "CNN + Kimodo roundhouse only",
+         "K3_synth_clean": "CNN + Kimodo synthetic, no noise"}
 SHORT = {"front_kick": "front", "roundhouse_kick": "roundhouse", "tornado_kick": "tornado"}
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": "#c2c2c2", "axes.labelcolor": INK2,
                      "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False})
@@ -94,6 +96,8 @@ def confusion(tags, titles, out):
 def leg(tag, dataset, out):
     P, y, g, kick, ev, names = load_preds(tag)
     X = np.concatenate([np.load(DATA_DIR / dataset / f"X_{s}.npy") for s in ("train", "val")])
+    n = len(X)   # 합성 동작을 넣은 실험은 예측 파일 뒤쪽에 합성 윈도우가 붙어 있음 → 실제 영상만
+    P, y, g, kick, ev = P[:n], y[:n], g[:n], kick[:n], ev[:n]
     W = X.reshape(len(X), 30, 33, 3)
     hip = W[:, :, [23, 24], 1].mean(2)
     left = (W[:, :, 27, 1] - hip).max(1) > (W[:, :, 28, 1] - hip).max(1)

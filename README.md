@@ -23,6 +23,7 @@ scripts/
   s7_final.py               최종 모델 학습 + test 1회 평가 + 데모 타임라인
   s8_demo_overlay.py        (맥북) 타임라인을 test 영상 위에 그려 데모 mp4
   s9_figures.py             보고서 그림
+  k0/k1/k2_*.py             Kimodo(NVIDIA 동작 생성 모델)로 합성 발차기 만들기·변환
   s4_demo_video.py          영상 위에 예측 동작·확률 표시 → mp4 (시연 영상)
 data/
   raw_keypoints/, test_keypoints/   키포인트 (git에 올림)
@@ -47,6 +48,11 @@ python s6_cv.py --tag R7_cnn_raw --model cnn --dataset dataset --fold-repeats 3 
 python s7_final.py --tag final_cnn_raw --model cnn --dataset dataset
 python s7_final.py --tag final_mlp_raw_baseline --model mlp --dataset dataset
 
+# (선택) Kimodo 합성 동작: docs/kimodo_setup.md. 생성 결과는 data/kimodo_raw에 들어 있음
+python k2_kimodo_to_mediapipe.py --src ../data/kimodo_raw --dst ../data/synth_keypoints --yaw 0 30 -30 --noise
+python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints
+python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints
+
 python s9_figures.py --chain R0_mlp_raw R7_cnn_raw --base R0_mlp_raw --final R7_cnn_raw   # 그림 → results/figures/
 python s8_demo_overlay.py --tag final_cnn_raw   # (맥북, test 영상 필요) 데모 영상
 ```
@@ -56,6 +62,7 @@ CPU에서 돌리면 `OMP_NUM_THREADS=1`을 주고 여러 개를 동시에 돌리
 | | 교차검증 발차기 윈도우 BA | test 발차기 윈도우 BA | test 영상 |
 |---|---|---|---|
 | 베이스라인 MLP + 원본 좌표 | 0.380 ± 0.022 | 0.559 ± 0.045 | 3 / 8 |
-| 최종 1D-CNN + 원본 좌표 | 0.447 ± 0.026 | 0.557 ± 0.058 | 3 / 8 |
+| 1D-CNN + 원본 좌표 | 0.447 ± 0.026 | 0.557 ± 0.058 | 3 / 8 |
+| 최종: 1D-CNN + 원본 좌표 + Kimodo 합성 동작 | 0.504 ± 0.034 | 0.566 ± 0.033 (사후 확인) | 4 / 8 |
 
 실험 과정은 `docs/process.md`, 숫자는 `docs/experiment_log.md`.

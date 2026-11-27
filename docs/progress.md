@@ -21,12 +21,13 @@
 - 테스트는 모두 학습에 안 쓴 채널이고, 클래스마다 다른 무술 스타일(가라테 앞차기, 무에타이 돌려차기, 우슈 회오리) 1개씩 들어 있다
 
 ## 지금 기준 모델 (18영상 고정)
-1D-CNN + 원본 좌표. 발차기 윈도우 balanced accuracy 0.447 ± 0.026 (겹 배정 3 × 시드 3). 베이스라인 MLP 0.380보다 +0.067.
-실행: `python s6_cv.py --tag <이름> --model cnn --dataset dataset --fold-repeats 3`
+1D-CNN + 원본 좌표 + Kimodo 합성 동작(세 클래스). 교차검증 발차기 윈도우 balanced accuracy 0.504 ± 0.034 (겹 배정 3 × 시드 3). 베이스라인 MLP 0.380, 합성 없는 CNN 0.447.
+실행: `python s6_cv.py --tag <이름> --model cnn --dataset dataset --fold-repeats 3 --synth synth_keypoints`
+최종 모델: `python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints`
 
 ## 남은 일
 1. 계획서 제출, 14주차 베이스라인 숫자 제출
-2. 데모 영상 (맥북): `cd scripts && python s8_demo_overlay.py --tag final_cnn_raw` → `results/final/final_cnn_raw/demo.mp4` (git에 올리지 않음)
+2. 데모 영상 (맥북): `cd scripts && python s8_demo_overlay.py --tag final_cnn_raw_kimodo` → `results/final/final_cnn_raw/demo.mp4` (git에 올리지 않음)
 3. 보고서: 데이터셋 / 모델과 실험 / 분석과 시각화 / 재현성. 그림은 `results/figures/`, 숫자는 `docs/experiment_log.md`
 4. 제출 전: README 재현 순서 확인, 학습된 모델(`checkpoints/final_cnn_raw_s*.pth`) 올리기, 원본 영상이 커밋되지 않았는지 확인, 레포 Public 전환
 
