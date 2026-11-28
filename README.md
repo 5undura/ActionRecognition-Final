@@ -1,35 +1,48 @@
 # 파이널 프로젝트: 영상 기반 사람 동작 인식 (태권도 발차기 3종)
 
-유튜브 영상(mp4) → MediaPipe BlazePose 3D 관절 33개 → 30프레임 윈도우 → PyTorch 분류기(1D-CNN) → 처음 보는 영상에 예측 결과 표시. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더한다.
+유튜브 영상에서 MediaPipe BlazePose로 3D 관절 33개를 뽑고, 30프레임 윈도우로 잘라 PyTorch 분류기(1D-CNN)를 학습한 뒤, 처음 보는 영상 위에 예측 결과를 표시한다. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더한다.
 
 - 클래스: `front_kick`(앞차기) / `roundhouse_kick`(돌려차기) / `tornado_kick`(회오리 발차기)
 - 데이터: 유튜브 튜토리얼·시범 영상만 사용 (직접 촬영 없음). 영상 출처와 사용 구간은 `sources.csv`, 원본 영상은 올리지 않고 키포인트만 올림
 - 평가: 채널(사람) 단위 5겹 교차검증, 발차기 윈도우 기준 balanced accuracy, 겹 배정 3가지 × 시드 3개(42/43/44) = 9번 평균 ± 표준편차
-- 보고서 초안: `docs/report_draft.md`, 문제를 풀어 온 과정: `docs/process.md`
+- 보고서: `docs/report_draft.md`, 문제를 풀어 온 과정: `docs/process.md`
 - 실험 기록: `docs/experiment_log.md`, 진행 상황: `docs/progress.md`
 
 ## 폴더 구조
 ```
 provided/              교수님 제공 코드 원본 (수정하지 않음)
-sources.csv            영상 id, 구간, 채널, 클래스, train/test, 제외 여부와 이유
+sources.csv            영상 id, 구간, 채널, 클래스, train/test/test2, 제외 여부와 이유
 scripts/
   common.py            공통 함수: npz 읽기, 빠진 프레임 처리, 윈도우 자르기, 정규화, 각도 특징
   s0_download_sources.py    (맥북) sources.csv의 유튜브 구간 내려받기·자르기
   s1_extract_keypoints.py   영상 폴더 → 관절 좌표 npz (3D + 2D)
   s1b_postprocess.py        제공 후처리 / 내 후처리(motion_post.py) 입력 만들기
-  s2_build_dataset.py       npz → 데이터셋 (--source raw|provided|ours)
+  motion_post.py            별도 과제(5undura/MotionPostProcessing)에서 만든 후처리 복사본
+  s1c_swapfix.py            MediaPipe 좌우 뒤바뀜 보정 (W 실험, 미채택)
+  s2_build_dataset.py       npz → 데이터셋 (--source raw|provided|ours|swapfix, --seq 윈도우 길이)
   models.py                 ActionMLP(제공 모델과 동일) / ActionLSTM / ActionCNN(1D-CNN, 최종)
-  s3_train.py               학습 + test 평가 (제공 p3 + 클래스 수 버그 수정, LSTM, mps)
   s6_cv.py                  채널 단위 교차검증 (주 평가)
   s7_final.py               최종 모델 학습 + test 평가 + 데모 타임라인
   s8_demo_overlay.py        (맥북) 타임라인을 test 영상 위에 그려 데모 mp4
-  s9_figures.py             보고서 그림
+  s9_figures.py, s10_curves.py, s11_timeline_fig.py    보고서 그림 (실험 흐름·혼동 행렬·차는 다리 / 학습 곡선 / test 타임라인)
+  s12_video_analysis.py     영상별 정답률과 부트스트랩 구간
+  s13_test2.py              test2 평가 (모델 확정 후 한 번만)
+  s14_dataset_table.py      데이터셋 영상별 표, Kimodo 예시 그림
+  analyze_videos.py         영상별 몸 방향과 정답률 (초기 진단)
   k0/k1/k2_*.py             Kimodo(NVIDIA 동작 생성 모델)로 합성 발차기 만들기·변환
-  s4_demo_video.py          영상 위에 예측 동작·확률 표시 → mp4 (시연 영상)
+  k1_make_colab.py          k1을 코랩에서 돌리는 노트북(colab/) 만들기
+  s3_train.py, s5_experiments.py, s4_demo_video.py     초기 실험 E1~E4와 초기 데모 스크립트 (지금 데모는 s8)
 data/
-  raw_keypoints/, test_keypoints/   키포인트 (git에 올림)
+  raw_keypoints/, test_keypoints/, test2_keypoints/   키포인트 (git에 올림)
+  kimodo_raw/, kimodo_raw_extra/    Kimodo 생성 결과와 문장 벡터 (git에 올림. extra는 K4 실험용)
   raw_videos/, test_videos/, source_videos/   영상 (git에 안 올림)
-results/               실험 결과 (보고서용)
+  dataset*/, synth_keypoints*/      s2, k2로 다시 만드는 중간 데이터 (git에 안 올림)
+checkpoints/           최종 모델 (final_*)
+results/
+  cv/                  교차검증 결과. <tag>.json에 실행 옵션(args)이 같이 저장됨
+  final/               test, test2 결과와 데모 타임라인
+  figures/, analysis/  보고서 그림과 영상별 분석
+  E1_*~E4_*/, experiments.md   초기 실험(E1~E4) 결과
 ```
 
 ## 실행 순서
@@ -39,7 +52,7 @@ python s0_download_sources.py      # (맥북) 유튜브 구간 → data/raw_vide
 python s1_extract_keypoints.py     # 영상 → 관절 좌표 (키포인트는 저장소에 들어 있으므로 여기부터 생략 가능)
 python s1b_postprocess.py          # 후처리 입력 만들기 (비교 실험용)
 python s2_build_dataset.py --source raw
-python s2_build_dataset.py --source ours
+python s2_build_dataset.py --source ours     # 후처리 입력 비교(R1, R4)에만 필요
 
 # 교차검증 (채널 단위 5겹, 겹 배정 3가지 × 시드 3) → results/cv/
 python s6_cv.py --tag R0_mlp_raw --model mlp --dataset dataset --fold-repeats 3 --save-preds   # 베이스라인
@@ -54,11 +67,20 @@ python k2_kimodo_to_mediapipe.py --src ../data/kimodo_raw --dst ../data/synth_ke
 python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints
 python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints
 
-python s9_figures.py --chain R0_mlp_raw R7_cnn_raw K1_synth_all --base R0_mlp_raw --final K1_synth_all   # 그림 → results/figures/
+# 그림과 분석 → results/figures/, results/analysis/
+python s9_figures.py --base R0_mlp_raw --final K1_synth_all --chain R0_mlp_raw R1_mlp_ours R2_mlp_raw_idle R7_cnn_raw R4_cnn_ours R6_cnn_raw_idle \
+    T1_lr3e-4 T2_wd T3_ls T4_cw T5_leg T6_ep20 T8_mirror K1_synth_all K2_synth_round K3_synth_clean
 python s10_curves.py                            # 학습 곡선 → results/figures/curves.png
 python s11_timeline_fig.py --tag final_cnn_raw_kimodo --videos 0KcjUUnD7Fg_75-165.0 RHvPB8NLPsg_8-17.0 8fIblMEcMec_26-32.0 BBSV6f2JNEA_35-59.0
+python s12_video_analysis.py R0_mlp_raw R7_cnn_raw K1_synth_all     # 영상별 분석 → results/analysis/per_video.md
+python s13_test2.py                             # test2 3영상 평가 → results/final/test2.md
+python s14_dataset_table.py                     # 영상별 표 → results/dataset_videos.md
 python s8_demo_overlay.py --tag final_cnn_raw_kimodo   # (맥북, test 영상 필요) 데모 영상
 ```
+- 위 chain 그림에 들어가는 태그(R1, R2, T1 등)와 보고서의 나머지 실험은 `s6_cv.py`의 옵션만 바꿔 돌린 것이다. 실험마다 쓴 옵션은 `results/cv/<tag>.json`의 `args`에 그대로 저장돼 있고, 실험의 순서와 이유는 `docs/experiment_log.md`에 있다.
+- K3, K4에 쓴 합성 데이터(`synth_keypoints_clean`, `synth_keypoints_k4`)를 만드는 명령은 `docs/kimodo_setup.md`에 있다.
+- 영상 후보를 자동 검사하는 데 쓴 `find_videos.py`는 별도 과제 저장소 `5undura/MotionPostProcessing`의 `scripts/find_videos.py`다.
+- `s3_train.py`를 가져다 쓰는 스크립트가 있어서(`predict_probs`) 초기 실험 코드도 지우지 않았다.
 CPU에서 돌리면 `OMP_NUM_THREADS=1`을 주고 여러 개를 동시에 돌리는 편이 빠르다. 교차검증 한 번(9회 학습)은 약 15분.
 
 ## 결과 요약

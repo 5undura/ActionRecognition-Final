@@ -6,7 +6,7 @@
 
 영상 판정
   idle 클래스로 학습한 모델은 서 있는 장면을 idle로 보낸다. 그런데 test 영상도 대부분 서 있는 장면이라,
-  모든 윈도우 확률을 평균하면 서 있는 장면이 판정을 흐린다(s6 G5 참고).
+  모든 윈도우 확률을 평균하면 서 있는 장면이 판정을 흐린다 (G5 실험).
   그래서 영상 판정은 발차기 윈도우(발목이 엉덩이 아래 0.4m보다 높이 올라간 윈도우)의 발차기 3클래스 확률만 평균한다.
   발차기 윈도우가 하나도 없으면 전체 윈도우 평균으로 대신한다.
 
@@ -73,7 +73,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
     ap.add_argument("--model", choices=["mlp", "lstm", "cnn"], required=True)
-    ap.add_argument("--dataset", default="dataset_ours")
+    ap.add_argument("--dataset", default="dataset")
     ap.add_argument("--idle-class", type=float, default=None)
     ap.add_argument("--leg-norm", action="store_true")
     ap.add_argument("--synth", default=None, help="data/<폴더>/<클래스>/*.npz 합성 동작을 학습에 추가 (s6_cv.py --synth와 같음)")

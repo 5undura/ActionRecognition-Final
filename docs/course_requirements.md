@@ -81,10 +81,10 @@
 - 라벨링: `raw_keypoints/<클래스 폴더>/` → 폴더 이름 순서대로 번호 (예: ArmRaise 0, JumpingJack 1, Squat 2). 12주차 예시는 폴더 안에 `_target.npy`(후처리된 키포인트) 를 넣어 학습에 씀
 - 시퀀스: 슬라이딩 윈도우 SEQ_LENGTH=30, STRIDE=15 → (N, 30, 99)
 - train/val 분리: 영상 단위로 (같은 영상의 조각이 양쪽에 섞이지 않게). 클래스마다 영상 최소 2개 필요
-- (선택 TODO) 관절 각도·거리·속도 같은 입력 특징 직접 설계 / 폴더 이름 대신 모션 데이터로 라벨 생성
+- (선택) 관절 각도·거리·속도 같은 입력 특징 직접 설계 / 폴더 이름 대신 모션 데이터로 라벨 생성
 - 모델: `ActionMLP` = Flatten → Linear(30×99, 128) → ReLU → Linear(128, 64) → ReLU → Linear(64, num_classes)
-  (주의) 기본값 `num_classes=2` → 클래스 3개 이상이면 고쳐야 함
-- TODO: 내 문제에 맞는 모델을 학습하고, 구조·하이퍼파라미터·평가 결과를 설명하고 설계 선택을 정당화
+  기본값 `num_classes=2` → 클래스 3개 이상이면 고쳐야 함
+- 할 일: 내 문제에 맞는 모델을 학습하고, 구조·하이퍼파라미터·평가 결과를 설명하고 설계 선택을 정당화
 - 예측: 윈도우마다 softmax → 확률 평균 → argmax = 영상 전체 예측
 - 환경 (9주차 41쪽): `mediapipe==0.10.21`, `pytubefix`, `moviepy==1.0.3`. 프로젝트 파일은 강의록의 네이버 MYBOX 링크(`AI_ML_Python_Final/final_project`)
 - Unity (11주차 65~70쪽): `Assets/Scenes/BlazePose` 씬, Play 모드에서 모션 CSV 갱신 → 리깅 캐릭터로 시각화 → 시연 영상 녹화
@@ -92,7 +92,7 @@
 ---
 
 ## 2. 과제: 모션 데이터 품질 개선 (11주차 71~72쪽 + 과제 템플릿 PPT)
-→ 자세한 내용과 진행 상황은 `5undura/MotionPostProcessing` 의 `docs/course_requirements.md`, `CLAUDE.md`
+자세한 내용과 진행 상황은 `5undura/MotionPostProcessing`의 `docs/course_requirements.md`에 있다.
 
 ## 3. 9주차 메모: 후처리의 원래 의도 (9주차 50~53쪽)
 - `02_process_height_dataset.py`: "Raw 데이터에서 캐릭터 Height를 수정한다. Height가 수정된 값이 Raw 데이터 입력에 대한 출력 정답 데이터가 된다."

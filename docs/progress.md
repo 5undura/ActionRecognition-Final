@@ -1,22 +1,22 @@
 # 진행 상황
 
-마지막 갱신: 2026-11-28. 보고서 초안은 `docs/report_draft.md`. 실험 숫자는 `docs/experiment_log.md`, 문제를 어떻게 풀어 왔는지는 `docs/process.md`에 정리했다.
+마지막 갱신: 2026-11-28. 보고서는 `docs/report_draft.md`. 실험 숫자는 `docs/experiment_log.md`, 문제를 어떻게 풀어 왔는지는 `docs/process.md`에 정리했다.
 
 ## 일정
 | 시점 | 할 일 | 상태 |
 |---|---|---|
-| 14주차 전 | 계획서 제출: 클래스 3개, 이유 한 문단, 데이터 수집 계획 | 작성 완료 (`docs/plan_week13.md`), 제출 남음 |
-| 14주차 | 데이터 수집 완료, 베이스라인 MLP 정확도 제출 | 데이터 수집 완료. 제출할 숫자는 아래 |
-| 15주차 주말 | 최종 제출: 보고서, GitHub(Public), 데모 영상(1~3분) | 실험·초안 완료, 데모 영상·최종 보고서·Public 전환 남음 |
+| 14주차 전 | 계획서 제출: 클래스 3개, 이유 한 문단, 데이터 수집 계획 | 작성 완료 (`docs/plan_week13.md`) |
+| 14주차 | 데이터 수집 완료, 베이스라인 MLP 정확도 제출 | 데이터 수집 완료. 베이스라인 숫자는 아래 |
+| 15주차 주말 | 최종 제출: 보고서, GitHub(Public), 데모 영상(1~3분) | 실험·보고서(`docs/report_draft.md`) 완료 |
 | 16주차 수·목·금 | 개인 서술형 평가 (보고서 전체 범위) | |
 
-14주차에 낼 베이스라인 숫자 (제공 MLP + 원본 좌표, 학습·검증 18영상, 채널 단위 5겹 교차검증, 겹 배정 3가지 × 시드 3):
+14주차 베이스라인 숫자 (제공 MLP + 원본 좌표, 학습·검증 18영상, 채널 단위 5겹 교차검증, 겹 배정 3가지 × 시드 3):
 - 전체 윈도우 balanced accuracy 0.369 ± 0.023 (우연 수준 0.33)
 - 발차기 윈도우 balanced accuracy 0.380 ± 0.022
 - 영상 단위 정확도 0.519
 
 ## 데이터
-- 유튜브 영상 29구간 (`sources.csv`). 그중 3개는 화면에 두 사람 이상이 나와서 뺐다 (use=no, 이유 기록)
+- 유튜브 영상 34구간 (`sources.csv`): 학습·검증 18, test 8, test2 3, 두 사람 이상이 나와서 뺀 것 3, A2 실험에만 쓴 것 2 (뺀 영상은 use=no와 이유 기록)
 - 사용 중: 학습·검증 앞차기 6, 돌려차기 5, 회오리 7 / 테스트 앞차기 3, 돌려차기 3, 회오리 2
 - 테스트는 모두 학습에 안 쓴 채널이고, 다른 무술 스타일이 섞여 있다 (앞차기: 가라테·무에타이, 돌려차기: 무에타이, 회오리: 우슈)
 - 합성: Kimodo로 만든 발차기 60개 (`data/kimodo_raw`), 변환 후 180클립 (`data/synth_keypoints`, k2로 다시 만들 수 있음)
@@ -26,28 +26,11 @@
 실행: `python s6_cv.py --tag <이름> --model cnn --dataset dataset --fold-repeats 3 --synth synth_keypoints`
 최종 모델: `python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints`
 
-## 남은 일
-1. 계획서 제출, 14주차 베이스라인 숫자 제출
-2. 데모 영상 (맥북): `git fetch origin && git reset --hard origin/main` 후 `cd scripts && python s8_demo_overlay.py --tag final_cnn_raw_kimodo` → `results/final/final_cnn_raw_kimodo/demo.mp4` (git에 올리지 않음). 확인할 것: 1~3분, 모든 클래스, 틀리는 장면(돌려차기 → 회오리)
-3. 최종 보고서: `docs/report_draft.md`를 바탕으로 제출 양식에 맞춰 정리. 그림은 `results/figures/` (chain, curves, confusion, leg, timeline, kimodo_examples)
-4. 제출 전: 원본 영상이 커밋되지 않았는지 확인, 레포 Public 전환, `claude/...` 작업 브랜치 정리 여부 결정
+## test2 (모델 확정 후 한 번만 본 새 영상)
+모델을 확정하기 전에 새 영상 3개를 `sources.csv`에 split=test2로 적어 두었다 (앞차기 1, 돌려차기 2, 채널 겹침 없음). `s0_download_sources.py`, `s1_extract_keypoints.py --only test2`로 받아 추출했고, 2026-11-28에 `s13_test2.py`로 한 번만 평가했다. 베이스라인 MLP 1/3, 1D-CNN 1/3, 최종 모델(1D-CNN + Kimodo) 2/3. 새 앞차기 영상은 최종 모델만 맞혔다. 영상 파일은 올리지 않는다.
 
-## test2 (새 test, 맥북에서 받기)
-모델을 확정한 뒤 한 번만 평가할 새 영상 3개를 `sources.csv`에 split=test2로 적어 두었다 (앞차기 1, 돌려차기 2, 채널 겹침 없음). 맥북에서:
-```
-cd ~/ActionRecognition-Final
-git pull
-source ~/MotionPostProcessing/.venv/bin/activate
-cd scripts
-python s0_download_sources.py
-python s1_extract_keypoints.py --only test2
-cd ..
-git add -f data/test2_keypoints
-git commit -m "test2 keypoints"
-git pull --rebase
-git push
-```
-평가 완료 (2026-11-28, 한 번만): 베이스라인 MLP 1/3, 1D-CNN 1/3, 최종 모델(1D-CNN + Kimodo) 2/3. 새 앞차기 영상은 최종 모델만 맞혔다. 영상 파일(`data/test2_videos`)은 올리지 않는다.
+## 남은 일
+- 최종 제출 (보고서, 데모 영상). 데모 영상은 `python s8_demo_overlay.py --tag final_cnn_raw_kimodo`로 만들었다 (약 2분 4초, test 영상이 있는 맥북에서 실행, `results/final/final_cnn_raw_kimodo/demo.mp4`는 git에 올리지 않음).
 
 ## test 결과 (결정에 쓰지 않음, 모두 5번 평가: 미리 정한 비교 2번 + 사후 확인 3번)
 | 모델 | test 발차기 BA | 3모델 평균 판정 |
@@ -66,4 +49,5 @@ git push
 - 11-27 평가 방식 재정비: 발차기 윈도우 기준 balanced accuracy, 겹 배정 3가지 × 시드 3 (R 실험부터)
 - 11-27 모델 MLP → 1D-CNN 채택 (0.380 → 0.447), 학습 과정 6가지는 효과 없음
 - 11-27 Kimodo 합성 데이터 채택 (0.447 → 0.504). 속도 증강, 좌우 뒤바뀜 보정은 미채택
-- 11-28 보고서 초안 작성, 검토를 받아 숫자 대조·표현 수정. LSTM 재평가, 학습 곡선·타임라인 그림 추가
+- 11-28 보고서 작성, 결과 파일과 숫자를 다시 대조하고 표현 수정. LSTM 재평가, 학습 곡선·타임라인 그림 추가
+- 11-28 K4(합성 확대), 윈도우 길이, 합성 비율, A2(돌려차기 영상 2개 추가) 모두 미채택. 최종 모델은 K1으로 확정, test2 한 번 평가

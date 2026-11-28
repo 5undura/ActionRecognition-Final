@@ -1,10 +1,10 @@
-# 영상·좌표 데이터는 용량이 커서 올리지 않음 (관절 좌표는 나중에 제출용으로 따로 추가 가능)
+# 영상과 중간 데이터셋은 올리지 않는다. 관절 좌표(raw/test/test2_keypoints)와 Kimodo 생성 결과만 git add -f 로 올렸다
 data/
 __pycache__/
 *.pyc
 .DS_Store
 .venv/
 
-# 학습된 모델은 실험마다 많이 생겨서 올리지 않음. 최종 제출용 모델만 따로 골라 올린다
+# 학습된 모델은 실험마다 많이 생겨서 올리지 않는다. 최종 모델(checkpoints/final_*)만 git add -f 로 올렸다
 checkpoints/
 results/final/*/demo.mp4

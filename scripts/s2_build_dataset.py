@@ -3,13 +3,13 @@
 
 제공 코드 p2_create_dataset.py 와 같은 점
   - SEQ_LENGTH=30, STRIDE=15, VAL_RATIO=0.2, SEED=42
-  - **영상 단위로** train/val 분리 (같은 영상의 윈도우가 train과 val에 섞이지 않게 → 부정행위 방지)
+  - 영상 단위로 train/val 분리 (같은 영상의 윈도우가 train과 val에 섞이지 않게, 데이터 누수 방지)
 달라진 점
   - test셋 추가: data/test_keypoints/<동작>/ 의 영상은 test로만 쓴다 (학습·모델 선택에 절대 사용 안 함)
   - 사람이 안 잡힌 프레임: 짧으면 보간, 길면 구간 분리 (common.fill_gaps)
     → 제공 코드는 NaN이 있으면 에러, 빠진 프레임은 그냥 이어 붙였음
   - 윈도우마다 '어느 영상에서 왔는지'(video id)를 같이 저장
-    → 테스트에서 영상 단위 정확도 계산, 가설 2(라벨 영상 수 10/5/3개) 실험에 사용
+    → 테스트에서 영상 단위 정확도 계산, 영상 수 학습 곡선(E9) 실험에 사용
   - 데이터셋 요약을 results/dataset_summary.json 에 저장 (보고서의 데이터셋 표)
 
 출력 (data/dataset/):
@@ -34,7 +34,7 @@ def split_videos(paths, rng):
     paths = list(paths)
     rng.shuffle(paths)
     if len(paths) < 2:
-        raise ValueError("동작마다 영상이 최소 2개 있어야 train/val로 나눌 수 있습니다.")
+        raise ValueError("동작마다 영상이 최소 2개 있어야 train/val로 나눌 수 있음")
     n_val = min(max(1, round(len(paths) * VAL_RATIO)), len(paths) - 1)
     return paths[n_val:], paths[:n_val]
 
@@ -60,7 +60,7 @@ def main():
 
     class_dirs = list_class_dirs(data_dir / f"raw_keypoints{sfx}")
     if not class_dirs:
-        raise SystemExit(f"동작 폴더가 없습니다: {data_dir / 'raw_keypoints'}  (먼저 s1 실행)")
+        raise SystemExit(f"동작 폴더 없음: {data_dir / 'raw_keypoints'}  (먼저 s1 실행)")
     labels = {d.name: i for i, d in enumerate(class_dirs)}
     rng = np.random.default_rng(SEED)
 
@@ -109,7 +109,7 @@ def main():
         print(f"{d.name:15s} train {c['train']['videos']:2d}영상/{c['train']['windows']:4d}윈도우 | "
               f"val {c['val']['videos']:2d}/{c['val']['windows']:4d} | test {c['test']['videos']:2d}/{c['test']['windows']:4d}")
         if not test_paths:
-            print(f"  ⚠ {d.name}: test 영상이 없습니다 (data/test_videos/{d.name}/)")
+            print(f"  경고: {d.name}: test 영상 없음 (data/test_videos/{d.name}/)")
 
     for s, b in buckets.items():
         X = np.concatenate(b["X"]) if b["X"] else np.zeros((0, SEQ_LENGTH, 99), np.float32)

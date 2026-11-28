@@ -1,5 +1,5 @@
 """
-[1단계] 내가 찍은 영상 폴더 → MediaPipe 3D 관절 좌표(npz)
+[1단계] 영상 폴더 → MediaPipe 3D 관절 좌표(npz)
 
 제공 코드 p1_create_raw_keypoints.py 와 달라진 점
   - 유튜브 URL 대신 로컬 폴더의 영상을 한 번에 처리한다.
@@ -8,7 +8,6 @@
     → 결과가 동작별 폴더로 나뉘어서 p2(데이터셋 만들기)에 바로 들어간다.
   - 이미 처리한 영상은 건너뜀 (--overwrite 로 다시 처리)
   - 영상마다 사람 검출률을 results/extraction_report.csv 에 기록 (보고서·실패 분석용)
-  - 아이폰 .mov 도 처리
 좌표 추출 방식(MediaPipe 설정, world landmark, y축 뒤집기, npz 형식)은 제공 코드와 똑같다.
 
 사용 예:
@@ -118,7 +117,7 @@ def main():
             w.writerows({k: r[k] for k in keys} for r in report_rows)
         print(f"\n기록: {path}")
     else:
-        print("처리할 새 영상이 없습니다. data/raw_videos/<동작>/ 또는 data/test_videos/<동작>/ 에 영상을 넣으세요.")
+        print("처리할 새 영상 없음 (data/raw_videos/<동작>/ 또는 data/test_videos/<동작>/ 확인)")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 [복사본] 5undura/MotionPostProcessing 저장소의 scripts/postprocess.py (별도 과제에서 만든 후처리).
 이 저장소만으로 재현할 수 있게 그대로 복사함. 수정은 원본 저장소에서 하고 다시 복사할 것.
 
-[2단계] 후처리 — 제공 코드 p1_2_post_processing.py 를 고친 버전
+[2단계] 후처리: 제공 코드 p1_2_post_processing.py 를 고친 버전
 
 제공 코드: 프레임마다 가장 낮은 발끝(31,32)을 y=0으로 내리고, 0 아래는 0으로 자름.
   → 발이 땅에 닿아 있을 때는 맞지만, 점프해서 공중에 떠 있을 때도 발을 바닥에 붙여 버린다.
@@ -16,7 +16,7 @@
   5. level         카메라가 기울어 '위쪽'이 비뚤어진 걸 보정 (다리를 편 채 서 있는 프레임의 엉덩이→발 방향 = 수직)
   6. foot_lock     디딘 발 고정: 발이 바닥에 닿고 거의 안 움직이는 동안 발목의 수평 위치를 고정하고,
                    무릎은 2관절 IK로 다시 계산 (뼈 길이 유지) → 발 미끄러짐 제거
-  7. height        발 접촉 기반 높이 복원  ← 핵심
+  7. height        발 접촉 기반 높이 복원
        - 2D 화면 좌표로 발이 땅에 닿았는지 판정 (카메라 고정 가정)
        - 닿은 프레임: 제공 코드처럼 가장 낮은 발 관절(뒤꿈치 29,30 + 발끝 31,32)을 y=0에
        - 공중 프레임: 화면에서 엉덩이가 올라간 픽셀 × (m/px 비율)로 실제 높이 추정
@@ -45,7 +45,7 @@ OUT_DIR = ROOT / "data" / "processed"
 G = 9.81
 FOOT = [29, 30, 31, 32]            # 뒤꿈치 L/R, 발끝 L/R
 L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANKLE, R_ANKLE = 23, 24, 25, 26, 27, 28
-# (부모, 자식) — 몸통에서 바깥쪽 순서. 부모를 먼저 고쳐야 자식 위치가 맞음
+# (부모, 자식), 몸통에서 바깥쪽 순서. 부모를 먼저 고쳐야 자식 위치가 맞음
 LIMB_BONES = [(11, 13), (13, 15), (15, 17), (15, 19), (15, 21),
               (12, 14), (14, 16), (16, 18), (16, 20), (16, 22),
               (23, 25), (25, 27), (27, 29), (27, 31),
@@ -167,7 +167,7 @@ def smooth(arr, fps, cutoff=6.0):
 
 def one_euro(arr, fps, min_cutoff=1.0, beta=1.0, d_cutoff=1.0, scale=1.0, both_ways=True):
     """One Euro 필터 (Casiez 2012). Pose2Sim one_euro_filter_1d 처럼 앞→뒤, 뒤→앞 두 번 적용해 시간 지연을 없앰.
-    핵심: cutoff = min_cutoff + beta × |속도|  → 가만히 있으면 강하게(min_cutoff), 빨리 움직이면 약하게 거름.
+    cutoff = min_cutoff + beta × |속도|  → 가만히 있으면 강하게(min_cutoff), 빨리 움직이면 약하게 거름.
     Butterworth는 cutoff가 고정(6Hz)이라 '서 있을 때 떨림'과 '점프처럼 빠른 동작'을 같은 세기로 거른다.
     scale: 속도 단위를 맞추는 값. world(m)는 1, 화면(px)은 'px/m'를 넣어 같은 beta를 쓸 수 있게 함."""
     def alpha(cutoff):
@@ -452,7 +452,7 @@ def export_unity_csv(motion, path):
 def process(npz_path, opts):
     z = np.load(npz_path, allow_pickle=True)
     if "image" not in z:
-        raise SystemExit(f"{npz_path.name}: 2D 좌표가 없습니다. scripts/extract.py 로 다시 추출하세요.")
+        raise SystemExit(f"{npz_path.name}: 2D 좌표 없음. s1_extract_keypoints.py로 다시 추출해야 함")
     fps = float(z["fps"])
     CONTACT.update(window_s=opts.ground_window, fps=fps)
     frames, world = provided_load(npz_path)
@@ -526,7 +526,7 @@ def main():
     opts = ap.parse_args()
     paths = sorted(RAW_DIR.glob(f"{opts.only or '*'}.npz"))
     if not paths:
-        raise SystemExit(f"관절 파일이 없습니다: {RAW_DIR}  (먼저 extract.py)")
+        raise SystemExit(f"관절 파일 없음: {RAW_DIR}  (먼저 s1_extract_keypoints.py)")
     for p in paths:
         process(p, opts)
 

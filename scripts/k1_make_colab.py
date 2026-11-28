@@ -1,7 +1,9 @@
 """
 [K1-colab] 구글 코랩에서 Kimodo 동작 생성을 돌리는 노트북 만들기
 
-코랩 무료 GPU(T4, 15GB)로 Kimodo 본체(3GB 이하)를 돌린다. 문장 벡터(text_emb.npz)는 클라우드에서 k0_encode_prompts.py로
+GPU로 돌릴 경우를 위해 만들어 둔 노트북이다. 보고서에 쓴 K1의 60개는 CPU로 만들었다 (docs/experiment_log.md).
+
+코랩 무료 GPU(T4, 15GB)로 Kimodo 본체(3GB 이하)를 돌린다. 문장 벡터(text_emb.npz)는 k0_encode_prompts.py로
 미리 만들어 노트북 안에 넣어 두므로, 코랩에서는 Llama도, Hugging Face 로그인도 필요 없다.
 노트북은 이 저장소의 k1_generate_kimodo.py 코드를 그대로 넣어 쓴다 (비공개 저장소를 코랩에서 clone할 필요 없음).
 
@@ -28,8 +30,8 @@ def main():
     k1 = (ROOT / "scripts" / "k1_generate_kimodo.py").read_text(encoding="utf-8")
     cells = [
         cell("# Kimodo로 발차기 동작 만들기 (코랩)\n\n"
-             "1. 메뉴 **런타임 → 런타임 유형 변경 → T4 GPU** 선택\n"
-             "2. **런타임 → 모두 실행**\n"
+             "1. 메뉴에서 런타임 유형을 T4 GPU로 바꾼다\n"
+             "2. 런타임 메뉴에서 모두 실행\n"
              "3. 마지막 셀이 `kimodo_raw.zip`을 내려받으면 끝 (약 20~40분)\n\n"
              "문장 벡터는 미리 만들어 이 노트북에 넣어 두었으므로 Hugging Face 로그인은 필요 없다.", "markdown"),
         cell("!nvidia-smi --query-gpu=name,memory.total --format=csv"),

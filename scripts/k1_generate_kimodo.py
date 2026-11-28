@@ -1,5 +1,7 @@
 """
-[K1] Kimodo로 발차기 동작 만들기 (GPU PC에서 실행, 설치는 docs/kimodo_setup.md)
+[K1] Kimodo로 발차기 동작 만들기 (설치는 docs/kimodo_setup.md)
+
+K1의 60개는 CPU로 만들었다 (약 2시간). GPU가 있으면 자동으로 GPU를 쓴다.
 
 무엇을 만드나 (최종 test 실패 분석에서 부족했던 것 위주)
   - 돌려차기: 학습 영상은 대부분 오른발·느린 튜토리얼 → 왼발, 빠른 연속 발차기를 일부러 포함
@@ -8,7 +10,7 @@
 
 결과: ../data/kimodo_raw/<클래스>/<프롬프트번호>_<샘플>.npz
       posed_joints (T, 77, 3) [m], fps, prompt 만 남겨서 작게 저장 (클립 하나 약 0.5MB)
-      이 폴더를 git에 올리면 클라우드에서 k2_kimodo_to_mediapipe.py로 변환한다.
+      이 폴더를 k2_kimodo_to_mediapipe.py로 변환해서 학습에 쓴다.
 
 사용:
   1) k0_encode_prompts.py로 문장 벡터를 먼저 만들어 둔다 (../data/kimodo_raw/text_emb.npz)

@@ -66,7 +66,7 @@ def main():
         # E3 중 val 정확도(테스트 아님!)가 가장 높은 입력을 고름 → 테스트 점수로 고르면 테스트를 학습에 쓴 셈
         cand = {k: done[k]["summary"]["val_window_acc"][0] for k in ("E2_lstm_raw", "E3a_lstm_provided", "E3b_lstm_ours") if k in done}
         if a.stage == 2 and not cand:
-            raise SystemExit("E2~E3 결과가 없습니다. 먼저 --stage 1")
+            raise SystemExit("E2~E3 결과 없음. 먼저 --stage 1")
         best = max(cand, key=cand.get) if cand else None
         ds = {"E2_lstm_raw": "dataset", "E3a_lstm_provided": "dataset_provided", "E3b_lstm_ours": "dataset_ours"}.get(best, "dataset")
         base = ["--model", "lstm", "--dataset", ds]

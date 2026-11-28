@@ -1,5 +1,5 @@
 """
-[4단계] 시연 영상 만들기: 영상 위에 '예측한 동작 이름 + 확률'을 표시해서 mp4로 저장 (필수 제출물)
+[4단계, 초기 버전] 시연 영상 만들기: 영상 위에 '예측한 동작 이름 + 확률'을 표시해서 mp4로 저장 (필수 제출물)
 
 제공 코드 p4_predict.py 와의 관계
   - p4는 미리 뽑아 둔 npz로 예측하고, 3D 뼈대를 브라우저(viser)에 보여준다. 영상 위 라벨 표시는 없음.
@@ -146,7 +146,7 @@ def main():
         for d in sorted((Path(args.data_dir) / "test_videos").glob("*")):
             jobs += [(v, d.name) for v in sorted(d.iterdir()) if v.suffix.lower() in VIDEO_EXTS]
     if not jobs:
-        raise SystemExit("--video 또는 --all-test 를 지정하세요.")
+        raise SystemExit("--video 또는 --all-test 필요")
 
     summary = []
     for v, actual in jobs:

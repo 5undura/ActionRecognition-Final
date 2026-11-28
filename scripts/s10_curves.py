@@ -1,8 +1,8 @@
 """
 [10단계] 학습 곡선: epoch마다 학습 손실과 평가 겹의 발차기 윈도우 balanced accuracy (보고서 그림)
 
-왜: epoch 10 고정의 근거, 'val loss가 일찍 오른다(과적합)'는 관찰, MLP와 1D-CNN의 학습 양상 차이를 그림으로 보이려고.
-방법: s6_cv.py와 같은 겹(겹 배정 0)과 시드 42로, 겹마다 30 epoch 학습하면서 매 epoch 평가 겹을 잰다. 5겹 평균.
+epoch 10 고정이 괜찮은지, 평가 손실이 언제부터 오르는지, MLP와 1D-CNN의 학습 양상이 어떻게 다른지 보려고 그린다.
+s6_cv.py와 같은 겹(겹 배정 0)과 시드 42로, 겹마다 30 epoch 학습하면서 매 epoch 평가 겹을 잰다. 5겹 평균.
      평가 겹의 점수로 epoch을 고르지는 않는다 (그림으로만 본다).
 사용: python s10_curves.py → results/figures/curves.png, results/figures/curves.json
 """

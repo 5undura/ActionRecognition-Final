@@ -3,11 +3,11 @@
 
 1. chain.png      실험 흐름: 실험마다 발차기 윈도우 balanced accuracy (평균 ± 표준편차), 베이스라인·목표·우연 수준 선
 2. confusion.png  베이스라인과 최종 모델의 혼동 행렬 (교차검증, 발차기 윈도우, 9번 평균 확률)
-3. leg.png        영상별 '왼발로 찬 비율'과 그 영상의 정답률 → 차는 다리 지름길 확인
+3. leg.png        영상별 왼발로 찬 비율과 그 영상의 정답률 (차는 다리 치우침 확인)
 
 필요한 것: s6_cv.py --save-preds 로 만든 results/cv/<tag>_preds.npz (2, 3번)
 
-사용: python s9_figures.py --chain R0_mlp_raw R7_cnn_raw T1_lr3e-4 ... --base R0_mlp_raw --final R7_cnn_raw
+사용: python s9_figures.py --chain R0_mlp_raw R7_cnn_raw T1_lr3e-4 ... --base R0_mlp_raw --final K1_synth_all  (전체 태그 목록은 README.md)
 """
 import argparse
 import json

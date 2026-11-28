@@ -1,4 +1,4 @@
-# 데이터셋 영상별 표 (자동 생성: s0~s2 결과에서)
+# 데이터셋 영상별 표 (s14_dataset_table.py로 생성)
 
 발차기 윈도우 = 발목이 엉덩이 아래 0.4m보다 위로 올라간 30프레임 윈도우. 왼발 비율 = 발차기 윈도우 중 왼발이 더 높이 올라간 비율.
 
@@ -37,3 +37,5 @@
 | front_kick | vFVL81miTgQ | Howcast | 화면에 두 사람 (한 명은 서 있음) → MediaPipe가 서 있는 사람을 추적, 발차기 윈도우 0% |
 | front_kick | VGdFB19ILq8 | World Taekwondo | 격파 시범: 송판 잡은 사람 여러 명, 차는 사람이 멀고 작음 → 발차기 윈도우 0% |
 | roundhouse_kick | CeLD84vV5S0 | Alex Wong | 화면에 두 사람 (미트 잡은 사람 + 차는 학생) → 발차기 윈도우 0% |
+| roundhouse_kick | PrAARwust9M | My Fight Gym | A2 experiment only (not adopted); kept for reproducibility of A2 |
+| roundhouse_kick | cFXQbE_EHwc | Gabriel Varga | A2 experiment only (not adopted); kept for reproducibility of A2 |

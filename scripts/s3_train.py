@@ -1,5 +1,5 @@
 """
-[3단계] 학습 + 테스트 평가 (실험 A: --model mlp, 실험 B: --model lstm)
+[3단계] 학습 + 테스트 평가 (E1: --model mlp, E2: --model lstm)
 
 제공 코드 p3_train_mlp.py 와 같은 점 (공정한 비교를 위해 그대로 유지)
   - Adam, lr=0.001, batch 16, epoch 30, CrossEntropyLoss, seed 42
@@ -8,8 +8,8 @@
   - 버그 수정: 클래스 수를 labels.json에서 읽음 (제공 코드는 2로 고정 → 3클래스면 에러)
   - Apple GPU(mps) 사용
   - --model 로 MLP / LSTM 선택 (모델 외 모든 설정이 같음)
-  - --train-videos N : 동작마다 train 영상을 N개만 사용 (가설 2: 10/5/3개)
-      영상 순서를 seed로 한 번 섞고 앞에서 N개를 쓰므로 3개 ⊂ 5개 ⊂ 10개 (같은 영상이 포함됨)
+  - --train-videos N : 동작마다 train 영상을 N개만 사용 (E9: 영상 수 학습 곡선)
+      영상 순서를 seed로 한 번 섞고 앞에서 N개를 쓰므로 적은 쪽이 많은 쪽에 포함된다
       val/test는 항상 똑같이 유지
   - 학습이 끝나면 best 모델로 test 영상을 평가 (학습·모델 선택에는 test를 전혀 쓰지 않음)
       · 윈도우 단위 정확도: 30프레임 조각 하나하나를 맞혔나
@@ -122,10 +122,10 @@ def main():
     ap.add_argument("--dataset", default="dataset", help="data/<이름> 폴더 (s2 --source 에 따라 dataset / dataset_provided / dataset_ours)")
     ap.add_argument("--normalize", action="store_true", help="E5: 윈도우마다 몸 방향·크기 정규화 (common.normalize_windows)")
     ap.add_argument("--class-weight", action="store_true", help="E5: 클래스별 윈도우 수에 반비례하는 손실 가중치")
-    ap.add_argument("--mirror", action="store_true", help="실험 4: 좌우 반전으로 train 데이터 2배")
-    ap.add_argument("--dropout", type=float, default=0.0, help="실험 4: 드롭아웃 비율")
-    ap.add_argument("--weight-decay", type=float, default=0.0, help="실험 4: 가중치 감쇠 (Adam의 L2)")
-    ap.add_argument("--patience", type=int, default=0, help="실험 4: val 정확도가 이 epoch 수만큼 안 오르면 멈춤 (0 = 끔)")
+    ap.add_argument("--mirror", action="store_true", help="E4: 좌우 반전으로 train 데이터 2배")
+    ap.add_argument("--dropout", type=float, default=0.0, help="E4: 드롭아웃 비율")
+    ap.add_argument("--weight-decay", type=float, default=0.0, help="E4: 가중치 감쇠 (Adam의 L2)")
+    ap.add_argument("--patience", type=int, default=0, help="E4: val 정확도가 이 epoch 수만큼 안 오르면 멈춤 (0 = 끔)")
     ap.add_argument("--min-motion", type=float, default=0.0,
                     help="움직임 점수(발목·손목 m/프레임)가 이보다 작은 윈도우는 학습·평가에서 제외 (0 = 끔)")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
