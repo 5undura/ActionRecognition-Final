@@ -47,13 +47,15 @@ def main():
     ap.add_argument("--drop", default="",
                     help="쉼표로 구분한 video_id를 빼고 data/dataset<sfx>_<--name>에 저장 (영상 추가 전·후 대조용)")
     ap.add_argument("--name", default="")
+    ap.add_argument("--seq", type=int, default=SEQ_LENGTH, help="L: 윈도우 길이 (기본 30). 30이 아니면 data/dataset<sfx>_seq<N>에 저장")
     ap.add_argument("--source", choices=["raw", "provided", "ours", "swapfix"], default="raw",
                     help="실험 3: 어떤 키포인트로 만들지. raw=원본, provided=제공 후처리, ours=내 후처리 (s1b 먼저)")
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     args = ap.parse_args()
     data_dir, results_dir = Path(args.data_dir), Path(args.results_dir)
     sfx = "" if args.source == "raw" else f"_{args.source}"
-    out_dir = data_dir / (f"dataset{sfx}" + ("_all" if args.keep_excluded else "") + (f"_{args.name}" if args.name else ""))
+    out_dir = data_dir / (f"dataset{sfx}" + ("_all" if args.keep_excluded else "") + (f"_{args.name}" if args.name else "")
+                          + (f"_seq{args.seq}" if args.seq != SEQ_LENGTH else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     class_dirs = list_class_dirs(data_dir / f"raw_keypoints{sfx}")
@@ -67,7 +69,7 @@ def main():
                            "val_ratio": VAL_RATIO, "seed": SEED, "classes": {}}
 
     def add(path, split, label, action):
-        X, st = video_to_windows(path)
+        X, st = video_to_windows(path, args.seq)
         vid = len(videos)
         videos.append(dict(id=vid, name=path.stem, action=action, split=split, **st))
         if len(X) == 0:

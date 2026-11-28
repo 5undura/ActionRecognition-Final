@@ -154,12 +154,12 @@ def angle_features(X, fps=30.0):
     return F.astype(np.float32)
 
 
-def video_to_windows(npz_path):
-    """npz 하나 -> (N, 30, 99) 윈도우 + 통계"""
+def video_to_windows(npz_path, seq_length=SEQ_LENGTH, stride=STRIDE):
+    """npz 하나 -> (N, seq_length, 99) 윈도우 + 통계 (기본 30프레임, 15 간격)"""
     frames, motion = load_keypoints(npz_path)
     segments = fill_gaps(frames, motion)
-    windows = [make_windows(s) for s in segments]
-    windows = np.concatenate(windows) if windows else np.zeros((0, SEQ_LENGTH, N_JOINTS * 3), np.float32)
+    windows = [make_windows(s, seq_length, stride) for s in segments]
+    windows = np.concatenate(windows) if windows else np.zeros((0, seq_length, N_JOINTS * 3), np.float32)
     stats = dict(detected_frames=int(len(frames)), segments=len(segments),
                  usable_frames=int(sum(len(s) for s in segments)), windows=int(len(windows)))
     return windows, stats

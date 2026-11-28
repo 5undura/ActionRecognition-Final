@@ -139,6 +139,8 @@ def main():
     ap.add_argument("--synth", default=None,
                     help="K: data/<이 폴더>/<클래스>/*.npz 합성 동작(Kimodo)을 모든 겹의 학습에만 추가. 평가는 실제 영상만")
     ap.add_argument("--synth-classes", nargs="+", default=None, help="이 클래스의 합성 동작만 추가 (기본: 전부)")
+    ap.add_argument("--synth-ratio", type=float, default=None,
+                    help="R: 합성 윈도우를 실제 학습·검증 윈도우 수의 이 배율만큼만 (클래스별 같은 수, 시드 0으로 무작위 선택)")
     ap.add_argument("--speed-aug", type=float, nargs="+", default=None,
                     help="V: 영상을 이 배율로 빠르게 재생한 윈도우를 학습에 추가 (예: 1.5 2.0). 평가에는 안 씀")
     ap.add_argument("--speed-on", choices=["all", "real", "synth"], default="all",
@@ -169,7 +171,7 @@ def main():
                 continue
             p = Path(a.data_dir) / f"raw_keypoints{sfx}" / v["action"] / f"{v['name']}.npz"
             for f in a.speed_aug:
-                w = speed_windows(p, f)
+                w = speed_windows(p, f)   # (속도 증강은 30프레임 데이터에서만 썼음)
                 Xa.append(w)
                 ya.append(np.full(len(w), labels[v["action"]], y.dtype))
                 ga.append(np.full(len(w), v["id"], g.dtype))   # 원래 영상과 같은 번호 → 같은 겹 (평가 영상의 빠른 버전이 학습에 새지 않게)
@@ -184,13 +186,20 @@ def main():
             if a.synth_classes and n not in a.synth_classes:
                 continue
             for p in sorted((Path(a.data_dir) / a.synth / n).glob("*.npz")):
-                w, _ = video_to_windows(p)
+                w, _ = video_to_windows(p, X.shape[1])   # 실제 데이터와 같은 윈도우 길이
                 if a.speed_aug and a.speed_on in ("all", "synth") and (not a.speed_classes or n in a.speed_classes):
                     from common import speed_windows
                     w = np.concatenate([w] + [speed_windows(p, f) for f in a.speed_aug])
                 Xs.append(w)
                 ys.append(np.full(len(w), c, y.dtype))
         n0 = len(X)
+        if a.synth_ratio is not None:
+            Xs_all, ys_all = np.concatenate(Xs), np.concatenate(ys)
+            per = int(round(a.synth_ratio * n_real / len(names)))
+            rs = np.random.default_rng(0)
+            keep = np.concatenate([rs.choice(np.where(ys_all == c)[0], min(per, int((ys_all == c).sum())), replace=False)
+                                   for c in range(len(names))])
+            Xs, ys = [Xs_all[keep]], [ys_all[keep]]
         X = np.concatenate([X] + Xs).astype(np.float32)
         y = np.concatenate([y] + ys)
         g = np.concatenate([g, np.full(len(X) - n0, -1, g.dtype)])   # 영상 번호 -1 = 합성 (어느 겹에도 안 들어감 → 항상 학습)
