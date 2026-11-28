@@ -25,6 +25,7 @@ scripts/
   s7_final.py               최종 모델 학습 + test 평가 + 데모 타임라인
   s8_demo_overlay.py        (맥북) 타임라인을 test 영상 위에 그려 데모 mp4
   s9_figures.py, s10_curves.py, s11_timeline_fig.py    보고서 그림 (실험 흐름·혼동 행렬·차는 다리 / 학습 곡선 / test 타임라인)
+  s15_training_curves.py    학습 과정 실험의 설정별 학습 곡선 (기준과 하나만 바꾼 설정을 나란히)
   s12_video_analysis.py     영상별 정답률과 부트스트랩 구간
   s13_test2.py              test2 평가 (모델 확정 후 한 번만)
   s14_dataset_table.py      데이터셋 영상별 표, Kimodo 예시 그림
@@ -42,6 +43,7 @@ results/
   cv/                  교차검증 결과. <tag>.json에 실행 옵션(args)이 같이 저장됨
   final/               test, test2 결과와 데모 타임라인
   figures/, analysis/  보고서 그림과 영상별 분석
+  curves/              학습 과정 실험의 epoch별 곡선 (s15)
   E1_*~E4_*/, experiments.md   초기 실험(E1~E4) 결과
 ```
 
@@ -71,6 +73,7 @@ python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --sy
 python s9_figures.py --base R0_mlp_raw --final K1_synth_all --chain R0_mlp_raw R1_mlp_ours R2_mlp_raw_idle R7_cnn_raw R4_cnn_ours R6_cnn_raw_idle \
     T1_lr3e-4 T2_wd T3_ls T4_cw T5_leg T6_ep20 T8_mirror K1_synth_all K2_synth_round K3_synth_clean
 python s10_curves.py                            # 학습 곡선 → results/figures/curves.png
+python s15_training_curves.py --config all --plot    # 학습 과정 실험의 곡선 → results/curves/, results/figures/training_curves.png (CPU 약 20분)
 python s11_timeline_fig.py --tag final_cnn_raw_kimodo --videos 0KcjUUnD7Fg_75-165.0 RHvPB8NLPsg_8-17.0 8fIblMEcMec_26-32.0 BBSV6f2JNEA_35-59.0
 python s12_video_analysis.py R0_mlp_raw R7_cnn_raw K1_synth_all     # 영상별 분석 → results/analysis/per_video.md
 python s13_test2.py                             # test2 3영상 평가 → results/final/test2.md

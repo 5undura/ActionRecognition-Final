@@ -17,9 +17,9 @@ Kimodo(NVIDIA, 2026)는 700시간 분량의 광학 모션캡처로 학습한 동
 1·2단계의 결과(`data/kimodo_raw`)는 저장소에 올려 두었으므로, 재현할 때는 3단계부터 하면 된다.
 
 ## 실제로 돌린 환경
-- 문장 벡터와 동작 생성 모두 GPU 없이 CPU에서 돌렸다. 문장 벡터는 Llama-3-8B 기반 인코더(LLM2Vec)를 bf16으로 올려 12문장을 한 번만 바꿨고, 동작 생성은 그 벡터를 읽어서 인코더 없이 돌렸다. 60개에 약 2시간 걸렸다.
+- 문장 벡터와 동작 생성 모두 GPU 없이 CPU에서 돌렸다. 문장 벡터는 Llama-3-8B 기반 인코더(LLM2Vec)를 bf16으로 올려 12문장을 한 번만 바꿨고, 동작 생성은 그 벡터를 읽어서 인코더 없이 돌렸다. 60개에 약 2시간 걸렸다. K4에 쓴 추가 60개(`data/kimodo_raw_extra`)도 같은 방법으로 CPU에서 만들었다.
 - 이렇게 나눈 이유: Kimodo 본체는 메모리 3GB 이하로 돌지만 텍스트 인코더가 약 16GB를 쓴다. 문장이 12개뿐이라 인코더를 한 번만 띄워 벡터를 저장해 두면(`k0`), 생성(`k1`)에서는 인코더가 필요 없다.
-- GPU가 있으면 `k1_generate_kimodo.py`가 자동으로 GPU를 쓴다. 코랩 T4에서 돌릴 수 있게 노트북(`colab/kimodo_generate.ipynb`, `scripts/k1_make_colab.py`로 생성)도 만들어 두었다. 보고서에 쓴 60개는 CPU로 만든 것이다.
+- GPU가 있으면 `k1_generate_kimodo.py`가 자동으로 GPU를 쓴다. 코랩 T4에서 돌릴 수 있게 노트북(`colab/kimodo_generate.ipynb`, `scripts/k1_make_colab.py`로 생성)도 만들어 두었다. 보고서에 쓴 동작(K1의 60개, K4의 추가 60개)은 모두 CPU로 만든 것이다.
 
 ## 설치와 실행
 Kimodo는 Linux에서 개발됐다. Python 3.10 가상환경에서:

@@ -1,7 +1,7 @@
 """
 [K1-colab] 구글 코랩에서 Kimodo 동작 생성을 돌리는 노트북 만들기
 
-GPU로 돌릴 경우를 위해 만들어 둔 노트북이다. 보고서에 쓴 K1의 60개는 CPU로 만들었다 (docs/experiment_log.md).
+GPU로 돌릴 경우를 위해 만들어 둔 노트북이다. 보고서에 쓴 동작(K1의 60개, K4의 추가 60개)은 모두 CPU로 만들었다 (docs/experiment_log.md).
 
 코랩 무료 GPU(T4, 15GB)로 Kimodo 본체(3GB 이하)를 돌린다. 문장 벡터(text_emb.npz)는 k0_encode_prompts.py로
 미리 만들어 노트북 안에 넣어 두므로, 코랩에서는 Llama도, Hugging Face 로그인도 필요 없다.
