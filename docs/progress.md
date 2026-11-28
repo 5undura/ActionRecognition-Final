@@ -47,7 +47,7 @@ git commit -m "test2 keypoints"
 git pull --rebase
 git push
 ```
-push하면 클라우드에서 `python s13_test2.py final_mlp_raw_baseline final_cnn_raw <최종 모델>`로 한 번만 평가한다. 영상 파일(`data/test2_videos`)은 올리지 않는다.
+평가 완료 (2026-11-28, 한 번만): 베이스라인 MLP 1/3, 1D-CNN 1/3, 최종 모델(1D-CNN + Kimodo) 2/3. 새 앞차기 영상은 최종 모델만 맞혔다. 영상 파일(`data/test2_videos`)은 올리지 않는다.
 
 ## test 결과 (결정에 쓰지 않음, 모두 5번 평가: 미리 정한 비교 2번 + 사후 확인 3번)
 | 모델 | test 발차기 BA | 3모델 평균 판정 |
