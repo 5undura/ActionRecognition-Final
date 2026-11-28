@@ -29,7 +29,7 @@ roundhouse_kick,train,Bp_QVO7kYtg,100,172,fightTIPS,"muay thai roundhouse (added
 tornado_kick,train,b0kc_Xu7qQQ,8,47,unknown (cheat set up tutorial),outdoor tutorial (added),yes,
 tornado_kick,train,SB7yobt82GA,14,46,Alex Wong,tornado/360 tutorial (added),yes,
 front_kick,test2,qSnCZkCyn4A,40,100,Smile With Khushi,"front kick tutorial, female practitioner (test2: evaluated once after the final model is fixed)",yes,
-roundhouse_kick,test2,fxLBRXaq0Vs,3,28,Marc Dressen,"turning kick intro demo (test2)",yes,
+roundhouse_kick,test2,fxLBRXaq0Vs,3,28,Marc Dressen,turning kick intro demo (test2),yes,
 roundhouse_kick,test2,NAzzpTtQE50,120,200,unknown (sparring round kick one take),"sparring round kick, one take (test2)",yes,
-roundhouse_kick,train,PrAARwust9M,33,74,My Fight Gym,"kickboxing roundhouse, solo demo (A2 added 2026-11-28)",yes,
-roundhouse_kick,train,cFXQbE_EHwc,70,130,Gabriel Varga,"muay thai shadow roundhouse kicks, solo (A2 added 2026-11-28)",yes,
+roundhouse_kick,train,PrAARwust9M,33,74,My Fight Gym,"kickboxing roundhouse, solo demo (A2 added 2026-11-28)",no,A2 experiment only (not adopted); kept for reproducibility of A2
+roundhouse_kick,train,cFXQbE_EHwc,70,130,Gabriel Varga,"muay thai shadow roundhouse kicks, solo (A2 added 2026-11-28)",no,A2 experiment only (not adopted); kept for reproducibility of A2

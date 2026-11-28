@@ -25,12 +25,12 @@
     },
     "roundhouse_kick": {
       "train": {
-        "videos": 6,
-        "windows": 533
+        "videos": 4,
+        "windows": 314
       },
       "val": {
         "videos": 1,
-        "windows": 142
+        "windows": 178
       },
       "test": {
         "videos": 3,
@@ -52,7 +52,7 @@
       }
     }
   },
-  "n_train": 1379,
-  "n_val": 365,
+  "n_train": 1160,
+  "n_val": 401,
   "n_test": 355
 }
