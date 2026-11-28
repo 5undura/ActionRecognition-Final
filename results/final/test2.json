@@ -1,0 +1,145 @@
+{
+ "videos": [
+  {
+   "name": "qSnCZkCyn4A_40-100.0",
+   "cls": "front_kick",
+   "windows": 119,
+   "kick_windows": 78
+  },
+  {
+   "name": "NAzzpTtQE50_120-200.0",
+   "cls": "roundhouse_kick",
+   "windows": 158,
+   "kick_windows": 90
+  },
+  {
+   "name": "fxLBRXaq0Vs_3-28.0",
+   "cls": "roundhouse_kick",
+   "windows": 49,
+   "kick_windows": 36
+  }
+ ],
+ "final_mlp_raw_baseline": {
+  "videos": [
+   {
+    "video": "qSnCZkCyn4A_40-100.0",
+    "actual": "front_kick",
+    "verdict": "roundhouse_kick",
+    "probs": [
+     0.138,
+     0.592,
+     0.27
+    ]
+   },
+   {
+    "video": "NAzzpTtQE50_120-200.0",
+    "actual": "roundhouse_kick",
+    "verdict": "roundhouse_kick",
+    "probs": [
+     0.207,
+     0.758,
+     0.035
+    ]
+   },
+   {
+    "video": "fxLBRXaq0Vs_3-28.0",
+    "actual": "roundhouse_kick",
+    "verdict": "front_kick",
+    "probs": [
+     0.457,
+     0.246,
+     0.296
+    ]
+   }
+  ],
+  "kick_window_recall": {
+   "앞차기": 0.077,
+   "돌려차기": 0.714,
+   "회오리": null
+  },
+  "correct": 1,
+  "total": 3
+ },
+ "final_cnn_raw": {
+  "videos": [
+   {
+    "video": "qSnCZkCyn4A_40-100.0",
+    "actual": "front_kick",
+    "verdict": "roundhouse_kick",
+    "probs": [
+     0.131,
+     0.623,
+     0.247
+    ]
+   },
+   {
+    "video": "NAzzpTtQE50_120-200.0",
+    "actual": "roundhouse_kick",
+    "verdict": "roundhouse_kick",
+    "probs": [
+     0.167,
+     0.793,
+     0.04
+    ]
+   },
+   {
+    "video": "fxLBRXaq0Vs_3-28.0",
+    "actual": "roundhouse_kick",
+    "verdict": "tornado_kick",
+    "probs": [
+     0.3,
+     0.08,
+     0.621
+    ]
+   }
+  ],
+  "kick_window_recall": {
+   "앞차기": 0.09,
+   "돌려차기": 0.627,
+   "회오리": null
+  },
+  "correct": 1,
+  "total": 3
+ },
+ "final_cnn_raw_kimodo": {
+  "videos": [
+   {
+    "video": "qSnCZkCyn4A_40-100.0",
+    "actual": "front_kick",
+    "verdict": "front_kick",
+    "probs": [
+     0.798,
+     0.133,
+     0.069
+    ]
+   },
+   {
+    "video": "NAzzpTtQE50_120-200.0",
+    "actual": "roundhouse_kick",
+    "verdict": "roundhouse_kick",
+    "probs": [
+     0.136,
+     0.802,
+     0.063
+    ]
+   },
+   {
+    "video": "fxLBRXaq0Vs_3-28.0",
+    "actual": "roundhouse_kick",
+    "verdict": "tornado_kick",
+    "probs": [
+     0.388,
+     0.098,
+     0.514
+    ]
+   }
+  ],
+  "kick_window_recall": {
+   "앞차기": 0.936,
+   "돌려차기": 0.603,
+   "회오리": null
+  },
+  "correct": 2,
+  "total": 3
+ }
+}
