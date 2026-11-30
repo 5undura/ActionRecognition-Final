@@ -30,6 +30,8 @@ scripts/
   s13_test2.py              test2 평가 (모델 확정 후 한 번만)
   s14_dataset_table.py      데이터셋 영상별 표, Kimodo 예시 그림
   analyze_videos.py         영상별 몸 방향과 정답률 (초기 진단)
+  s16_gt_fetch_aist.py      정답 3D 좌표가 있는 영상(AIST++) 받기 + MediaPipe 추출 (실험 C: 캡처 정확도)
+  s17_gt_eval.py            MediaPipe 원본·후처리를 정답과 비교 (MPJPE, 관절 각도, 높이 등)
   k0/k1/k2_*.py             Kimodo(NVIDIA 동작 생성 모델)로 합성 발차기 만들기·변환
   k1_make_colab.py          k1을 코랩에서 돌리는 노트북(colab/) 만들기
   s3_train.py, s5_experiments.py, s4_demo_video.py     초기 실험 E1~E4와 초기 데모 스크립트 (지금 데모는 s8)
@@ -37,13 +39,16 @@ data/
   raw_keypoints/, test_keypoints/, test2_keypoints/   키포인트 (git에 올림)
   kimodo_raw/, kimodo_raw_extra/    Kimodo 생성 결과와 문장 벡터 (git에 올림. extra는 K4 실험용)
   raw_videos/, test_videos/, source_videos/   영상 (git에 안 올림)
+  aist_keypoints/, aist_gt/         AIST++ 30시퀀스의 MediaPipe 키포인트와 정답 부분집합 (실험 C. 정답은 CC BY 4.0)
   dataset*/, synth_keypoints*/      s2, k2로 다시 만드는 중간 데이터 (git에 안 올림)
+  gt_aist/                          AIST++ 주석 압축 파일과 영상 (git에 안 올림. 영상은 재배포 금지)
 checkpoints/           최종 모델 (final_*)
 results/
   cv/                  교차검증 결과. <tag>.json에 실행 옵션(args)이 같이 저장됨
   final/               test, test2 결과와 데모 타임라인
   figures/, analysis/  보고서 그림과 영상별 분석
   curves/              학습 과정 실험의 epoch별 곡선 (s15)
+  capture/             캡처 정확도 결과 (s17). aist_fps30.json, aist_fps60.json, summary.md
   E1_*~E4_*/, experiments.md   초기 실험(E1~E4) 결과
 ```
 
@@ -79,6 +84,13 @@ python s12_video_analysis.py R0_mlp_raw R7_cnn_raw K1_synth_all     # 영상별 
 python s13_test2.py                             # test2 3영상 평가 → results/final/test2.md
 python s14_dataset_table.py                     # 영상별 표 → results/dataset_videos.md
 python s8_demo_overlay.py --tag final_cnn_raw_kimodo   # (맥북, test 영상 필요) 데모 영상
+
+# (추가 실험 C) 캡처 정확도: 정답이 있는 AIST++ 영상으로 MediaPipe와 후처리를 평가 → results/capture/, results/figures/capture_*.png
+# 키포인트와 정답 부분집합이 저장소에 들어 있으므로 s17만 돌려도 된다. s16은 주석 876MB와 영상 30개(약 0.5GB)를 받는다. 사용 전에 AIST Dance DB 약관을 읽고 신청서를 낸다 (스크립트 맨 위 주소)
+python s16_gt_fetch_aist.py            # 받기 + 30fps 추출 (CPU 4코어 약 14분)
+python s16_gt_fetch_aist.py --step 1   # 60fps 그대로 추출 (약 22분)
+python s17_gt_eval.py                  # 30fps 평가 + 표 + 그림 (약 1분)
+python s17_gt_eval.py --fps 60
 ```
 - 위 chain 그림에 들어가는 태그(R1, R2, T1 등)와 보고서의 나머지 실험은 `s6_cv.py`의 옵션만 바꿔 돌린 것이다. 실험마다 쓴 옵션은 `results/cv/<tag>.json`의 `args`에 그대로 저장돼 있고, 실험의 순서와 이유는 `docs/experiment_log.md`에 있다.
 - K3, K4에 쓴 합성 데이터(`synth_keypoints_clean`, `synth_keypoints_k4`)를 만드는 명령은 `docs/kimodo_setup.md`에 있다.
@@ -94,3 +106,7 @@ CPU에서 돌리면 `OMP_NUM_THREADS=1`을 주고 여러 개를 동시에 돌리
 | 최종: 1D-CNN + 원본 좌표 + Kimodo 합성 동작 | 0.504 ± 0.034 | 0.566 ± 0.033 (사후 확인) | 4 / 8 |
 
 실험 과정은 `docs/process.md`, 숫자는 `docs/experiment_log.md`.
+
+## 외부 데이터 출처 (실험 C)
+- AIST++ 3D 관절 좌표와 카메라 파라미터: Li, Yang, Ross, Kanazawa, "AI Choreographer: Music Conditioned 3D Dance Generation with AIST++", ICCV 2021. 주석은 Google LLC, CC BY 4.0 (https://google.github.io/aistplusplus_dataset/). `data/aist_gt/`는 그중 30시퀀스의 3D 관절 좌표와 c01 카메라 파라미터만 골라 npz로 바꾼 것이다.
+- 영상: AIST Dance Video Database (Tsuchida, Fukayama, Hamasaki, Goto, ISMIR 2019, https://aistdancedb.ongaaccel.jp). 연구용으로 받아 MediaPipe 추출에만 썼고 저장소에는 올리지 않았다. `data/aist_keypoints/`는 그 영상에서 내가 뽑은 관절 좌표다.
