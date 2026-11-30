@@ -147,6 +147,8 @@ def main():
                     help="속도 증강을 실제 영상·합성 동작 중 어디에 적용할지")
     ap.add_argument("--speed-classes", nargs="+", default=None,
                     help="속도 증강을 이 클래스에만 (기본: 전부). 클래스마다 속도 분포를 맞추려고")
+    ap.add_argument("--kick-from", default=None,
+                    help="H: 발차기 윈도우 판정을 이 데이터셋의 좌표로 (예: dataset). 입력만 바꾼 데이터셋을 같은 윈도우로 평가할 때")
     ap.add_argument("--fold-repeats", type=int, default=1,
                     help="겹 배정을 이 횟수만큼 바꿔 가며 반복 (1 = 기본 배정만). 겹 배정에 따른 흔들림까지 평균·편차에 넣기 위해")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
@@ -206,6 +208,12 @@ def main():
         aug = np.concatenate([aug, np.ones(len(X) - n0, bool)])
         print(f"합성 윈도우 {len(X) - n0}개 추가: " + ", ".join(f"{n} {int((y[n0:] == c).sum())}" for c, n in enumerate(names)))
     kick = kick_score(X)  # 정규화 전 좌표로 판정
+    if a.kick_from:   # H: 입력 좌표를 바꿔도 같은 윈도우를 '발차기 윈도우'로 평가하려고, 판정만 기준 데이터셋의 좌표로 한다
+        ref = Path(a.data_dir) / a.kick_from
+        Xr, yr, gr = (np.concatenate([np.load(ref / f"{k}_{sp}.npy") for sp in ("train", "val")]) for k in ("X", "y", "g"))
+        if len(Xr) != n_real or not (yr == y[:n_real]).all() or not (gr == g[:n_real]).all():
+            raise SystemExit(f"{a.kick_from}와 {a.dataset}의 윈도우가 1:1로 맞지 않음 ({len(Xr)} vs {n_real}) → 같은 프레임으로 만든 데이터셋인지 확인")
+        kick[:n_real] = kick_score(Xr)
     if a.leg_norm:
         W = X.reshape(len(X), X.shape[1], 33, 3)
         hip = W[:, :, [23, 24], 1].mean(2)

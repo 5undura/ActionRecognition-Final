@@ -26,6 +26,7 @@
 출력: results/capture/aist_fps30.json (시퀀스별 숫자 전부), results/capture/summary.md, results/figures/capture_*.png
 사용: python s17_gt_eval.py                # 30fps
       python s17_gt_eval.py --fps 60       # 60fps 추출 결과
+      python s17_gt_eval.py --hmr gvhmr    # GVHMR 결과(s18이 만든 data/aist_keypoints_gvhmr/fps30)도 같은 지표로
       python s17_gt_eval.py --figures-only # 저장된 json으로 표와 그림만 다시
 """
 import argparse
@@ -49,6 +50,7 @@ ANGLES = {"knee": [(L_HIP, L_KN, L_AN), (R_HIP, R_KN, R_AN)], "hip": [(L_SH, L_H
           "elbow": [(L_SH, L_EL, L_WR), (R_SH, R_EL, R_WR)]}
 STEPS = ["outlier", "smooth", "bones", "level", "footlock", "flight"]
 VARIANTS = ["raw", "full"] + [f"no_{s}" for s in STEPS]
+HMR = "gvhmr"                            # s18이 만든 GVHMR 결과가 있으면 같이 평가하는 비교 대상 이름
 FRAME_KEYS = ["mpjpe_cam", "mpjpe_grav", "pa_mpjpe", "ang_knee", "ang_hip", "ang_elbow"]
 SEGMENTS = ["all", "fast", "rot"]
 MIN_SEG_FRAMES = 10                       # 구간 프레임이 이보다 적은 시퀀스는 그 구간 평균에서 뺌
@@ -149,12 +151,17 @@ def lift(h, s, e):
 
 
 # ------------------------------------------------------------------ 시퀀스 하나
-def load_sequence(seq, kp_dir, gt_dir):
+def load_sequence(seq, kp_dir, gt_dir, hmr_dir=None):
     path = kp_dir / f"{seq}.npz"
     z = np.load(path, allow_pickle=True)
     g = np.load(gt_dir / f"{seq}.npz", allow_pickle=True)
     frames, world = pp.provided_load(path)
-    return dict(seq=seq, path=path, frames=frames, world=world, image=z["image"], fps=float(z["fps"]),
+    hmr = None
+    if hmr_dir is not None and (hmr_dir / f"{seq}.npz").exists():
+        h = np.load(hmr_dir / f"{seq}.npz", allow_pickle=True)
+        _, hw = pp.provided_load(hmr_dir / f"{seq}.npz")
+        hmr = dict(world=hw, world_global=h["world_global"].astype(np.float64), src_frames=h["src_frames"])
+    return dict(seq=seq, path=path, frames=frames, world=world, image=z["image"], fps=float(z["fps"]), hmr=hmr,
                 src_frames=z["src_frames"], src_fps=float(z["src_fps"]), total=int(z["total_frames"]),
                 gt=g["kp3d"].astype(np.float64), gt_frame=g["kp3d_frame"].astype(np.float64),
                 K=g["K"], dist=g["dist"], R=g["R"], t=g["t"])
@@ -220,18 +227,14 @@ def evaluate_sequence(d):
     jumps = [(s, e) for s, e in jumps if s > 0 and e < len(t) - 1]
     out["jumps"] = [dict(start=int(s), end=int(e), gt_lift=lift(gt_h, s, e)) for s, e in jumps]
 
-    results = {}
-    for name in VARIANTS:
-        if name == "raw":
-            _, raw, _, _ = pp.fill_gaps(frames, d["world"], d["image"])
-            seq33, contact, R_lvl = raw, None, np.eye(3)
-        else:
-            seq33, contact, R_lvl = run_post(frames, d["world"], d["image"], fps, skip=None if name == "full" else name[3:])
-        seq33 = seq33[keep]
+    def axis_corr(p, m):
+        """확인용: 축마다 정답과의 상관 (축 방향이 맞으면 셋 다 양수)"""
+        return [float(np.corrcoef(p[m][:, BODY, c].ravel(), g_cam[m][:, BODY, c].ravel())[0, 1]) for c in range(3)]
+
+    def measure(seq33, R_lvl, det, ok3):
+        """(T,33,3) 좌표 하나를 정답과 비교. det: 평가할 프레임, ok3: 가속도를 잴 프레임"""
         p = centered(seq33[:, COCO2MP])
         fr = {}
-        if name == "raw":                                              # 확인용: 축마다 정답과의 상관 (축 방향이 맞으면 셋 다 양수)
-            out["axis_corr"] = [float(np.corrcoef(p[det][:, BODY, c].ravel(), g_cam[det][:, BODY, c].ravel())[0, 1]) for c in range(3)]
         fr["mpjpe_cam"] = np.linalg.norm(p[:, BODY] - g_cam[:, BODY], axis=2).mean(1) * 1000
         fr["mpjpe_grav"] = np.linalg.norm(p[:, BODY] - g_grav[:, BODY], axis=2).mean(1) * 1000
         aligned, scale = procrustes(p[:, BODY], g_cam[:, BODY])
@@ -244,6 +247,19 @@ def evaluate_sequence(d):
                  accel=float(np.linalg.norm(acc_p[ok3][:, BODY] - acc_g[ok3][:, BODY], axis=2).mean()),
                  tilt_err_deg=float(np.degrees(np.arccos(np.clip((R_lvl @ up)[1], -1, 1)))),
                  mpjpe_filled=(float(fr["mpjpe_cam"][~det].mean()) if (~det).any() else None))
+        return v, fr, p
+
+    results = {}
+    for name in VARIANTS:
+        if name == "raw":
+            _, raw, _, _ = pp.fill_gaps(frames, d["world"], d["image"])
+            seq33, contact, R_lvl = raw, None, np.eye(3)
+        else:
+            seq33, contact, R_lvl = run_post(frames, d["world"], d["image"], fps, skip=None if name == "full" else name[3:])
+        seq33 = seq33[keep]
+        v, fr, p = measure(seq33, R_lvl, det, ok3)
+        if name == "raw":
+            out["axis_corr"] = axis_corr(p, det)
         if name != "raw":                                              # 높이 (골반 y가 바닥 기준 높이)
             h = seq33[:, [pp.L_HIP, pp.R_HIP], 1].mean(1)
             v.update(height_metrics(h, gt_h, det, jumps))
@@ -255,6 +271,24 @@ def evaluate_sequence(d):
         results[name] = (v, fr)
 
     out["standing_lean"] = standing_lean(d, keep, g_cam)
+
+    if d.get("hmr") is not None:                                       # 몸 모델 기반 추정기 (s18이 만든 npz). MediaPipe가 검출한 프레임에서만 비교
+        h = d["hmr"]
+        pos = np.searchsorted(h["src_frames"], d["src_frames"][t])
+        pos = np.clip(pos, 0, len(h["src_frames"]) - 1)
+        has = h["src_frames"][pos] == d["src_frames"][t]               # 그 프레임의 GVHMR 결과가 있는지
+        m = det & has
+        ok3h = m.copy()
+        ok3h[1:] &= m[:-1]
+        ok3h[:-1] &= m[1:]
+        ok3h[[0, -1]] = False
+        v, fr, p = measure(h["world"][pos], np.eye(3), m, ok3h)
+        v["n_missing"] = int((det & ~has).sum())
+        v["axis_corr"] = axis_corr(p, m)
+        gy = h["world_global"][pos][:, [pp.L_HIP, pp.R_HIP], 1].mean(1)   # 세계 좌표의 골반 높이 (y 위)
+        v.update(height_metrics(gy, gt_h, m, jumps))
+        fr = {k: np.where(m, x, np.nan) for k, x in fr.items()}        # GVHMR이 없는 프레임은 구간 평균에서 빠지게
+        results[HMR] = (v, fr)
 
     # 제공 코드의 높이 보정: 검출된 프레임만 있으므로 같은 시간축으로 보간해서 비교
     prof = pp.provided_height_correction(d["world"])
@@ -306,15 +340,16 @@ def paired(a, b):
                 n_lower=int((diff < 0).sum()))
 
 
-def run(fps_tag, data_dir, results_dir):
+def run(fps_tag, data_dir, results_dir, hmr=None):
     kp_dir, gt_dir = data_dir / "aist_keypoints" / f"fps{fps_tag}", data_dir / "aist_gt"
+    hmr_dir = data_dir / f"aist_keypoints_{hmr}" / f"fps{fps_tag}" if hmr else None
     subset = (gt_dir / "subset.txt").read_text().split()
     per_seq, frames, res = {}, {}, {}
     for seq in subset:
         if not (kp_dir / f"{seq}.npz").exists():
             print(f"[없음] {seq}")
             continue
-        d = load_sequence(seq, kp_dir, gt_dir)
+        d = load_sequence(seq, kp_dir, gt_dir, hmr_dir)
         if len(d["frames"]) < 30:
             print(f"[제외] {seq}: 검출된 프레임 {len(d['frames'])}개")
             per_seq[seq] = dict(seq=seq, n_frames=d["total"], n_eval=0, fail=1 - len(d["frames"]) / d["total"], variants={})
@@ -334,7 +369,9 @@ def run(fps_tag, data_dir, results_dir):
         for name, (v, fr) in res[seq].items():
             for key in fr:
                 for sname, m in masks.items():
-                    v[f"{key}_{sname}"] = float(fr[key][m].mean()) if m.sum() >= MIN_SEG_FRAMES else None
+                    x = fr[key][m]
+                    x = x[np.isfinite(x)]
+                    v[f"{key}_{sname}"] = float(x.mean()) if len(x) >= MIN_SEG_FRAMES else None
             per_seq[seq]["variants"][name] = v
 
     ok = [s for s in per_seq if per_seq[s]["n_eval"] > 0]
@@ -347,6 +384,14 @@ def run(fps_tag, data_dir, results_dir):
         g = dict(n=len(seqs), means={}, full_minus_raw={}, ablation_minus_full={})
         for var in VARIANTS + ["provided"]:
             g["means"][var] = {k: mean(col(seqs, var, k)) for k in seq_keys if any(k in per_seq[s]["variants"][var] for s in seqs)}
+        hs = [s for s in seqs if HMR in per_seq[s]["variants"]]          # GVHMR 결과가 있는 시퀀스끼리만 짝 비교
+        if hs:
+            g["hmr"] = dict(n=len(hs), means={k: mean(col(hs, HMR, k)) for k in seq_keys},
+                            raw_means={k: mean(col(hs, "raw", k)) for k in seq_keys if k != "height_rmse"},
+                            minus_raw={k: paired(col(hs, "raw", k), col(hs, HMR, k)) for k in seq_keys if k != "height_rmse"},
+                            height_minus_full=paired(col(hs, "full", "height_rmse"), col(hs, HMR, "height_rmse")),
+                            n_missing=int(sum(per_seq[s]["variants"][HMR]["n_missing"] for s in hs)),
+                            axis_corr=np.mean([per_seq[s]["variants"][HMR]["axis_corr"] for s in hs], axis=0).tolist())
         for k in seq_keys:
             if k == "height_rmse":
                 continue
@@ -367,13 +412,19 @@ def run(fps_tag, data_dir, results_dir):
     for s in ok:
         for i, j in enumerate(per_seq[s]["jumps"]):
             jumps.append(dict(seq=s, gt=j["gt_lift"], frames=j["end"] - j["start"] + 1,
-                              **{v: per_seq[s]["variants"][v]["jump_lift"][i] for v in ("full", "no_flight", "provided")}))
+                              **{v: per_seq[s]["variants"][v]["jump_lift"][i] for v in ("full", "no_flight", "provided", HMR)
+                                 if v in per_seq[s]["variants"]}))
     jump = dict(n=len(jumps), n_seq=len({j["seq"] for j in jumps}))
     if jumps:
         jump["gt_mean_cm"] = float(np.mean([j["gt"] for j in jumps]) * 100)
         for v in ("full", "no_flight", "provided"):
             err = np.array([j[v] - j["gt"] for j in jumps]) * 100
             jump[v] = dict(mae_cm=float(np.abs(err).mean()), bias_cm=float(err.mean()))
+        jh = [j for j in jumps if HMR in j]
+        if jh:
+            err = np.array([j[HMR] - j["gt"] for j in jh]) * 100
+            err_f = np.array([j["full"] - j["gt"] for j in jh]) * 100
+            jump[HMR] = dict(n=len(jh), mae_cm=float(np.abs(err).mean()), bias_cm=float(err.mean()), full_mae_cm_same_jumps=float(np.abs(err_f).mean()))
         for v in ("no_flight", "provided"):                            # 시퀀스 단위로 묶어서 |오차| 차이
             by = {}
             for j in jumps:
@@ -399,7 +450,7 @@ def run(fps_tag, data_dir, results_dir):
                   axis_corr=np.mean([per_seq[s]["axis_corr"] for s in ok], axis=0).tolist(),
                   scale_raw=float(np.mean([per_seq[s]["variants"]["raw"]["scale"] for s in ok])))
     total = sum(per_seq[s]["n_frames"] for s in per_seq)
-    result = dict(fps=fps_tag, n_sequences=len(per_seq), n_evaluated=len(ok), frames_total=total,
+    result = dict(fps=fps_tag, hmr=hmr, n_sequences=len(per_seq), n_evaluated=len(ok), frames_total=total,
                   frames_evaluated=sum(per_seq[s]["n_eval"] for s in ok),
                   fail_rate=float(1 - sum(per_seq[s]["n_frames"] * (1 - per_seq[s]["fail"]) for s in per_seq) / total),
                   thresholds=dict(fast_ankle_speed_mps=thr["fast"], rot_yaw_rate_dps=thr["rot"]),
@@ -457,6 +508,25 @@ def write_summary(results_dir):
                 p = g["full_minus_raw"][k]
                 lines.append(f"| {label} | all | {fmt(g['means']['raw'][k], nd)} | {fmt(g['means']['full'][k], nd)} | {fmt_diff(p, nd)} | {p['n_lower']}/{p['n']} |")
             lines.append("")
+        for gname, title in (("all", "전체"), ("gBR", "브레이크"), ("other", "나머지 장르")):
+            hm = r["summary"][gname].get("hmr")
+            if not hm:
+                continue
+            lines += [f"### GVHMR 대 MediaPipe 원본: {title} ({hm['n']}시퀀스, MediaPipe가 검출한 프레임에서 비교)", "",
+                      "| 지표 | 구간 | MediaPipe 원본 | GVHMR | 차이 (GVHMR − 원본) | 좋아진 시퀀스 |", "|---|---|---|---|---|---|"]
+            for key, label in (("mpjpe_cam", "MPJPE 카메라 기준 [mm]"), ("pa_mpjpe", "PA-MPJPE [mm]"), ("ang_knee", "무릎 각도 [도]"),
+                               ("ang_hip", "엉덩이 각도 [도]"), ("ang_elbow", "팔꿈치 각도 [도]")):
+                for sg in SEGMENTS:
+                    k = f"{key}_{sg}"
+                    p = hm["minus_raw"][k]
+                    lines.append(f"| {label} | {sg} | {fmt(hm['raw_means'][k])} | {fmt(hm['means'][k])} | {fmt_diff(p)} | {p['n_lower']}/{p['n']} |")
+            for k, label in (("bone_cv", "뼈 길이 변동계수 [%]"), ("accel", "가속도 오차 [m/s²]")):
+                p = hm["minus_raw"][k]
+                lines.append(f"| {label} | all | {fmt(hm['raw_means'][k])} | {fmt(hm['means'][k])} | {fmt_diff(p)} | {p['n_lower']}/{p['n']} |")
+            lines += ["", f"GVHMR 축 상관 x {hm['axis_corr'][0]:.2f}, y {hm['axis_corr'][1]:.2f}, z {hm['axis_corr'][2]:.2f}. GVHMR 결과가 없어서 뺀 프레임 {hm['n_missing']}개. "
+                      f"골반 높이 RMSE {fmt(hm['means']['height_rmse'])}cm (GVHMR − 내 후처리 {fmt_diff(hm['height_minus_full'])})"
+                      + (f". 점프 {r['jump'][HMR]['n']}개의 높이 오차: GVHMR {r['jump'][HMR]['mae_cm']:.1f}cm, 내 후처리 {r['jump'][HMR]['full_mae_cm_same_jumps']:.1f}cm"
+                         if gname == "all" and HMR in r["jump"] else ""), ""]
         g = r["summary"]["all"]
         lines += ["### 한 단계씩 뺐을 때 (뺀 것 − 전체, 전체 시퀀스). 양수면 그 단계가 오차를 줄이고 있었다는 뜻", "",
                   "| 뺀 단계 | MPJPE 수직 기준 all | fast | rot | PA-MPJPE all | fast | 무릎 각도 all | 가속도 오차 | 뼈 길이 CV |", "|---|---|---|---|---|---|---|---|---|"]
@@ -507,15 +577,20 @@ def figures(results_dir, data_dir, fps_tag=30):
     seg_label = ["all frames", "fast ankle\n(top 20%)", "fast pelvis turn\n(top 20%)"]
     for a, key, title in ((ax[0], "mpjpe_grav", "MPJPE, hip-centered, upright reference (mm)"), (ax[1], "pa_mpjpe", "PA-MPJPE (mm)")):
         x = np.arange(3)
-        for off, var, col, lab in ((-0.19, "raw", C_RAW, "raw MediaPipe"), (0.19, "full", C_FULL, "post-processed")):
-            vals = [g["means"][var][f"{key}_{s}"] for s in SEGMENTS]
-            a.bar(x + off, vals, 0.36, color=col, label=lab)
+        bars = [("raw", C_RAW, "raw MediaPipe", g["means"]["raw"]), ("full", C_FULL, "post-processed", g["means"]["full"])]
+        if "hmr" in g:
+            bars.append((HMR, "#00b894", "GVHMR", g["hmr"]["means"]))
+        width = 0.76 / len(bars)
+        for i, (var, col, lab, means) in enumerate(bars):
+            off = (i - (len(bars) - 1) / 2) * width
+            vals = [means[f"{key}_{s}"] for s in SEGMENTS]
+            a.bar(x + off, vals, width * 0.95, color=col, label=lab)
             for xi, v in zip(x + off, vals):
                 a.text(xi, v + 1, f"{v:.0f}", ha="center", va="bottom", fontsize=9, color=INK)
         a.set_xticks(x, seg_label)
         a.set_title(title, loc="left", color=INK, fontsize=10)
         a.set_ylim(0, max(g["means"][v][f"{key}_{s}"] for s in SEGMENTS for v in ("raw", "full")) * 1.3)
-    ax[0].legend(frameon=False, loc="upper left", ncol=2)
+    ax[0].legend(frameon=False, loc="upper left", ncol=3, fontsize=9, columnspacing=1.0, handlelength=1.2)
     names = VARIANTS[2:]
     y = np.arange(len(names))[::-1]
     for off, key, col, lab in ((0.2, "mpjpe_grav_all", C_FULL, "all frames"), (-0.2, "mpjpe_grav_fast", "#f47230", "fast ankle")):
@@ -570,11 +645,12 @@ def main():
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     ap.add_argument("--fps", type=int, default=30, help="data/aist_keypoints/fps<값> 을 평가")
+    ap.add_argument("--hmr", default=None, help="몸 모델 기반 추정기 결과도 같이 평가 (gvhmr → data/aist_keypoints_gvhmr/fps<값>, s18이 만듦)")
     ap.add_argument("--figures-only", action="store_true")
     a = ap.parse_args()
     data_dir, results_dir = Path(a.data_dir), Path(a.results_dir)
     if not a.figures_only:
-        r = run(a.fps, data_dir, results_dir)
+        r = run(a.fps, data_dir, results_dir, a.hmr)
         g = r["summary"]["all"]
         print(f"\n{r['n_evaluated']}시퀀스, 실패율 {r['fail_rate'] * 100:.1f}%  MPJPE(수직 기준) raw {g['means']['raw']['mpjpe_grav_all']:.1f} → "
               f"full {g['means']['full']['mpjpe_grav_all']:.1f} mm,  PA raw {g['means']['raw']['pa_mpjpe_all']:.1f} → full {g['means']['full']['pa_mpjpe_all']:.1f} mm")
