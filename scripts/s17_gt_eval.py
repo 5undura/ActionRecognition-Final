@@ -24,6 +24,7 @@
 비교: 시퀀스마다 차이를 구해 평균과 부트스트랩 95% 구간 (시퀀스 단위 1만 번, 시드 0).
 
 출력: results/capture/aist_fps30.json (시퀀스별 숫자 전부), results/capture/summary.md, results/figures/capture_*.png
+      (capture_accuracy, capture_height. --hmr 결과가 있으면 capture_gvhmr 도)
 사용: python s17_gt_eval.py                # 30fps
       python s17_gt_eval.py --fps 60       # 60fps 추출 결과
       python s17_gt_eval.py --hmr gvhmr    # GVHMR 결과(s18이 만든 data/aist_keypoints_gvhmr/fps30)도 같은 지표로
@@ -389,6 +390,8 @@ def run(fps_tag, data_dir, results_dir, hmr=None):
             g["hmr"] = dict(n=len(hs), means={k: mean(col(hs, HMR, k)) for k in seq_keys},
                             raw_means={k: mean(col(hs, "raw", k)) for k in seq_keys if k != "height_rmse"},
                             minus_raw={k: paired(col(hs, "raw", k), col(hs, HMR, k)) for k in seq_keys if k != "height_rmse"},
+                            full_means={k: mean(col(hs, "full", k)) for k in seq_keys},
+                            minus_full={k: paired(col(hs, "full", k), col(hs, HMR, k)) for k in seq_keys},
                             height_minus_full=paired(col(hs, "full", "height_rmse"), col(hs, HMR, "height_rmse")),
                             n_missing=int(sum(per_seq[s]["variants"][HMR]["n_missing"] for s in hs)),
                             axis_corr=np.mean([per_seq[s]["variants"][HMR]["axis_corr"] for s in hs], axis=0).tolist())
@@ -523,6 +526,10 @@ def write_summary(results_dir):
             for k, label in (("bone_cv", "뼈 길이 변동계수 [%]"), ("accel", "가속도 오차 [m/s²]")):
                 p = hm["minus_raw"][k]
                 lines.append(f"| {label} | all | {fmt(hm['raw_means'][k])} | {fmt(hm['means'][k])} | {fmt_diff(p)} | {p['n_lower']}/{p['n']} |")
+            lines += ["", "GVHMR − 후처리 전체 (같은 시퀀스): " + ", ".join(
+                f"{lab} {fmt(hm['full_means'][k])} → {fmt(hm['means'][k])}, {fmt_diff(hm['minus_full'][k])}" for k, lab in (
+                    ("mpjpe_cam_all", "MPJPE"), ("pa_mpjpe_all", "PA-MPJPE"), ("pa_mpjpe_fast", "PA-MPJPE fast"), ("pa_mpjpe_rot", "PA-MPJPE rot"),
+                    ("ang_knee_all", "무릎 각도"), ("accel", "가속도 오차")))]
             lines += ["", f"GVHMR 축 상관 x {hm['axis_corr'][0]:.2f}, y {hm['axis_corr'][1]:.2f}, z {hm['axis_corr'][2]:.2f}. GVHMR 결과가 없어서 뺀 프레임 {hm['n_missing']}개. "
                       f"골반 높이 RMSE {fmt(hm['means']['height_rmse'])}cm (GVHMR − 내 후처리 {fmt_diff(hm['height_minus_full'])})"
                       + (f". 점프 {r['jump'][HMR]['n']}개의 높이 오차: GVHMR {r['jump'][HMR]['mae_cm']:.1f}cm, 내 후처리 {r['jump'][HMR]['full_mae_cm_same_jumps']:.1f}cm"
@@ -578,8 +585,6 @@ def figures(results_dir, data_dir, fps_tag=30):
     for a, key, title in ((ax[0], "mpjpe_grav", "MPJPE, hip-centered, upright reference (mm)"), (ax[1], "pa_mpjpe", "PA-MPJPE (mm)")):
         x = np.arange(3)
         bars = [("raw", C_RAW, "raw MediaPipe", g["means"]["raw"]), ("full", C_FULL, "post-processed", g["means"]["full"])]
-        if "hmr" in g:
-            bars.append((HMR, "#00b894", "GVHMR", g["hmr"]["means"]))
         width = 0.76 / len(bars)
         for i, (var, col, lab, means) in enumerate(bars):
             off = (i - (len(bars) - 1) / 2) * width
@@ -590,7 +595,7 @@ def figures(results_dir, data_dir, fps_tag=30):
         a.set_xticks(x, seg_label)
         a.set_title(title, loc="left", color=INK, fontsize=10)
         a.set_ylim(0, max(g["means"][v][f"{key}_{s}"] for s in SEGMENTS for v in ("raw", "full")) * 1.3)
-    ax[0].legend(frameon=False, loc="upper left", ncol=3, fontsize=9, columnspacing=1.0, handlelength=1.2)
+    ax[0].legend(frameon=False, loc="upper left", ncol=2)
     names = VARIANTS[2:]
     y = np.arange(len(names))[::-1]
     for off, key, col, lab in ((0.2, "mpjpe_grav_all", C_FULL, "all frames"), (-0.2, "mpjpe_grav_fast", "#f47230", "fast ankle")):
@@ -605,6 +610,35 @@ def figures(results_dir, data_dir, fps_tag=30):
     fig.tight_layout()
     fig.savefig(fig_dir / "capture_accuracy.png", dpi=150)
     plt.close(fig)
+
+    # 그림 3: GVHMR이 있는 시퀀스끼리 원본·후처리·GVHMR (시퀀스 수가 다를 수 있어서 그림 1과 따로 그림)
+    if "hmr" in g:
+        hm = g["hmr"]
+        fig, ax = plt.subplots(1, 3, figsize=(13, 3.8), gridspec_kw=dict(width_ratios=[1, 1, 0.9]))
+        bars = [(C_RAW, "raw MediaPipe", hm["raw_means"]), (C_FULL, "post-processed", hm["full_means"]), ("#00b894", "GVHMR", hm["means"])]
+        x = np.arange(3)
+        for a, key, title in ((ax[0], "mpjpe_cam", "MPJPE, hip-centered (mm)"), (ax[1], "pa_mpjpe", "PA-MPJPE (mm)")):
+            for i, (col, lab, means) in enumerate(bars):
+                vals = [means[f"{key}_{sg}"] for sg in SEGMENTS]
+                a.bar(x + (i - 1) * 0.26, vals, 0.25, color=col, label=lab)
+                for xi, v in zip(x + (i - 1) * 0.26, vals):
+                    a.text(xi, v + 1, f"{v:.0f}", ha="center", va="bottom", fontsize=8, color=INK)
+            a.set_xticks(x, seg_label)
+            a.set_title(title, loc="left", color=INK, fontsize=10)
+            a.set_ylim(0, max(m[f"{key}_{sg}"] for _, _, m in bars for sg in SEGMENTS) * 1.3)
+        ax[0].legend(frameon=False, loc="upper left", ncol=3, fontsize=9, columnspacing=1.0, handlelength=1.2)
+        keys = [("ang_knee_all", "knee"), ("ang_hip_all", "hip"), ("ang_elbow_all", "elbow")]
+        for i, (col, lab, means) in enumerate(bars):
+            vals = [means[k] for k, _ in keys]
+            ax[2].bar(x + (i - 1) * 0.26, vals, 0.25, color=col)
+            for xi, v in zip(x + (i - 1) * 0.26, vals):
+                ax[2].text(xi, v + 0.2, f"{v:.0f}", ha="center", va="bottom", fontsize=8, color=INK)
+        ax[2].set_xticks(x, [k for _, k in keys])
+        ax[2].set_title("Joint angle error (deg)", loc="left", color=INK, fontsize=10)
+        fig.suptitle(f"AIST++, {hm['n']} sequences with GVHMR output (same frames for all three)", x=0.01, ha="left", fontsize=10, color=INK2)
+        fig.tight_layout()
+        fig.savefig(fig_dir / "capture_gvhmr.png", dpi=150)
+        plt.close(fig)
 
     # 그림 2: 골반 높이 예시 (정답 체공 구간이 가장 많은 시퀀스)
     if r["jump"]["n"]:

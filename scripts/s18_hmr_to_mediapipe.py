@@ -94,7 +94,7 @@ def to_rows(frames, seq):
 def convert(path, ref_path=None, match=False):
     """GVHMR npz 하나 → 저장할 내용(dict)과 확인용 정보.
     match=True 면 같은 영상의 MediaPipe npz에 있는 프레임만 남긴다 (윈도우가 1:1로 같아지게)"""
-    z = np.load(path, allow_pickle=True)
+    z = np.load(path)
     names = z["joint_names"]
     mp_cam = smplx_to_mp33(z["joints_incam"], names)
     world = to_npz_frame(mp_cam)

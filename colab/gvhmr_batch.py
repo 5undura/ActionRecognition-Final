@@ -108,7 +108,8 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     log_path = out_dir / "log.csv"
     new_log = not log_path.exists()
-    log = csv.writer(open(log_path, "a", newline=""))
+    log_file = open(log_path, "a", newline="")
+    log = csv.writer(log_file)
     if new_log:
         log.writerow(["video", "frames", "src_fps", "step", "width", "height", "seconds", "gpu"])
     gpu = torch.cuda.get_device_name()
@@ -154,6 +155,7 @@ def main():
         np.savez_compressed(tmp, **save)
         tmp.rename(out)
         log.writerow([str(rel), T, round(fps, 2), step, size[0], size[1], round(save["seconds"], 1), gpu])
+        log_file.flush()                                         # 중간에 끊겨도 기록이 남게
         print(f"[{n + 1}/{len(todo)}] {rel}: {T} frames ({fps:.1f}fps, step {step}), {save['seconds']:.0f}s")
     shutil.rmtree(work, ignore_errors=True)
 
