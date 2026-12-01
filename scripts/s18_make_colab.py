@@ -178,6 +178,19 @@ if (OUT / 'log.csv').exists():
 print("\\n다음: 드라이브의 MoCap/gvhmr_out 폴더를 내려받아 저장소의 data/gvhmr_out/ 에 두고  python s18_hmr_to_mediapipe.py")"""
 
 
+SYNC = """# 결과를 드라이브에 확실히 올리기 + 직접 내려받기
+# 코랩 화면의 파일 목록에 보여도 드라이브 서버에는 아직 안 올라간 경우가 있다 (오래 돌리면 드라이브 연결이 끊긴 채 임시 저장만 됨).
+# 이 셀은 (1) 결과를 zip으로 묶어 브라우저로 내려받고 (2) 드라이브에 밀린 것을 마저 올린다. 런타임을 끄기 전에 꼭 실행한다.
+import shutil
+from google.colab import files
+n = len([p for p in OUT.rglob('*.npz') if not p.name.endswith('.tmp.npz')])
+shutil.make_archive('/content/gvhmr_out', 'zip', OUT)
+print(f"npz {n}개를 묶음 → gvhmr_out.zip (저장소의 data/gvhmr_out/ 에 풀면 됨)")
+files.download('/content/gvhmr_out.zip')
+drive.flush_and_unmount()
+print('드라이브 올리기 끝. drive.google.com 에서 MoCap/gvhmr_out/train 폴더가 보이는지 확인')"""
+
+
 def main():
     batch = (ROOT / "colab" / "gvhmr_batch.py").read_text(encoding="utf-8")
     subset = (ROOT / "data" / "aist_gt" / "subset.txt").read_text().strip()
@@ -186,7 +199,7 @@ def main():
         cell("!nvidia-smi --query-gpu=name,memory.total --format=csv"),
         cell(MOUNT), cell(INSTALL), cell(MODELS), cell(CKPT),
         cell("%%writefile /content/GVHMR/gvhmr_batch.py\n" + batch),
-        cell(TEST), cell(RUN), cell(AIST % subset), cell(DONE),
+        cell(TEST), cell(RUN), cell(AIST % subset), cell(DONE), cell(SYNC),
     ]
     nb = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "T4"},
                                        "kernelspec": {"name": "python3", "display_name": "Python 3"}},
