@@ -32,8 +32,9 @@ scripts/
   analyze_videos.py         영상별 몸 방향과 정답률 (초기 진단)
   s16_gt_fetch_aist.py      정답 3D 좌표가 있는 영상(AIST++) 받기 + MediaPipe 추출 (실험 C: 캡처 정확도)
   s17_gt_eval.py            MediaPipe 원본·후처리를 정답과 비교 (MPJPE, 관절 각도, 높이 등). --hmr gvhmr 로 GVHMR도
-  s18_hmr_to_mediapipe.py   GVHMR 결과(SMPL-X 관절) → MediaPipe 33관절 npz (실험 H, 준비 단계)
+  s18_hmr_to_mediapipe.py   GVHMR 결과(SMPL-X 관절) → MediaPipe 33관절 npz (실험 H)
   s18_make_colab.py         GVHMR을 코랩에서 돌리는 노트북(colab/gvhmr_extract.ipynb) 만들기
+  s19_hk_compare.py         입력 좌표만 바꾼 교차검증 결과의 짝 비교 (실험 H: MediaPipe 대 GVHMR)
   k0/k1/k2_*.py             Kimodo(NVIDIA 동작 생성 모델)로 합성 발차기 만들기·변환
   k1_make_colab.py          k1을 코랩에서 돌리는 노트북(colab/) 만들기
   s3_train.py, s5_experiments.py, s4_demo_video.py     초기 실험 E1~E4와 초기 데모 스크립트 (지금 데모는 s8)
@@ -44,7 +45,7 @@ data/
   aist_keypoints/, aist_gt/         AIST++ 30시퀀스의 MediaPipe 키포인트와 정답 부분집합 (실험 C. 정답은 CC BY 4.0)
   dataset*/, synth_keypoints*/      s2, k2로 다시 만드는 중간 데이터 (git에 안 올림)
   gt_aist/                          AIST++ 주석 압축 파일과 영상 (git에 안 올림. 영상은 재배포 금지)
-  gvhmr_out/, *_keypoints_hmr/, aist_keypoints_gvhmr/   GVHMR 결과와 33관절로 바꾼 것 (실험 H, 아직 없음)
+  gvhmr_out/, *_keypoints_hmr/, aist_keypoints_gvhmr/   GVHMR 결과와 33관절로 바꾼 것 (실험 H. 바꾼 것만 git에 올림)
 checkpoints/           최종 모델 (final_*)
 results/
   cv/                  교차검증 결과. <tag>.json에 실행 옵션(args)이 같이 저장됨
@@ -95,14 +96,20 @@ python s16_gt_fetch_aist.py --step 1   # 60fps 그대로 추출 (약 22분)
 python s17_gt_eval.py                  # 30fps 평가 + 표 + 그림 (약 1분)
 python s17_gt_eval.py --fps 60
 
-# (추가 실험 H, 준비 단계) 몸 모델 기반 추정기 GVHMR. 계획은 docs/experiment_log.md의 H 절
+# (추가 실험 H) 몸 모델 기반 추정기 GVHMR. 계획과 결과는 docs/experiment_log.md의 H 절. 바꾼 좌표가 저장소에 있으므로 s17부터 돌리면 된다
 python s18_make_colab.py               # colab/gvhmr_extract.ipynb 다시 만들기 (colab/gvhmr_batch.py 를 넣어서)
 #   코랩(T4)에서 노트북 실행 → 구글 드라이브 MoCap/gvhmr_out/ 에 영상마다 npz. 이 폴더를 data/gvhmr_out/ 로 내려받는다
 python s18_hmr_to_mediapipe.py --self-test   # 좌표 부호 확인
 python s18_hmr_to_mediapipe.py         # → data/raw_keypoints_hmr, test_keypoints_hmr, test2_keypoints_hmr, aist_keypoints_gvhmr
 python s17_gt_eval.py --hmr gvhmr      # AIST++에서 GVHMR 대 MediaPipe (H-C)
 python s2_build_dataset.py --source hmr      # → data/dataset_hmr (윈도우가 data/dataset 과 1:1로 같아야 함)
-python s6_cv.py --tag H2_cnn_hmr --model cnn --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset   # H-K
+python s6_cv.py --tag H1_mlp_hmr --model mlp --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset   # H-K
+python s6_cv.py --tag H2_cnn_hmr --model cnn --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset
+python s6_cv.py --tag H3_cnn_hmr_synth --model cnn --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset --synth synth_keypoints
+python s6_cv.py --tag H3b_cnn_hmr_synth_clean --model cnn --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset --synth synth_keypoints_clean
+python s19_hk_compare.py --pairs R0_mlp_raw:H1_mlp_hmr R7_cnn_raw:H2_cnn_hmr K1_synth_all:H3_cnn_hmr_synth H3_cnn_hmr_synth:H3b_cnn_hmr_synth_clean \
+    --exclude rERjXT_2xTo_54-79.0 RlxAAeqyAmA_38-52.0      # 짝 비교 → results/cv/H_compare.md
+python s7_final.py --tag posthoc_cnn_hmr_kimodo --model cnn --dataset dataset_hmr --kick-from dataset --synth synth_keypoints   # test 사후 확인 (mlp, cnn도 같은 방식)
 ```
 - 위 chain 그림에 들어가는 태그(R1, R2, T1 등)와 보고서의 나머지 실험은 `s6_cv.py`의 옵션만 바꿔 돌린 것이다. 실험마다 쓴 옵션은 `results/cv/<tag>.json`의 `args`에 그대로 저장돼 있고, 실험의 순서와 이유는 `docs/experiment_log.md`에 있다.
 - K3, K4에 쓴 합성 데이터(`synth_keypoints_clean`, `synth_keypoints_k4`)를 만드는 명령은 `docs/kimodo_setup.md`에 있다.
@@ -118,6 +125,18 @@ CPU에서 돌리면 `OMP_NUM_THREADS=1`을 주고 여러 개를 동시에 돌리
 | 최종: 1D-CNN + 원본 좌표 + Kimodo 합성 동작 | 0.504 ± 0.034 | 0.566 ± 0.033 (사후 확인) | 4 / 8 |
 
 실험 과정은 `docs/process.md`, 숫자는 `docs/experiment_log.md`.
+
+추가 실험 (최종 모델은 그대로, 보고서 5.7, 5.8)
+| AIST++ 30시퀀스 | MediaPipe 원본 | 내 후처리 | GVHMR |
+|---|---|---|---|
+| MPJPE [mm] | 126.0 | 129.2 | 85.1 |
+| PA-MPJPE [mm] | 84.7 | 81.9 | 54.0 |
+
+| 입력만 바꾼 교차검증 (발차기 BA) | MediaPipe 좌표 | GVHMR 좌표 | 짝 차이 |
+|---|---|---|---|
+| MLP | 0.380 | 0.459 | +0.079 (9/9) |
+| 1D-CNN | 0.447 | 0.481 | +0.033 (7/9) |
+| 1D-CNN + Kimodo | 0.504 | 0.532 | +0.029 (6/9) |
 
 ## 외부 데이터 출처 (실험 C, H)
 - AIST++ 3D 관절 좌표와 카메라 파라미터: Li, Yang, Ross, Kanazawa, "AI Choreographer: Music Conditioned 3D Dance Generation with AIST++", ICCV 2021. 주석은 Google LLC, CC BY 4.0 (https://google.github.io/aistplusplus_dataset/). `data/aist_gt/`는 그중 30시퀀스의 3D 관절 좌표와 c01 카메라 파라미터만 골라 npz로 바꾼 것이다.

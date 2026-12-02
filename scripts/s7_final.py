@@ -79,6 +79,7 @@ def main():
     ap.add_argument("--synth", default=None, help="data/<폴더>/<클래스>/*.npz 합성 동작을 학습에 추가 (s6_cv.py --synth와 같음)")
     ap.add_argument("--speed-aug", type=float, nargs="+", default=None, help="s6_cv.py --speed-aug와 같음 (실제 학습 영상 + 합성)")
     ap.add_argument("--speed-classes", nargs="+", default=None)
+    ap.add_argument("--kick-from", default=None, help="H: test 발차기 윈도우 판정을 이 데이터셋의 좌표로 (s6_cv.py --kick-from과 같음)")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--lr", type=float, default=1e-3)
     a = ap.parse_args()
@@ -111,6 +112,10 @@ def main():
                 Xtr, ytr = np.concatenate([Xtr, w]), np.concatenate([ytr, np.full(len(w), c, ytr.dtype)])
     Xte, yte, gte = (np.load(ds / f"{k}_test.npy") for k in ("X", "y", "g"))
     ktr, kte = kick_score(Xtr), kick_score(Xte)
+    if a.kick_from:   # H: test의 발차기 윈도우 판정을 기준 데이터셋(원본 좌표)으로 → 입력만 바꾼 모델을 같은 윈도우로 평가
+        Xref, gref = np.load(DATA_DIR / a.kick_from / "X_test.npy"), np.load(DATA_DIR / a.kick_from / "g_test.npy")
+        assert len(Xref) == len(Xte) and (gref == gte).all(), f"{a.kick_from}와 {a.dataset}의 test 윈도우가 1:1로 맞지 않음"
+        kte = kick_score(Xref)
     Xte_raw = Xte
     if a.leg_norm:
         Xtr, Xte = leg_normalize(Xtr), leg_normalize(Xte)
