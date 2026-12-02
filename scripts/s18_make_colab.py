@@ -149,8 +149,10 @@ if need:   # Hugging Face에서 안 받아지면 GVHMR 공식 구글 드라이�
 TEST = """# 먼저 영상 하나만 돌려서 되는지 확인 (처음에는 모델을 올리느라 1~2분 더 걸림)
 !cd {GVHMR} && {PY} gvhmr_batch.py --videos "{VIDEOS}" --out "{OUT}" --limit 1"""
 
-RUN = """# 내 영상 전부 (이미 된 것은 건너뜀)
-!cd {GVHMR} && {PY} gvhmr_batch.py --videos "{VIDEOS}" --out "{OUT}\""""
+RUN = """# 내 영상 (이미 된 것은 건너뜀). sources.csv에서 쓰지 않기로 한 영상(use=no)은 분류기 실험에 안 들어가므로 뺀다
+# 무료 코랩은 GPU 사용 시간이 정해져 있어 중간에 끊길 수 있다. 끊기면 다음 날 이 노트북을 처음부터 다시 실행하면 이어서 한다
+SKIP = '%s'
+!cd {GVHMR} && {PY} gvhmr_batch.py --videos "{VIDEOS}" --out "{OUT}" --skip {SKIP}"""
 
 AIST = """# (선택) AIST++ 30시퀀스의 정면 카메라(c01) 영상을 받아서 처리 → MoCap/gvhmr_out/aist/
 # 영상은 AIST Dance Video Database 것이다 (연구용 무료, 재배포 금지, 사용 전 신청서 작성: https://aistdancedb.ongaaccel.jp/terms_of_use/)
@@ -194,12 +196,14 @@ print('드라이브 올리기 끝. drive.google.com 에서 MoCap/gvhmr_out/train
 def main():
     batch = (ROOT / "colab" / "gvhmr_batch.py").read_text(encoding="utf-8")
     subset = (ROOT / "data" / "aist_gt" / "subset.txt").read_text().strip()
+    import csv
+    unused = [r["video_id"] for r in csv.DictReader(open(ROOT / "sources.csv", encoding="utf-8")) if r["use"] != "yes"]
     cells = [
         cell(INTRO, "markdown"),
         cell("!nvidia-smi --query-gpu=name,memory.total --format=csv"),
         cell(MOUNT), cell(INSTALL), cell(MODELS), cell(CKPT),
         cell("%%writefile /content/GVHMR/gvhmr_batch.py\n" + batch),
-        cell(TEST), cell(RUN), cell(AIST % subset), cell(DONE), cell(SYNC),
+        cell(TEST), cell(RUN % " ".join(unused)), cell(AIST % subset), cell(DONE), cell(SYNC),
     ]
     nb = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "T4"},
                                        "kernelspec": {"name": "python3", "display_name": "Python 3"}},

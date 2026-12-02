@@ -88,6 +88,7 @@ def main():
     ap.add_argument("--out", required=True, help="결과 폴더 (--videos 와 같은 폴더 구조로 저장)")
     ap.add_argument("--work", default="/content/gvhmr_work", help="임시 폴더 (영상마다 지움)")
     ap.add_argument("--only", default=None, help="이 글자가 경로에 들어간 영상만 (예: test2, front_kick)")
+    ap.add_argument("--skip", nargs="*", default=[], help="이 글자가 이름에 들어간 영상은 건너뜀 (sources.csv에서 use=no인 영상의 id)")
     ap.add_argument("--limit", type=int, default=None, help="앞에서 몇 개만 (처음에 되는지 확인할 때)")
     a = ap.parse_args()
     root = Path.cwd()
@@ -95,6 +96,7 @@ def main():
     videos = sorted(p for p in videos_dir.rglob("*") if p.suffix.lower() in VIDEO_EXTS and not p.name.startswith("."))
     if a.only:
         videos = [v for v in videos if a.only in str(v.relative_to(videos_dir))]
+    videos = [v for v in videos if not any(k in v.name for k in a.skip)]
     todo = [v for v in videos if not (out_dir / v.relative_to(videos_dir)).with_suffix(".npz").exists()]
     print(f"영상 {len(videos)}개 중 {len(todo)}개 처리 예정 (나머지는 이미 있음)")
     todo = todo[:a.limit] if a.limit else todo
