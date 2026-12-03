@@ -275,7 +275,7 @@
 
 ## 6. 재현성
 - 키포인트(`data/raw_keypoints`, `data/test_keypoints`, `data/test2_keypoints`), Kimodo 생성 결과와 문장 벡터(`data/kimodo_raw`, K4용은 `data/kimodo_raw_extra`), 학습된 모델(`checkpoints/final_*`)이 저장소에 있다. 원본 영상은 `sources.csv`의 주소와 구간으로 다시 받을 수 있다 (`scripts/s0_download_sources.py`).
-- 실행 순서는 `README.md`. 시드 42·43·44와 겹 배정 3가지가 코드에 고정돼 있고, 결과는 `results/cv/<tag>.json`에 설정과 함께 저장된다. 그림은 `s9_figures.py`(그림 2, 5, 7), `s10_curves.py`(그림 3), `s15_training_curves.py`(그림 4), `s11_timeline_fig.py`(그림 8), `s12_video_analysis.py`(그림 6과 영상별 표), `s14_dataset_table.py`(영상별 데이터 표, 그림 1)로 만든다. test2 평가는 `s13_test2.py`.
+- 실행 순서는 `README.md`, 전체 명령은 `docs/reproduce.md`. 시드 42·43·44와 겹 배정 3가지가 코드에 고정돼 있고, 결과는 `results/cv/<tag>.json`에 설정과 함께 저장된다. 그림은 `s9_figures.py`(그림 2, 5, 7), `s10_curves.py`(그림 3), `s15_training_curves.py`(그림 4), `s11_timeline_fig.py`(그림 8), `s12_video_analysis.py`(그림 6과 영상별 표), `s14_dataset_table.py`(영상별 데이터 표, 그림 1)로 만든다. test2 평가는 `s13_test2.py`.
 - 5.7절(표 2, 그림 9, 10): `s16_gt_fetch_aist.py`로 AIST++ 주석과 영상을 받아 추출하고 `s17_gt_eval.py`로 평가한다. 추출한 키포인트(`data/aist_keypoints`)와 정답 부분집합(`data/aist_gt`, CC BY 4.0)이 저장소에 있어서 `s17`만 돌려도 같은 숫자가 나온다. AIST 영상은 재배포가 금지라 올리지 않았다.
 - 5.8절(표 3, 4, 그림 11): GPU에서 `colab/gvhmr_extract.ipynb`(안에서 `colab/gvhmr_batch.py`)로 GVHMR을 돌리고, 결과를 `s18_hmr_to_mediapipe.py`로 33관절 형식으로 바꾼다. 바꾼 좌표(`data/raw_keypoints_hmr`, `data/test_keypoints_hmr`, `data/aist_keypoints_gvhmr`)가 저장소에 있어서 그다음부터는 GPU 없이 재현된다: `s17_gt_eval.py --hmr gvhmr`, `s2_build_dataset.py --source hmr`, `s6_cv.py --kick-from dataset`, `s19_hk_compare.py`. SMPL·SMPL-X 모델 파일은 재배포할 수 없어 저장소에 없다.
 - 환경: `requirements.txt` (Python 3.10~3.11, mediapipe 0.10.21, torch). Kimodo 생성은 별도 환경 (`docs/kimodo_setup.md`).
