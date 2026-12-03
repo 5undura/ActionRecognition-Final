@@ -24,6 +24,8 @@
 import argparse
 import csv
 import json
+import os
+import time
 from pathlib import Path
 
 import numpy as np
@@ -153,7 +155,18 @@ def main():
                     help="겹 배정을 이 횟수만큼 바꿔 가며 반복 (1 = 기본 배정만). 겹 배정에 따른 흔들림까지 평균·편차에 넣기 위해")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
+    ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS,
+                    help="S: 시드 목록 (기본 42 43 44). 시드 확장 검증에서 42~51처럼 늘릴 때")
+    ap.add_argument("--device", default="cpu", help="S: cpu(기본) 또는 cuda")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="S: torch.use_deterministic_algorithms(True). GPU면 CUBLAS_WORKSPACE_CONFIG=:4096:8도 켬")
     a = ap.parse_args()
+    if a.deterministic:
+        # cuBLAS는 이 환경변수가 CUDA 초기화 전에 있어야 같은 입력에 같은 결과를 낸다
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.use_deterministic_algorithms(True)
+        torch.backends.cudnn.benchmark = False
+    t_start = time.time()
 
     ds = Path(a.data_dir) / a.dataset
     labels = json.load(open(ds / "labels.json", encoding="utf-8"))
@@ -240,12 +253,12 @@ def main():
     ev = np.array([int(v) in evalable for v in g]) & ~aug
 
     n_cls = len(names)
-    device = torch.device("cpu")
+    device = torch.device(a.device)
 
     runs, P_all = [], []
     for rep_i, fold in enumerate(fold_sets):
       fvec = np.array([fold.get(int(v), -1) for v in g])
-      for seed in SEEDS:
+      for seed in a.seeds:
         P = np.zeros((len(X), n_cls), np.float32)
         for f in sorted(set(fold.values())):
             tr, te = fvec != f, fvec == f
@@ -294,8 +307,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     if a.save_preds:
         np.savez_compressed(out / f"{a.tag}_preds.npz", P=np.mean(P_all, 0), y=y, g=g, kick=kick, ev=ev, names=np.array(names))
+    env = dict(torch=torch.__version__, device=str(device), seconds=round(time.time() - t_start, 1),
+               gpu=torch.cuda.get_device_name(0) if device.type == "cuda" else None,
+               cublas_workspace=os.environ.get("CUBLAS_WORKSPACE_CONFIG"))
     json.dump(dict(tag=a.tag, desc=a.desc, args=vars(a), folds={v["name"]: fold_sets[0][v["id"]] for v in videos},
-                   runs=runs, summary=summ), open(out / f"{a.tag}.json", "w"), indent=1, ensure_ascii=False)
+                   runs=runs, summary=summ, env=env), open(out / f"{a.tag}.json", "w"), indent=1, ensure_ascii=False)
     rows = [json.load(open(p)) for p in sorted(out.glob("*.json"))]
     md = ["| 실험 | 바꾼 것 | balanced acc | 발차기 윈도우 bal acc | 영상 정확도 | " + " | ".join(f"재현율 {n}" for n in names) + " |",
           "|---" * (5 + n_cls) + "|"]
