@@ -41,7 +41,7 @@ python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --sy
 ```
 provided/      교수님 제공 코드 원본 (수정하지 않음)
 sources.csv    영상 주소·구간·채널·클래스·용도 (원본 영상은 올리지 않음)
-scripts/       s0~s19 (번호 순서가 실행 순서), k0~k2 (Kimodo), models.py, common.py
+scripts/       s0~s23 (번호 순서가 실행 순서. s22 하이브리드, s23 프라이어 채우기는 추가 실험), k0~k2 (Kimodo), models.py, common.py
 data/          키포인트와 Kimodo 결과 (영상과 중간 데이터셋은 git에 없음)
 checkpoints/   최종 모델 (final_*)
 results/       cv/ 교차검증, final/ test, figures/ 보고서 그림, capture/ 캡처 정확도

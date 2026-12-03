@@ -29,6 +29,8 @@ scripts/
   s18_hmr_to_mediapipe.py   GVHMR 결과(SMPL-X 관절) → MediaPipe 33관절 npz (실험 H)
   s18_make_colab.py         GVHMR을 코랩에서 돌리는 노트북(colab/gvhmr_extract.ipynb) 만들기
   s19_hk_compare.py         입력 좌표만 바꾼 교차검증 결과의 짝 비교 (실험 H: MediaPipe 대 GVHMR)
+  s22_hybrid.py             GVHMR에 내 후처리(높이 복원·발 고정·떨림 제거)를 붙인 하이브리드 평가 (실험 G)
+  s23_prior_fill.py         동작 프라이어(1D-CNN)로 가려진 관절 채우기: 학습 + 평가 (실험 F)
   k0/k1/k2_*.py             Kimodo(NVIDIA 동작 생성 모델)로 합성 발차기 만들기·변환
   k1_make_colab.py          k1을 코랩에서 돌리는 노트북(colab/) 만들기
   s3_train.py, s5_experiments.py, s4_demo_video.py     초기 실험 E1~E4와 초기 데모 스크립트 (지금 데모는 s8)
@@ -104,6 +106,13 @@ python s6_cv.py --tag H3b_cnn_hmr_synth_clean --model cnn --dataset dataset_hmr 
 python s19_hk_compare.py --pairs R0_mlp_raw:H1_mlp_hmr R7_cnn_raw:H2_cnn_hmr K1_synth_all:H3_cnn_hmr_synth H3_cnn_hmr_synth:H3b_cnn_hmr_synth_clean \
     --exclude rERjXT_2xTo_54-79.0 RlxAAeqyAmA_38-52.0      # 짝 비교 → results/cv/H_compare.md
 python s7_final.py --tag posthoc_cnn_hmr_kimodo --model cnn --dataset dataset_hmr --kick-from dataset --synth synth_keypoints   # test 사후 확인 (mlp, cnn도 같은 방식)
+
+# (추가 실험 G) 하이브리드: GVHMR + 내 후처리. data/gvhmr_out/aist (GVHMR 원본 결과)가 필요하다 → results/capture/hybrid.md, results/figures/capture_hybrid.png
+python s22_hybrid.py                   # 약 15초
+
+# (추가 실험 F) 동작 프라이어로 빈 곳 채우기. 학습에 AIST++ 주석 전체(data/gt_aist/keypoints3d, s16이 받음)와 torch가 필요하다
+python s23_prior_fill.py               # v1·v2 학습(CPU 각 약 10분) + 평가 → checkpoints/prior_fill_v*.pth, results/capture/prior_fill.md, results/figures/prior_fill.png
+python s23_prior_fill.py --eval-only   # 저장된 모델로 평가만
 ```
 - 위 chain 그림에 들어가는 태그(R1, R2, T1 등)와 보고서의 나머지 실험은 `s6_cv.py`의 옵션만 바꿔 돌린 것이다. 실험마다 쓴 옵션은 `results/cv/<tag>.json`의 `args`에 그대로 저장돼 있고, 실험의 순서와 이유는 `docs/experiment_log.md`에 있다.
 - K3, K4에 쓴 합성 데이터(`synth_keypoints_clean`, `synth_keypoints_k4`)를 만드는 명령은 `docs/kimodo_setup.md`에 있다.
