@@ -26,6 +26,18 @@ npz 내용
   K (3,3) GVHMR이 가정한 카메라 행렬, kp2d (T,17,3) ViTPose 2D 관절, bbx_xys (T,3)
   incam_*, global_*  SMPL-X 파라미터 (global_orient, body_pose, betas, transl)
   src_frames 원래 영상의 프레임 번호, src_fps, step, n_src_frames, size (w,h), seconds 처리 시간
+
+사람 고르기 (실험 T, --select 를 줄 때만. 주지 않으면 위와 똑같이 데모의 규칙만 씀)
+  데모는 YOLO로 모든 사람을 추적한 뒤 화면 넓이 합이 가장 큰 트랙(area)을 쓴다. 여러 사람이 나오면 옆 사람을 잡을 수 있다.
+  --select 를 주면 트랙마다 두 규칙의 점수를 계산하고 <out>/track_select.csv 에 남긴다.
+    (a) mp   같은 영상의 MediaPipe 2D 관절(<mp-root>/<split 폴더>/<클래스>/<영상>.npz 의 image) 중 몸 12관절이
+             그 트랙의 상자(가로세로 10% 넓힘) 안에 든 비율을 프레임마다 구해 모두 더한 값이 가장 큰 트랙
+    (b) legs 프레임의 25% 이상에 나오는 트랙만, ViTPose 2D 발목의 초당 이동 거리(상자 크기로 나눔)의 90번째 백분위가 가장 큰 트랙
+  고르는 규칙은 --select-rule (기본 mp). 둘이 다르면 경고. 고른 상자는 데모와 같이 빈 프레임을 채우고 다듬어서 GVHMR에 넣는다.
+  --select-only  : GVHMR은 돌리지 않고 고르기 결과만 기록
+  --changed-only : 고른 트랙이 area와 다른 영상만 GVHMR을 돌림
+  --compare-out  : 기존 결과 폴더. area 트랙의 상자가 기존 npz의 bbx_xys와 같은지 기록 (같은 트랙인지 확인용)
+  사용: python gvhmr_batch.py --videos V --out O --select --mp-root <저장소>/data --select-only --compare-out <기존 gvhmr_out>
 """
 import argparse
 import csv
@@ -40,6 +52,12 @@ import numpy as np
 import torch
 
 VIDEO_EXTS = (".mp4", ".mov", ".m4v", ".avi")
+SPLIT_DIR = {"train": "raw_keypoints", "test": "test_keypoints", "test2": "test2_keypoints"}   # 영상 폴더 → MediaPipe npz 폴더
+MP_BODY = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]    # MediaPipe 몸 12관절
+BOX_GROW = 0.10        # (a) 상자를 가로세로 10% 넓힘 (양쪽 5%씩)
+LEGS_MIN_COVER = 0.25  # (b) 후보: 프레임의 25% 이상에 나오는 트랙
+LEGS_PCT = 90          # (b) 발목 속도의 백분위
+ANKLE_CONF = 0.5
 
 
 def load_demo(root):
@@ -71,6 +89,93 @@ def rewrite_video(src, dst, demo):
     return np.asarray(used), fps, i, step, size
 
 
+def fill_track(frame_ids, boxes, n):
+    """트랙 하나의 상자(잡힌 프레임만)를 데모의 get_one_track과 같은 방법으로 모든 프레임에 채우고 다듬는다 → (n,4) xyxy"""
+    from hmr4d.utils.net_utils import moving_average_smooth
+    from hmr4d.utils.seq_utils import frame_id_to_mask, get_frame_id_list_from_mask, linear_interpolate_frame_ids, rearrange_by_mask
+    mask = frame_id_to_mask(torch.tensor(frame_ids), n)
+    box = rearrange_by_mask(torch.tensor(np.asarray(boxes)), mask)
+    box = linear_interpolate_frame_ids(box, get_frame_id_list_from_mask(~mask))
+    box = moving_average_smooth(box, window_size=5, dim=0)
+    return moving_average_smooth(box, window_size=5, dim=0).float()
+
+
+def mp_overlap(frame_ids, boxes, mp_img):
+    """(a) MediaPipe 몸 12관절이 상자 안에 든 비율의 합 (트랙이 잡힌 프레임마다)"""
+    score = 0.0
+    for f, b in zip(frame_ids, boxes):
+        if f >= len(mp_img):
+            continue
+        p = mp_img[f, MP_BODY, :2]
+        p = p[np.isfinite(p).all(1)]
+        if not len(p):
+            continue
+        w, h = b[2] - b[0], b[3] - b[1]
+        x0, y0, x1, y1 = b[0] - w * BOX_GROW / 2, b[1] - h * BOX_GROW / 2, b[2] + w * BOX_GROW / 2, b[3] + h * BOX_GROW / 2
+        score += float(((p[:, 0] >= x0) & (p[:, 0] <= x1) & (p[:, 1] >= y0) & (p[:, 1] <= y1)).sum()) / len(MP_BODY)
+    return score
+
+
+def ankle_speed(kp, frame_ids, bbx_xys, fps):
+    """(b) ViTPose 발목(COCO 15, 16)의 초당 이동 거리 ÷ 상자 크기, 두 발목 중 큰 값의 LEGS_PCT 백분위. 트랙이 잡힌 연속 프레임만"""
+    present = np.zeros(len(kp), bool)
+    present[frame_ids] = True
+    a = kp[:, [15, 16], :2].numpy()
+    c = kp[:, [15, 16], 2].numpy()
+    ok = present[1:] & present[:-1]
+    v = np.linalg.norm(a[1:] - a[:-1], axis=2) / bbx_xys[1:, 2:3].numpy() * fps
+    good = (c[1:] >= ANKLE_CONF) & (c[:-1] >= ANKLE_CONF) & ok[:, None]
+    v = np.where(good, v, np.nan)
+    m = np.nanmax(np.where(np.isfinite(v), v, -np.inf), axis=1)
+    m = m[np.isfinite(m)]
+    return float(np.percentile(m, LEGS_PCT)) if len(m) else 0.0
+
+
+class Selector:
+    """YOLO 추적 → 트랙마다 (a)(b) 점수 → 고른 트랙의 상자. 모델은 한 번만 올린다"""
+
+    def __init__(self):
+        from hmr4d.utils.preproc import Tracker, VitPoseExtractor
+        self.tracker = Tracker()
+        self.vitpose = VitPoseExtractor(tqdm_leave=False)
+
+    @torch.no_grad()
+    def run(self, video_path, mp_img, fps, rule):
+        from hmr4d.utils.geo.hmr_cam import get_bbx_xys_from_xyxy
+        from hmr4d.utils.preproc import Tracker
+        hist = self.tracker.track(str(video_path))
+        n = len(hist)
+        id_frames, id_boxes, id_sorted = Tracker.sort_track_length(hist, str(video_path))
+        tracks = {}
+        for rank, tid in enumerate(id_sorted):
+            fr, bx = id_frames[tid], id_boxes[tid]
+            t = dict(id=int(tid), area_rank=rank, cover=len(fr) / n, mp=mp_overlap(fr, bx, mp_img) if mp_img is not None else None, legs=None)
+            if t["cover"] >= LEGS_MIN_COVER:
+                xyxy = fill_track(fr, bx, n)
+                xys = get_bbx_xys_from_xyxy(xyxy, base_enlarge=1.2).float()
+                t["legs"] = ankle_speed(self.vitpose.extract(str(video_path), xys), fr, xys, fps)
+            tracks[tid] = t
+        area_id = id_sorted[0]
+        mp_id = max(tracks, key=lambda k: (tracks[k]["mp"] or 0.0, -tracks[k]["area_rank"])) if mp_img is not None else None
+        legs_c = [k for k in tracks if tracks[k]["legs"] is not None]
+        legs_id = max(legs_c, key=lambda k: tracks[k]["legs"]) if legs_c else area_id
+        chosen = {"mp": mp_id, "legs": legs_id, "area": area_id}[rule]
+        if chosen is None:                                       # MediaPipe npz가 없으면 데모 규칙으로
+            chosen, rule = area_id, "area(MediaPipe 없음)"
+        boxes = {k: fill_track(id_frames[k], id_boxes[k], n) for k in {area_id, chosen}}
+        return dict(n_frames=n, tracks=tracks, area_id=area_id, mp_id=mp_id, legs_id=legs_id, chosen=chosen, rule=rule,
+                    warn=(mp_id is not None and mp_id != legs_id), boxes=boxes)
+
+
+def same_track(box_xyxy, old_xys):
+    """area 트랙 상자와 기존 npz의 bbx_xys 비교: 중심 차이 ÷ 상자 크기, 크기 비율 (중앙값)"""
+    from hmr4d.utils.geo.hmr_cam import get_bbx_xys_from_xyxy
+    new = get_bbx_xys_from_xyxy(box_xyxy, base_enlarge=1.2).numpy()
+    n = min(len(new), len(old_xys))
+    d = np.linalg.norm(new[:n, :2] - old_xys[:n, :2], axis=1) / old_xys[:n, 2]
+    return float(np.median(d)), float(np.median(new[:n, 2] / old_xys[:n, 2]))
+
+
 @torch.no_grad()
 def smplx_joints(body_model, params, chunk=300):
     """SMPL-X 파라미터 → 관절 좌표 (T,127,3). 메모리를 아끼려고 나눠서 계산"""
@@ -90,6 +195,12 @@ def main():
     ap.add_argument("--only", default=None, help="이 글자가 경로에 들어간 영상만 (예: test2, front_kick)")
     ap.add_argument("--skip", nargs="*", default=[], help="이 글자가 이름에 들어간 영상은 건너뜀 (sources.csv에서 use=no인 영상의 id)")
     ap.add_argument("--limit", type=int, default=None, help="앞에서 몇 개만 (처음에 되는지 확인할 때)")
+    ap.add_argument("--select", action="store_true", help="T: 트랙마다 (a)(b) 점수를 계산해 사람을 고름 (안 주면 데모 규칙 그대로)")
+    ap.add_argument("--select-rule", default="mp", choices=["mp", "legs", "area"], help="T: 고르는 규칙 (기본 (a) mp)")
+    ap.add_argument("--mp-root", default=None, help="T: MediaPipe npz가 있는 data 폴더 (raw_keypoints, test_keypoints, test2_keypoints)")
+    ap.add_argument("--select-only", action="store_true", help="T: 고르기 결과만 기록하고 GVHMR은 돌리지 않음 (이미 있는 npz도 다시 봄)")
+    ap.add_argument("--changed-only", action="store_true", help="T: 고른 트랙이 area와 다른 영상만 GVHMR을 돌림")
+    ap.add_argument("--compare-out", default=None, help="T: 기존 결과 폴더. area 트랙이 기존 npz의 상자와 같은지 기록")
     a = ap.parse_args()
     root = Path.cwd()
     videos_dir, out_dir, work = Path(a.videos), Path(a.out), Path(a.work)
@@ -97,7 +208,7 @@ def main():
     if a.only:
         videos = [v for v in videos if a.only in str(v.relative_to(videos_dir))]
     videos = [v for v in videos if not any(k in v.name for k in a.skip)]
-    todo = [v for v in videos if not (out_dir / v.relative_to(videos_dir)).with_suffix(".npz").exists()]
+    todo = [v for v in videos if a.select_only or not (out_dir / v.relative_to(videos_dir)).with_suffix(".npz").exists()]
     print(f"영상 {len(videos)}개 중 {len(todo)}개 처리 예정 (나머지는 이미 있음)")
     todo = todo[:a.limit] if a.limit else todo
     if not todo:
@@ -115,6 +226,18 @@ def main():
     if new_log:
         log.writerow(["video", "frames", "src_fps", "step", "width", "height", "seconds", "gpu"])
     gpu = torch.cuda.get_device_name()
+    selector, sel_log, sel_file = None, None, None
+    if a.select:
+        import json
+        from hmr4d.utils.geo.hmr_cam import get_bbx_xys_from_xyxy
+        selector = Selector()
+        sel_path = out_dir / "track_select.csv"
+        new_sel = not sel_path.exists()
+        sel_file = open(sel_path, "a", newline="", encoding="utf-8")
+        sel_log = csv.writer(sel_file)
+        if new_sel:
+            sel_log.writerow(["video", "frames", "n_tracks", "area_id", "mp_id", "legs_id", "chosen", "rule", "warn",
+                              "same_center", "same_size", "tracks", "gpu"])
 
     for n, video in enumerate(todo):
         rel = video.relative_to(videos_dir)
@@ -129,6 +252,28 @@ def main():
             continue
         sys.argv = ["demo.py", f"--video={tmp_video}", f"--output_root={work / 'out'}", "-s"]
         cfg = demo.parse_args_to_cfg()
+        track = None
+        if selector is not None:                                 # T: 사람 고르기. 데모와 같은 영상(cfg.video_path)에서 추적
+            parts = rel.parts
+            mp_path = Path(a.mp_root) / SPLIT_DIR.get(parts[0], parts[0]) / Path(*parts[1:]).with_suffix(".npz") if a.mp_root else None
+            mp_img = np.load(mp_path, allow_pickle=True)["image"].astype(np.float64) if mp_path and mp_path.exists() else None
+            sel = selector.run(cfg.video_path, mp_img, fps / step, a.select_rule)
+            same = (None, None)
+            old = (Path(a.compare_out) / rel).with_suffix(".npz") if a.compare_out else None
+            if old is not None and old.exists():
+                same = same_track(sel["boxes"][sel["area_id"]], np.load(old)["bbx_xys"])
+            tr = {int(k): {kk: (round(v, 4) if isinstance(v, float) else v) for kk, v in t.items()} for k, t in sel["tracks"].items()}
+            sel_log.writerow([str(rel), sel["n_frames"], len(tr), sel["area_id"], sel["mp_id"], sel["legs_id"], sel["chosen"], sel["rule"],
+                              "mp≠legs" if sel["warn"] else "", None if same[0] is None else round(same[0], 4),
+                              None if same[1] is None else round(same[1], 4), json.dumps(tr), gpu])
+            sel_file.flush()
+            print(f"[고르기] {rel}: 트랙 {len(tr)}개, area {sel['area_id']} / mp {sel['mp_id']} / legs {sel['legs_id']} → {sel['chosen']} ({sel['rule']})"
+                  + ("  ⚠ (a)와 (b)가 다름" if sel["warn"] else "") + ("" if same[0] is None else f", 기존 상자와 중심 {same[0]:.3f} 크기 {same[1]:.3f}"))
+            if a.select_only or (a.changed_only and sel["chosen"] == sel["area_id"]):
+                continue
+            xyxy = sel["boxes"][sel["chosen"]]
+            torch.save({"bbx_xyxy": xyxy, "bbx_xys": get_bbx_xys_from_xyxy(xyxy, base_enlarge=1.2).float()}, cfg.paths.bbx)   # 데모는 이 파일이 있으면 추적을 건너뜀
+            track = (int(sel["chosen"]), sel["rule"])
         demo.run_preprocess(cfg)                                 # 사람 추적 → ViTPose 2D → 영상 특징
         data = demo.load_data_dict(cfg)
         if model is None:
@@ -151,6 +296,8 @@ def main():
         if T != len(src_frames):                                 # GVHMR이 읽은 프레임 수가 다르면 짧은 쪽에 맞춤
             print(f"  ⚠ 프레임 수가 다름: 넣은 것 {len(src_frames)}, GVHMR {T}")
             save["src_frames"] = src_frames[:T]
+        if track is not None:
+            save["track_id"], save["track_rule"] = track
         save["seconds"] = time.time() - t0
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_suffix(".tmp.npz")
@@ -160,6 +307,8 @@ def main():
         log_file.flush()                                         # 중간에 끊겨도 기록이 남게
         print(f"[{n + 1}/{len(todo)}] {rel}: {T} frames ({fps:.1f}fps, step {step}), {save['seconds']:.0f}s")
     shutil.rmtree(work, ignore_errors=True)
+    if sel_file is not None:
+        sel_file.close()
 
 
 if __name__ == "__main__":
