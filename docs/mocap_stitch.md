@@ -103,5 +103,5 @@ T에서 본 원인은 트랙 선택이 아니라 트랙이 끊기는 것이었�
 ### 바뀐 파일
 - `colab/gvhmr_batch.py`: `--stitch` 추가. `--select`와 같이 줄 때만 동작한다.
 - `scripts/s18_hmr_to_mediapipe.py`: `--out-suffix` 추가(기본 `_hmr`), GVHMR npz에 `measured`가 있으면 옮김.
-- `scripts/s28_stitch_table.py`: 전후 표.
+- `scripts/s30_stitch_table.py`: 전후 표.
 - `results/track_select/`: `track_select_stitch.csv`(34개 고르기 로그), `track_select_nostitch_check.csv`(동일성 확인), `track_select_stitch_rerun.csv`, `gvhmr_stitch_log.csv`(재실행 9개), `mismatch_v3.csv`(s24), `stitch.md`, `stitch.csv`(영상별 전후 숫자).

@@ -5,7 +5,7 @@
 보간으로 남은 프레임(measured=False)과 그 프레임 중 어긋난 프레임 수를 적는다.
 measured 는 v3 npz에 있으면 그것을 쓰고(다시 돌린 영상), 없으면 고르기 로그의 빈 구간을 쓴다(아무것도 이어 붙이지 않은 영상).
 
-사용: python scripts/s28_stitch_table.py --log results/track_select/track_select_stitch.csv --out results/track_select/stitch.md
+사용: python scripts/s30_stitch_table.py --log results/track_select/track_select_stitch.csv --out results/track_select/stitch.md
 """
 import argparse
 import csv
