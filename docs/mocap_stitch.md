@@ -53,3 +53,55 @@ T에서 본 원인은 트랙 선택이 아니라 트랙이 끊기는 것이었�
 - 분류기 재학습, 최종 모델, test/test2 평가는 하지 않는다. `data/dataset_hmr`도 다시 만들지 않는다.
 - 규칙의 숫자(0.5, 상자 넓힘 10%, 후보 조건)는 결과를 보고 바꾸지 않는다. 바꿔야 할 이유가 생기면 바꾸지 않은 결과를 먼저 적고 따로 적는다.
 - 원본 영상, SMPL/SMPL-X 파일, 모델 가중치는 커밋하지 않는다. 작업이 끝나면 영상, SMPL 파일, 임시 폴더를 지운다.
+
+## 결과 (2026-12-04)
+
+### 실행 환경과 시간
+- GPU: NVIDIA GeForce RTX 5090 (드라이버 610.88), Windows 11.
+- GVHMR 환경: Python 3.10.22, torch 2.7.1+cu128 (CUDA 12.8), numpy 1.23.5, ultralytics 8.2.42, pytorch3d 0.7.9, GVHMR 커밋 ee960bb. 체크포인트(gvhmr, vitpose, yolo) sha256은 `gvhmr_ckpts/sums.txt`와 같았다. torch 2.6 이후 `torch.load`의 기본값이 바뀌어 YOLO 가중치를 못 읽어서, 지난번처럼 `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`을 주고 돌렸다.
+- 영상과 SMPL 파일: 드라이브 `MoCap/videos`를 zip으로 받았다(35개, 크기가 드라이브와 같음). SMPL은 `MoCap/SMPL`에서 SMPLX_NEUTRAL.npz와 basicmodel_neutral(SMPL_NEUTRAL.pkl)만 받았다.
+- 시간: 동일성 확인용 고르기(3개) 205초, 34개 고르기(`--select-only --stitch`) 2806초, GVHMR 재실행은 동일성 확인 1개 73초와 이어 붙인 9개 1426초(영상당 81~489초, 0KcjUUnD7Fg 2698프레임이 가장 오래 걸림). 전체 GVHMR 단계 1718초.
+
+### 동일성 확인
+- `--stitch` 없이 만든 세 대상 영상의 고르기 로그는 `results/track_select/track_select.csv`의 같은 줄과 트랙 수, area·mp·legs·chosen, 트랙별 점수까지 모두 같았다. `--stitch`를 준 34개 로그도 stitch 열을 빼면 34줄 모두 같았다(`track_select_nostitch_check.csv`, `track_select_stitch.csv`).
+- `--stitch` 없이 RHvPB8NLPsg_8-17.0의 GVHMR을 이 PC에서 다시 돌려 s18로 변환한 결과는 지금의 `data/test_keypoints_hmr` 파일과 관절 좌표 차이 0mm, 화면 좌표 차이 0픽셀로 같았다. 옵션을 주지 않으면 결과가 전과 같다.
+
+### 고르기 로그 (`results/track_select/track_select_stitch.csv`)
+- 다른 트랙을 한 프레임이라도 이어 붙인 영상은 34개 중 9개였다. 예상(5개 안쪽)보다 많았다. 학습 5개(aWjz5NgzhTw, PrAARwust9M, rERjXT_2xTo, oU3yIVx0qK0, RlxAAeqyAmA), test 2개(0KcjUUnD7Fg, l8m06qzbQPo), test2 2개(qSnCZkCyn4A, fxLBRXaq0Vs)다. 나머지 25개는 빈 구간이 없거나 후보가 없어서 바뀌지 않았다.
+- 겹침 비율 0.5 미만으로 후보를 버린 경우는 3개였다. RlxAAeqyAmA 트랙 7(0.00), 0KcjUUnD7Fg 트랙 2(0.00), b0kc_Xu7qQQ 트랙 1(0.48)이다. b0kc_Xu7qQQ는 그래서 바뀌지 않았다.
+- 예상과 다른 점: RHvPB8NLPsg는 빈 구간이 2개, 모두 4프레임뿐이라 이어 붙일 것이 없었다. T에서는 이 영상의 남은 어긋남이 트랙이 끝난 뒤 상자를 늘린 탓이라고 적었는데, 고른 트랙 1은 영상 끝까지 있었다(아래 실패 분석).
+
+### 대상 세 영상 (`results/track_select/stitch.md`)
+
+| 영상 | 어긋난 프레임 전 → 후 | 축 상관 x / y / z 전 → 후 | 평균 거리 전 → 후 | 이어 붙인 트랙 | 보간 프레임 |
+|---|---|---|---|---|---|
+| rERjXT_2xTo_54-79.0 | 24.6% → 1.1% | 0.77 / 0.93 / 0.48 → 0.84 / 0.96 / 0.60 | 180 → 144mm | 2, 1, 5, 7, 4, 6 (498프레임) | 6 |
+| RlxAAeqyAmA_38-52.0 | 51.9% → 25.4% | 0.59 / 0.83 / 0.51 → 0.76 / 0.92 / 0.67 | 299 → 235mm | 8 (83프레임) | 92 |
+| RHvPB8NLPsg_8-17.0 | 15.6% → 15.6% | 그대로 0.81 / 0.93 / 0.55 | 195mm 그대로 | 없음 | 4 |
+
+- 목표(세 영상 모두 10% 아래)는 rERjXT_2xTo만 넘었다. 가설은 rERjXT_2xTo에서만 맞았다. 이 영상은 T에서 본 대로 차는 사람이 트랙 여러 개로 끊겨 잡혔고, 이어 붙인 뒤 남은 어긋난 프레임 8개는 트랙이 바뀌는 경계(105, 351, 423~425, 627~629프레임)에 있었다.
+- RlxAAeqyAmA는 52%에서 25%로 줄었지만 10% 아래로 내려가지 않았다. RHvPB8NLPsg는 바뀌지 않았다.
+
+### 실패 분석
+계획에서는 남은 어긋난 프레임이 보간 구간(measured=False)에 있으면 "차는 사람이 어떤 트랙에도 없는 구간"으로 보기로 했다. 두 영상은 그렇지 않았다. 남은 어긋난 프레임 중 보간 프레임은 RlxAAeqyAmA 93개 중 16개, RHvPB8NLPsg 42개 중 1개였다. 나머지는 실제 상자가 있는 프레임이었다.
+
+- 남은 구간은 RlxAAeqyAmA 231~322프레임, RHvPB8NLPsg 228~269프레임이다. 두 영상 모두 이 구간 바로 앞 한 프레임에서 MediaPipe가 사람을 놓쳤다(230, 227프레임). 그다음 프레임부터 MediaPipe 엉덩이가 화면에서 250픽셀(RlxAAeqyAmA), 500픽셀(RHvPB8NLPsg) 떨어진 곳으로 옮겨 갔다. GVHMR 상자와 엉덩이는 그 사이 끊기지 않고 이어졌다. 구간 앞 60프레임에서는 MediaPipe 엉덩이의 98%가 GVHMR 상자 안에 있었고, 구간 안에서는 0%였다.
+- 영상 프레임에 두 방법의 관절을 그려서 봤다(220~280프레임). 두 영상 모두 GVHMR은 착지한 뒤의 차는 사람을 계속 잡고 있었고, MediaPipe는 미트를 들고 있는 사람에게 옮겨 가 있었다. 남은 어긋남은 GVHMR이 사람을 잘못 잡은 것이 아니라 MediaPipe가 사람을 바꿔 잡은 것이다. s24 지표는 MediaPipe를 기준으로 두기 때문에 이런 프레임도 어긋남으로 센다.
+- 그래서 이 두 영상은 이어 붙이기로 고칠 수 없다. "차는 사람이 어떤 트랙에도 없는 구간" 때문에 생긴 실패는 세 대상 영상에서는 없었다. 그런 구간이 실제로 있었던 곳은 RlxAAeqyAmA의 앞부분(0~52프레임, 고른 트랙이 53프레임부터 시작하고 이어 붙일 후보가 없음)과 이어 붙인 뒤 남은 짧은 보간 구간들(307~328프레임 등)이다. 이 프레임들은 거의 어긋나지 않았다(보간 92프레임 중 어긋남 16프레임).
+- T 문서에서 RHvPB8NLPsg의 남은 어긋남을 "트랙이 끝난 뒤 마지막 상자를 이어 붙였기 때문"이라고 적은 것은 이번 확인으로 보면 맞지 않았다. RlxAAeqyAmA도 231~306프레임은 고른 트랙이 실제로 있는 구간이었다. T 문서는 고치지 않고 여기에만 적는다.
+
+### 대상이 아닌 영상
+- 이어 붙인 나머지 6개 영상은 어긋난 비율이 모두 줄거나 그대로였다. aWjz5NgzhTw 6.0% → 0.9%, PrAARwust9M 5.5% → 0.0%, fxLBRXaq0Vs 5.0% → 0.9%, 0KcjUUnD7Fg 1.7% → 0.2%, qSnCZkCyn4A 0.7% → 0.0%, oU3yIVx0qK0와 l8m06qzbQPo는 0% 그대로였다. 평균 거리도 모두 줄거나 같았다(fxLBRXaq0Vs 238 → 142mm가 가장 큼). 5%p 넘게 늘어난 영상은 없어서, 이어 붙이기가 다른 사람을 붙인 경우는 이 지표로는 보이지 않았다.
+- oU3yIVx0qK0는 이어 붙인 뒤에도 보간이 363프레임 남았다. MediaPipe도 이 영상의 360프레임에서 사람을 못 잡았으므로 사람이 화면에 없거나 가려진 구간으로 보인다(확인하지 않음).
+- 제외 영상 VGdFB19ILq8은 빈 구간 17개(167프레임)에 쓸 수 있는 후보가 없어서 바뀌지 않았다(판단에 쓰지 않음).
+- 제외 영상을 뺀 33개 평균 어긋난 비율은 3.4% → 1.4%, 10%를 넘는 영상은 3개 → 2개(RlxAAeqyAmA, RHvPB8NLPsg)였다.
+
+### 데이터
+- `data/*_keypoints_hmr_v3`: 34개. 이어 붙인 9개는 새로 변환한 것이고(npz에 `measured` 포함), 나머지 25개는 `data/*_keypoints_hmr`(T)의 파일을 그대로 복사했다. 기존 `_hmr`, `_hmr_v1` 폴더는 건드리지 않았다.
+- 분류기 재학습, `dataset_hmr` 재생성, test/test2 평가는 하지 않았다. 학습 영상 5개의 GVHMR 좌표가 바뀌었으므로 분류 비교를 하려면 따로 계획을 세워야 한다.
+
+### 바뀐 파일
+- `colab/gvhmr_batch.py`: `--stitch` 추가. `--select`와 같이 줄 때만 동작한다.
+- `scripts/s18_hmr_to_mediapipe.py`: `--out-suffix` 추가(기본 `_hmr`), GVHMR npz에 `measured`가 있으면 옮김.
+- `scripts/s28_stitch_table.py`: 전후 표.
+- `results/track_select/`: `track_select_stitch.csv`(34개 고르기 로그), `track_select_nostitch_check.csv`(동일성 확인), `track_select_stitch_rerun.csv`, `gvhmr_stitch_log.csv`(재실행 9개), `mismatch_v3.csv`(s24), `stitch.md`, `stitch.csv`(영상별 전후 숫자).

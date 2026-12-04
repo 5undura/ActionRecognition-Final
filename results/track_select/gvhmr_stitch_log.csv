@@ -1,0 +1,10 @@
+video,frames,src_fps,step,width,height,seconds,gpu
+test\front_kick\0KcjUUnD7Fg_75-165.0.mp4,2698,29.97,1,1280,720,488.6,NVIDIA GeForce RTX 5090
+test\front_kick\l8m06qzbQPo_164-190.0.mp4,779,29.97,1,1280,720,80.2,NVIDIA GeForce RTX 5090
+test2\front_kick\qSnCZkCyn4A_40-100.0.mp4,1800,30.0,1,1280,720,182.0,NVIDIA GeForce RTX 5090
+test2\roundhouse_kick\fxLBRXaq0Vs_3-28.0.mp4,750,29.97,1,1280,720,102.8,NVIDIA GeForce RTX 5090
+train\front_kick\aWjz5NgzhTw_39-63.0.mp4,720,29.97,1,1280,720,100.5,NVIDIA GeForce RTX 5090
+train\roundhouse_kick\PrAARwust9M_33-74.0.mp4,983,23.98,1,1280,720,132.8,NVIDIA GeForce RTX 5090
+train\roundhouse_kick\rERjXT_2xTo_54-79.0.mp4,750,30.0,1,1280,720,80.6,NVIDIA GeForce RTX 5090
+train\tornado_kick\oU3yIVx0qK0_9-99.0.mp4,2700,30.0,1,1280,720,260.4,NVIDIA GeForce RTX 5090
+train\tornado_kick\RlxAAeqyAmA_38-52.0.mp4,420,29.97,1,854,480,89.7,NVIDIA GeForce RTX 5090
