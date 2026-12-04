@@ -27,3 +27,10 @@
 - 평가: `scripts/s33_jump_confirm.py`가 s32의 함수(`eval_estimator`, `summarize`, `gemx_mp33_dir`)를 불러 새 폴더로 돌린다. 판단 기준만 이 문서대로(점프 기준, 10개) 바꾼다. s32는 고치지 않는다. 결과는 `results/capture/jump_confirm.json`, `jump_confirm.md`.
 - 지난번에 평가 도중 `git pull --rebase`가 출력 파일을 다시 써서 평가가 멈춘 일이 있었으므로, 평가가 끝날 때까지 git을 쓰지 않는다.
 - 영상이 없거나 추정기가 실패한 시퀀스는 빼고 이유를 적는다. 다른 시퀀스로 채우지 않는다.
+
+## 진행 기록
+
+### 1. 시퀀스 목록 (영상 받기 전에 커밋)
+- `scripts/s33_pick_aist_jump.py`로 규칙대로 20개를 골랐다. 체공이 있는 후보는 gBR 32, gHO 27, gJB 55, gJS 37, gKR 32, gLH 10, gLO 48, gMH 33, gWA 7개였고 gPO(팝)는 0개였다. 그래서 장르는 아홉 개이고, gPO 몫 두 자리는 규칙대로 이름순으로 gBR과 gHO에 하나씩 더 갔다(gBR 3, gHO 3, 나머지 2개씩).
+- 목록은 `data/aist_gt_jump/subset.txt`에 있다. 기존 두 세트와 겹치지 않는다.
+- 체공 정의 확인: 같은 정의를 지난번 새 30시퀀스에 적용해 s32가 센 점프 수와 비교했다. 28개는 같았고 2개가 달랐다(gBR_sBM_cAll_d04_mBR0_ch02는 여기서 0개, s32는 1개. gHO_sFM_cAll_d21_mHO5_ch20은 10개와 11개). 고르는 단계는 정답 두 프레임마다 하나를 쓰고, s32는 영상 프레임 번호(59.94fps)로 정답 프레임을 찾아서 경계에서 한두 프레임 차이가 난다. 체공이 있다고 고른 시퀀스가 s32에서 0개로 나온 경우는 없었다.
