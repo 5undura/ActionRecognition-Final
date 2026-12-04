@@ -461,6 +461,18 @@ GVHMR 데모는 영상마다 사람 하나만 추적하고, 가장 큰 사람을
 ### 6.7 BVH 내보내기
 모캡 결과를 캐릭터에 입히려면 관절 위치가 아니라 관절 회전이 필요하다. GVHMR은 SMPL-X 관절 회전을 내놓으므로, 이것과 관절 좌표에서 뼈 길이를 거꾸로 계산해 22관절 BVH로 바꿨다 (`scripts/s25_export_bvh.py`, SMPL-X 모델 파일 없이 numpy만 사용). BVH를 다시 읽어 계산한 관절 위치와 원래 좌표의 차이는 AIST++ 30개와 내 영상 34개 모두 최대 0.004mm였다. 다만 읽는 쪽도 내가 만든 코드라서, Blender가 회전 순서를 같은 방식으로 해석하는지는 아직 확인하지 못했다. 6.4의 공중 판정 실패는 이 BVH의 높이 복원 버전을 만들다가 찾은 것이다.
 
+최종 조합(GEM-X)도 같은 방식으로 내보냈다 (`scripts/s35_export_bvh_gemx.py`). GEM-X는 SOMA 77관절의 회전을 내놓으므로 손가락까지 포함한 SOMA 뼈대 그대로 BVH를 만들었고, 원래 30, 새 30, 점프 20시퀀스 모두 다시 읽었을 때 최대 오차가 0.005mm였다. 버전은 그대로, 높이 복원 + 규칙 (c), 거기에 아래 발 미끄러짐 보정까지 넣은 것 세 가지다. 예시는 `results/bvh/`에 있다.
+
+발 미끄러짐도 같은 최종 조합 위에서 줄여 봤다 (`scripts/s36_foot_slide.py`, 계획은 실행 전에 `docs/mocap_extension.md`에 적음). 주 변경은 디딘 발목이 수평으로 움직인 만큼 몸 전체의 수평 이동에서 빼는 것이다. 관절 회전과 자세는 바뀌지 않고 골반 위치만 바뀐다.
+
+| AIST++ | 정답 | 보정 전 | 보정 후 | 차이 [95% 구간] |
+|---|---|---|---|---|
+| 원래 30 | 16.8 cm/s | 53.8 | 44.8 | −9.0 [−10.9, −7.2], 29/30 |
+| 새 30 (확인 1회) | 14.1 cm/s | 50.3 | 39.8 | −10.5 [−12.1, −8.9], 29/30 |
+
+- 두 데이터에서 모두 줄었고 위치 오차, 골반 높이, 이동 경로는 나빠지지 않아 채택했다. 하지만 줄어든 폭이 17~21%라 여전히 정답의 약 2.7배다.
+- 원인을 따로 보니, 디딤으로 잡은 프레임에서는 22.7 → 5.5 cm/s로 잘 들었고, 디딤을 놓친 프레임(정답 디딤의 39%)에서 그대로였다. 더 근본적으로는 GEM-X 세계 좌표의 이동 경로가 크게 흘렀다(골반 이동 범위 정답 71cm, GEM-X 162cm). 이동 경로를 카메라 좌표 것으로 바꾸는 실험도 미리 적고 해 봤는데, 경로 오차는 줄었지만 깊이 떨림 때문에 발 미끄러짐이 세 배가 되어 채택하지 않았다. 발차기 영상에서는 아직 검증하지 못했다.
+
 ### 6.8 정리
 MediaPipe 좌표의 위치 오차는 규칙 기반 후처리나 깊이 지도로는 줄지 않았고, 몸 모델 기반 추정기로 바꾸거나 카메라를 두 대로 늘려야 줄었다. 몸 모델 기반 추정기는 골반 높이가 약했는데, 여기에는 내 후처리의 높이 복원이 쓸모가 있었다. 공중 판정은 발차기 영상에서 실패를 찾은 뒤 규칙 (c)를 후보로 세웠고, 새 시퀀스에서 높이와 점프 기준을 모두 넘은 것은 GEM-X뿐이다. 그래서 카메라 한 대로 쓸 캡처 파이프라인은 GEM-X + 높이 복원 + 공중 판정 규칙 (c)로 정했다. 여러 사람이 나오는 영상에서는 차는 사람을 고르고 끊긴 추적을 잇는 단계가 더 필요하고(GVHMR에서만 해 봤다), 빈 곳을 프라이어로 채우는 것은 쓰지 않았다. 이 장의 정답은 대부분 춤 영상이라 발차기에서도 같은 크기인지는 재지 못했고, 분류기 입력과 최종 모델은 그대로다.
 
@@ -486,7 +498,7 @@ MediaPipe 좌표의 위치 오차는 규칙 기반 후처리나 깊이 지도로
 - 6.1절(표 3, 그림 9, 10): `s16_gt_fetch_aist.py`로 AIST++ 주석과 영상을 받아 추출하고 `s17_gt_eval.py`로 평가한다. 추출한 키포인트(`data/aist_keypoints`)와 정답 부분집합(`data/aist_gt`, CC BY 4.0)이 저장소에 있어서 `s17`만 돌려도 같은 숫자가 나온다. AIST 영상은 재배포가 금지라 올리지 않았다.
 - 6.2절(표 4, 6, 그림 11): GPU에서 `colab/gvhmr_extract.ipynb`(안에서 `colab/gvhmr_batch.py`)로 GVHMR을 돌리고, 결과를 `s18_hmr_to_mediapipe.py`로 33관절 형식으로 바꾼다. 바꾼 좌표(`data/raw_keypoints_hmr`, `data/test_keypoints_hmr`, `data/aist_keypoints_gvhmr`)가 저장소에 있어서 그다음부터는 GPU 없이 재현된다: `s17_gt_eval.py --hmr gvhmr`, `s2_build_dataset.py --source hmr`, `s6_cv.py --kick-from dataset`, `s19_hk_compare.py`. SMPL·SMPL-X 모델 파일은 재배포할 수 없어 저장소에 없다. GEM-X(표 5)는 `colab/gemx_batch.py` → `s28_gemx_to_mediapipe.py` → `s29_gemx_eval.py`.
 - 6.3절(표 7, 그림 12): `s20_two_view.py`, `s21_depth_probe.py`.
-- 6.4절(표 8~11, 그림 13): 하이브리드는 `s22_hybrid.py`(GVHMR 원본 결과 `data/gvhmr_out/aist`가 있어야 한다), 가라테 정답 검증은 `s27_kick_gt_height.py`(`pip install c3d` 필요), 공중 판정 비교는 `s26_flight_fix.py`, 새 시퀀스 확인은 `s32_pick_aist_new.py`와 `s32_flight_confirm.py`, `s33_pick_aist_jump.py`와 `s33_jump_confirm.py`.
+- 6.4절(표 8~11, 그림 13): 하이브리드는 `s22_hybrid.py`(GVHMR 원본 결과 `data/gvhmr_out/aist`가 있어야 한다), GEM-X BVH는 `s35_export_bvh_gemx.py`, 발 미끄러짐 보정은 `s36_foot_slide.py`. 가라테 정답 검증은 `s27_kick_gt_height.py`(`pip install c3d` 필요), 공중 판정 비교는 `s26_flight_fix.py`, 새 시퀀스 확인은 `s32_pick_aist_new.py`와 `s32_flight_confirm.py`, `s33_pick_aist_jump.py`와 `s33_jump_confirm.py`.
 - 6.5절(표 12): 차는 사람 고르기는 `colab/gvhmr_batch.py --select`와 `s24_track_mismatch.py`(`docs/track_select.md`), 추적 이어 붙이기는 `colab/gvhmr_batch.py --select --stitch`와 `s30_stitch_table.py`.
 - 6.6절(표 13, 그림 14): `s23_prior_fill.py`. 학습에는 AIST++ 주석 전체(`s16`이 받는 `data/gt_aist/keypoints3d`)가 있어야 한다. 학습된 모델은 `checkpoints/prior_fill_v1.pth`, `prior_fill_v2.pth`.
 - 6.7절: BVH 내보내기는 `s25_export_bvh.py`(예시는 `results/bvh/`).

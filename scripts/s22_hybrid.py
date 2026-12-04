@@ -45,6 +45,7 @@ KO = {"G0": "GVHMR 단독", "Ga": "+ 높이 복원 (MediaPipe 2D)", "Ga2": "+ �
       "Gc": "+ 떨림 제거", "Gabc": "+ 셋 다"}
 FRAME_KEYS = ["mpjpe_cam", "pa_mpjpe", "ang_knee", "ang_hip", "ang_elbow"]
 HIPS, ANKLES = [pp.L_HIP, pp.R_HIP], [pp.L_ANKLE, pp.R_ANKLE]
+EXTRA_WORLDS = None  # s36_foot_slide.py가 비교 대상을 더 끼우는 자리: 함수(W, 정보) → {이름: 세계 좌표}. None이면 원래대로
 HEIGHT_FN = None   # s26_flight_fix.py가 높이 복원을 바꿔 끼우는 자리. None이면 원래대로 (실험 G의 숫자가 그대로 나옴)
 
 
@@ -135,6 +136,8 @@ def evaluate(seq, kp_dir, gt_dir, hmr_dir, thr):
               "Gb": pp.foot_lock(W, feet_mp, fps)[0], "Gc": pp.smooth(W, fps)}
     Wabc = pp.foot_lock(pp.smooth(W, fps), feet_mp, fps)[0]
     worlds["Gabc"] = set_pelvis_height(Wabc, my_height(Wabc, img_mp))
+    if EXTRA_WORLDS is not None:
+        worlds.update(EXTRA_WORLDS(W, dict(seq=seq, R=R, C=C, img_gv=img_gv, fps=fps, keep=keep)))
 
     # 정답
     flip = np.array([1.0, -1.0, 1.0])
