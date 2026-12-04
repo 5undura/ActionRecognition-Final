@@ -22,6 +22,8 @@
 사용: python s16_gt_fetch_aist.py                 # 받기 + 30fps 추출
       python s16_gt_fetch_aist.py --step 1        # 60fps 그대로 한 번 더 (data/aist_keypoints/fps60/)
       python s16_gt_fetch_aist.py --n-scale 0.34  # 10시퀀스로 줄일 때
+      python s16_gt_fetch_aist.py --subset-file ../data/aist_gt_new/subset.txt --gt-name aist_gt_new \
+             --kp-name aist_keypoints_new --video-dir ../data/gt_aist/videos_new   # 미리 정한 목록 (docs/mocap_flight_confirm.md)
 """
 import argparse
 import json
@@ -158,16 +160,26 @@ def main():
     ap.add_argument("--n-scale", type=float, default=1.0, help="시퀀스 수를 이 비율로 줄임 (멈춤 규칙용, 0.34면 약 10개)")
     ap.add_argument("--skip-extract", action="store_true", help="받기와 정답 정리만")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--subset-file", default=None, help="고르는 규칙 대신 이 목록 파일의 시퀀스를 씀 (docs/mocap_flight_confirm.md)")
+    ap.add_argument("--gt-name", default="aist_gt", help="정답 부분집합 폴더 이름 (data/ 아래)")
+    ap.add_argument("--kp-name", default="aist_keypoints", help="MediaPipe 키포인트 폴더 이름 (data/ 아래)")
+    ap.add_argument("--video-dir", default=None, help="영상을 받을 폴더 (기본 data/gt_aist/videos)")
     a = ap.parse_args()
     data = Path(a.data_dir)
-    raw_dir, gt_dir = data / "gt_aist", data / "aist_gt"
-    kp_dir = data / "aist_keypoints" / f"fps{round(60 / a.step)}"
+    raw_dir, gt_dir = data / "gt_aist", data / a.gt_name
+    kp_dir = data / a.kp_name / f"fps{round(60 / a.step)}"
+    video_dir = Path(a.video_dir) if a.video_dir else raw_dir / "videos"
     gt_dir.mkdir(parents=True, exist_ok=True)
     kp_dir.mkdir(parents=True, exist_ok=True)
 
     fetch_annotations(raw_dir)
-    subset = choose_subset(raw_dir, a.n_scale)
-    (gt_dir / "subset.txt").write_text("\n".join(subset) + "\n")
+    if a.subset_file:                                                  # 미리 정해 커밋한 목록을 그대로 씀
+        subset = Path(a.subset_file).read_text().split()
+        if Path(a.subset_file).resolve() != (gt_dir / "subset.txt").resolve():
+            (gt_dir / "subset.txt").write_text("\n".join(subset) + "\n")
+    else:
+        subset = choose_subset(raw_dir, a.n_scale)
+        (gt_dir / "subset.txt").write_text("\n".join(subset) + "\n")
     print(f"시퀀스 {len(subset)}개 → {gt_dir / 'subset.txt'}")
     for seq in subset:
         save_gt(raw_dir, gt_dir, seq)
@@ -179,7 +191,7 @@ def main():
         if out.exists() and not a.overwrite:
             print(f"[skip] {seq} (이미 있음)")
             continue
-        video = raw_dir / "videos" / (seq.replace("cAll", CAMERA) + ".mp4")
+        video = video_dir / (seq.replace("cAll", CAMERA) + ".mp4")
         download(VIDEO_URL + video.name, video)
         t0 = time.time()
         st = extract(video, a.step)
