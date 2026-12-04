@@ -70,3 +70,23 @@ GEM-X 좌표로 학습한 분류기는 MediaPipe 좌표와 GVHMR 좌표(사람 �
 
 ### 코드 확인 (실행 전)
 - `s28_gemx_to_mediapipe.py`를 옵션 없이 AIST 30시퀀스에 다시 돌린 결과는 저장소의 `data/aist_keypoints_gemx/fps30`과 모든 배열이 같았다(임시 폴더에서 비교).
+
+## 결과
+
+### 분류 환경 확인 (E0)
+- 새 환경: `C:\3DMoCap\cls_env`, Python 3.12.10, torch 2.11.0+cu128, numpy 1.26.4, scikit-learn 포함, GPU NVIDIA GeForce RTX 5090, `CUBLAS_WORKSPACE_CONFIG=:4096:8`.
+- T_H1 설정을 그대로 다시 돌린 E0_T_H1_check(30번)는 겹 배정은 T_H1_mlp_hmr과 같았지만 30번 모두 숫자가 달랐다. 발차기 윈도우 balanced accuracy 차이는 실행마다 -0.039~+0.076, 평균 +0.010이었다(T_H1 0.433, E0 0.443).
+- 같은 새 환경에서 두 번 돌린 결과(시드 42~44 × 겹 배정 3, 9번)는 모든 숫자가 같았다. 그래서 코드가 아니라 환경 차이(Python 버전, CUDA 라이브러리 세부 버전 등)로 결과가 조금 바뀐 것으로 봤다.
+- 계획에 정한 대로 기준 6개를 새 환경에서 다시 돌려 E0_ 태그로 저장했고, 짝 비교는 E0 기준으로 한다. T_H1 기준은 설정이 같은 E0_T_H1_check를 그대로 쓴다.
+- 처음 시도에서 s6의 기본 시드가 42~44뿐이라 9번만 돌았다. S·T와 같게 `--seeds 42 43 44 45 46 47 48 49 50 51`을 직접 주고 다시 돌렸다. 윈도우 콘솔 기본 인코딩(cp949)으로 결과 json을 읽다 멈추는 일이 있어 `PYTHONUTF8=1`로 돌렸다. 실행마다 끝에 s6이 `results/cv`의 모든 json을 모아 요약표를 만들다가 `summary`가 없는 json에서 멈췄는데(KeyError), 태그별 json과 preds는 그 전에 저장된다.
+
+| 기준 | 옛 환경 평균 | 새 환경(E0) 평균 | 실행 시간(초) |
+|---|---|---|---|
+| S_R0_mlp → E0_S_R0_mlp | 0.3667 | 0.3649 | 157 |
+| S_R7_cnn → E0_S_R7_cnn | 0.4144 | 0.4140 | 323 |
+| S_K1_synth → E0_S_K1_synth | 0.4394 | 0.4401 | 584 |
+| T_H1_mlp_hmr → E0_T_H1_check | 0.4333 | 0.4433 | 176 |
+| T_H2_cnn_hmr → E0_T_H2_cnn_hmr | 0.4546 | 0.4587 | 295 |
+| T_H3_cnn_hmr_synth → E0_T_H3_cnn_hmr_synth | 0.4905 | 0.4920 | 586 |
+
+(발차기 윈도우 balanced accuracy, 30번 평균)
