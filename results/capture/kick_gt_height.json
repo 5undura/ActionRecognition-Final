@@ -1,0 +1,1016 @@
+{
+ "n": 29,
+ "skipped": [],
+ "per_seq": [
+  {
+   "file": "2017-01-31-B0367-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0367",
+   "frames": 251,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 15.200907398212049,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.30268829689004223,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.5922768813038384,
+    "jump_lift": [],
+    "air_frames": 12,
+    "false_air_frames": 12
+   },
+   "K1": {
+    "height_rmse": 0.5161525636539597,
+    "jump_lift": [],
+    "air_frames": 6,
+    "false_air_frames": 6
+   }
+  },
+  {
+   "file": "2017-01-31-B0367-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0367",
+   "frames": 255,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 17.64822592028693,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.2535708724538438,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.38014454682216925,
+    "jump_lift": [],
+    "air_frames": 5,
+    "false_air_frames": 5
+   },
+   "K1": {
+    "height_rmse": 0.2535708724538438,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-01-31-B0367-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0367",
+   "frames": 334,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 23.646732889954556,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.1860748448555061,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 1.237813514860749,
+    "jump_lift": [],
+    "air_frames": 29,
+    "false_air_frames": 29
+   },
+   "K1": {
+    "height_rmse": 1.4073377946390877,
+    "jump_lift": [],
+    "air_frames": 28,
+    "false_air_frames": 28
+   }
+  },
+  {
+   "file": "2017-01-31-B0368-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0368",
+   "frames": 219,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 10.310291854951515,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.29786159636015297,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.29786159636015297,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.29786159636015297,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-01-31-B0368-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0368",
+   "frames": 259,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 11.411639276057562,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.09505023154231332,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.09505023154231332,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.09505023154231332,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-01-31-B0368-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0368",
+   "frames": 325,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 14.082636724959164,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.1777792297171105,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.1777792297171105,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.1777792297171105,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-01-31-B0369-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0369",
+   "frames": 245,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 15.94913956749605,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.23516476892118143,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.23516476892118143,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.3278415113056455,
+    "jump_lift": [],
+    "air_frames": 4,
+    "false_air_frames": 4
+   }
+  },
+  {
+   "file": "2017-01-31-B0369-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0369",
+   "frames": 276,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 20.75471047997819,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.16588939144666487,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.16588939144666487,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.16588939144666487,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-01-31-B0369-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0369",
+   "frames": 280,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 25.681963111076623,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.2310047204597718,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.2310047204597718,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.2310047204597718,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-01-31-B0370-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0370",
+   "frames": 219,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 10.865306669751984,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.22839814426553448,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.22839814426553448,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.22839814426553448,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-01-31-B0370-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0370",
+   "frames": 236,
+   "fps": 28.571428571428573,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 14.159173748812204,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.16823320007842182,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.16823320007842182,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.16823320007842182,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0371-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0371",
+   "frames": 241,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 8.894062938309876,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.26581805594502117,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.26581805594502117,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.24782950549891875,
+    "jump_lift": [],
+    "air_frames": 6,
+    "false_air_frames": 6
+   }
+  },
+  {
+   "file": "2017-02-20-B0371-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0371",
+   "frames": 254,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 12.192295971696899,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.24062605091650363,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.48348307249969247,
+    "jump_lift": [],
+    "air_frames": 6,
+    "false_air_frames": 6
+   },
+   "K1": {
+    "height_rmse": 0.24062605091650363,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0371-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0371",
+   "frames": 296,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 21.75224507796204,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.34976500966713187,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.34976500966713187,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.34976500966713187,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0372-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0372",
+   "frames": 239,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 12.808557569440538,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.29317194270154817,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.667403285287653,
+    "jump_lift": [],
+    "air_frames": 15,
+    "false_air_frames": 15
+   },
+   "K1": {
+    "height_rmse": 0.6973078699486865,
+    "jump_lift": [],
+    "air_frames": 13,
+    "false_air_frames": 13
+   }
+  },
+  {
+   "file": "2017-02-20-B0372-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0372",
+   "frames": 256,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 18.36379540063905,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.3145796470043794,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.6392210165280245,
+    "jump_lift": [],
+    "air_frames": 13,
+    "false_air_frames": 13
+   },
+   "K1": {
+    "height_rmse": 0.6764939327643389,
+    "jump_lift": [],
+    "air_frames": 13,
+    "false_air_frames": 13
+   }
+  },
+  {
+   "file": "2017-02-20-B0372-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0372",
+   "frames": 263,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 19.492145550653785,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.3848471317988119,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.3848471317988119,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.3848471317988119,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0373-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0373",
+   "frames": 269,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 15.388256684839007,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.23979028594866375,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.23979028594866375,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.23979028594866375,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0373-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0373",
+   "frames": 295,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 19.88077252927064,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.20306764602010074,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.20306764602010074,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.20306764602010074,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0373-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0373",
+   "frames": 275,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 26.13788021233826,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.2736875839012836,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.2736875839012836,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.2736875839012836,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0374-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0374",
+   "frames": 456,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 7.1965658130419,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.12501719722878343,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.12501719722878343,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.12501719722878343,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0374-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0374",
+   "frames": 191,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 8.671597210114367,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.18324964950852235,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.18324964950852235,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.18324964950852235,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0374-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0374",
+   "frames": 430,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 22.512384851516444,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.24788522191653983,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 1.8893696565120004,
+    "jump_lift": [],
+    "air_frames": 11,
+    "false_air_frames": 11
+   },
+   "K1": {
+    "height_rmse": 0.5761088133823581,
+    "jump_lift": [],
+    "air_frames": 5,
+    "false_air_frames": 5
+   }
+  },
+  {
+   "file": "2017-02-20-B0375-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0375",
+   "frames": 292,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 13.962588487957895,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.2486806578061271,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 2.260468775816166,
+    "jump_lift": [],
+    "air_frames": 22,
+    "false_air_frames": 22
+   },
+   "K1": {
+    "height_rmse": 2.303459521789042,
+    "jump_lift": [],
+    "air_frames": 36,
+    "false_air_frames": 36
+   }
+  },
+  {
+   "file": "2017-02-20-B0375-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0375",
+   "frames": 267,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 18.291860584645114,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.2821627269023393,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.2821627269023393,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.2821627269023393,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0375-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0375",
+   "frames": 374,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 16.399128349991454,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.38123075972424064,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.38123075972424064,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.38123075972424064,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0376-S02-E01-T01.c3d",
+   "tech": "S02",
+   "athlete": "B0376",
+   "frames": 258,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 7.844906427149589,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.2004536894936714,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.2004536894936714,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.2004536894936714,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0376-S04-E01-T01.c3d",
+   "tech": "S04",
+   "athlete": "B0376",
+   "frames": 277,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 15.11299041826516,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.23175997279782468,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.23175997279782468,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.23175997279782468,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  },
+  {
+   "file": "2017-02-20-B0376-S05-E01-T01.c3d",
+   "tech": "S05",
+   "athlete": "B0376",
+   "frames": 261,
+   "fps": 31.25,
+   "missing": 0.0,
+   "gt_air_frames": 0,
+   "n_jumps": 0,
+   "gt_range_cm": 17.777855302431757,
+   "gt_lift": [],
+   "base": {
+    "height_rmse": 0.3147411973961475,
+    "jump_lift": []
+   },
+   "K0": {
+    "height_rmse": 0.3147411973961475,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   },
+   "K1": {
+    "height_rmse": 0.3147411973961475,
+    "jump_lift": [],
+    "air_frames": 0,
+    "false_air_frames": 0
+   }
+  }
+ ],
+ "groups": {
+  "all": {
+   "n": 29,
+   "frames": 8093,
+   "gt_air_frames": 0,
+   "gt_range_cm": 15.944504035234502,
+   "base": {
+    "mean": 0.2455948180575236,
+    "median": 0.24062605091650363,
+    "max": 0.3848471317988119
+   },
+   "K0": {
+    "mean": 0.4546604461639306,
+    "median": 0.2736875839012836,
+    "max": 2.260468775816166,
+    "false_air_frames": 113,
+    "seqs_with_false_air": 8
+   },
+   "K1": {
+    "mean": 0.40623164829689223,
+    "median": 0.2535708724538438,
+    "max": 2.303459521789042,
+    "false_air_frames": 111,
+    "seqs_with_false_air": 8
+   },
+   "K0_minus_base": {
+    "mean": 0.20906562810640697,
+    "ci": [
+     0.05640695859200339,
+     0.407118058625529
+    ],
+    "n_lower": 0
+   },
+   "K1_minus_base": {
+    "mean": 0.16063683023936867,
+    "ci": [
+     0.03387284898616144,
+     0.3396050275864998
+    ],
+    "n_lower": 1
+   },
+   "K1_minus_K0": {
+    "mean": -0.048428797867038305,
+    "ci": [
+     -0.15226581222741958,
+     0.013983699164619792
+    ],
+    "n_lower": 5
+   }
+  },
+  "S02": {
+   "n": 10,
+   "frames": 2689,
+   "gt_air_frames": 0,
+   "gt_range_cm": 11.84205834111504,
+   "base": {
+    "mean": 0.24370446355607264,
+    "median": 0.24423547187739542,
+    "max": 0.30268829689004223
+   },
+   "K0": {
+    "mean": 0.5112652680570666,
+    "median": 0.2528041709468425,
+    "max": 2.260468775816166,
+    "false_air_frames": 49,
+    "seqs_with_false_air": 3
+   },
+   "K1": {
+    "mean": 0.5184111885493059,
+    "median": 0.2728455509295359,
+    "max": 2.303459521789042,
+    "false_air_frames": 65,
+    "seqs_with_false_air": 5
+   },
+   "K0_minus_base": {
+    "mean": 0.26756080450099395,
+    "ci": [
+     0.0,
+     0.6783827039202326
+    ],
+    "n_lower": 0
+   },
+   "K1_minus_base": {
+    "mean": 0.27470672499323323,
+    "ci": [
+     0.01774871658717126,
+     0.6967290270728729
+    ],
+    "n_lower": 1
+   },
+   "K1_minus_K0": {
+    "mean": 0.007145920492239244,
+    "ci": [
+     -0.01865523340736715,
+     0.033114414603674716
+    ],
+    "n_lower": 2
+   }
+  },
+  "S04": {
+   "n": 10,
+   "frames": 2566,
+   "gt_air_frames": 0,
+   "gt_range_cm": 15.64870615397661,
+   "base": {
+    "mean": 0.21381893886709138,
+    "median": 0.2174138094089627,
+    "max": 0.3145796470043794
+   },
+   "K0": {
+    "mean": 0.28322614541460733,
+    "median": 0.2174138094089627,
+    "max": 0.6392210165280245,
+    "false_air_frames": 24,
+    "seqs_with_false_air": 3
+   },
+   "K1": {
+    "mean": 0.25001036744308736,
+    "median": 0.2174138094089627,
+    "max": 0.6764939327643389,
+    "false_air_frames": 13,
+    "seqs_with_false_air": 1
+   },
+   "K0_minus_base": {
+    "mean": 0.06940720654751595,
+    "ci": [
+     0.0,
+     0.14699284788907752
+    ],
+    "n_lower": 0
+   },
+   "K1_minus_base": {
+    "mean": 0.03619142857599595,
+    "ci": [
+     0.0,
+     0.10857428572798784
+    ],
+    "n_lower": 0
+   },
+   "K1_minus_K0": {
+    "mean": -0.03321577797151999,
+    "ci": [
+     -0.08654350662713542,
+     0.007454583247262869
+    ],
+    "n_lower": 2
+   }
+  },
+  "S05": {
+   "n": 9,
+   "frames": 2838,
+   "gt_air_frames": 0,
+   "gt_range_cm": 20.831441341209345,
+   "base": {
+    "mean": 0.2830017443818382,
+    "median": 0.2736875839012836,
+    "max": 0.3848471317988119
+   },
+   "K0": {
+    "mean": 0.5822487560041386,
+    "median": 0.34976500966713187,
+    "max": 1.8893696565120004,
+    "false_air_frames": 40,
+    "seqs_with_false_air": 2
+   },
+   "K1": {
+    "mean": 0.4551669156317716,
+    "median": 0.34976500966713187,
+    "max": 1.4073377946390877,
+    "false_air_frames": 33,
+    "seqs_with_false_air": 2
+   },
+   "K0_minus_base": {
+    "mean": 0.29924701162230044,
+    "ci": [
+     0.0,
+     0.7153538754674056
+    ],
+    "n_lower": 0
+   },
+   "K1_minus_base": {
+    "mean": 0.17216517124993333,
+    "ci": [
+     0.0,
+     0.4435569378685071
+    ],
+    "n_lower": 0
+   },
+   "K1_minus_K0": {
+    "mean": -0.12708184037236706,
+    "ci": [
+     -0.4377536143765474,
+     0.056508093259446245
+    ],
+    "n_lower": 1
+   }
+  }
+ }
+}
