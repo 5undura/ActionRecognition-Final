@@ -45,6 +45,7 @@ KO = {"G0": "GVHMR 단독", "Ga": "+ 높이 복원 (MediaPipe 2D)", "Ga2": "+ �
       "Gc": "+ 떨림 제거", "Gabc": "+ 셋 다"}
 FRAME_KEYS = ["mpjpe_cam", "pa_mpjpe", "ang_knee", "ang_hip", "ang_elbow"]
 HIPS, ANKLES = [pp.L_HIP, pp.R_HIP], [pp.L_ANKLE, pp.R_ANKLE]
+HEIGHT_FN = None   # s26_flight_fix.py가 높이 복원을 바꿔 끼우는 자리. None이면 원래대로 (실험 G의 숫자가 그대로 나옴)
 
 
 def world_to_cam_rot(W, C):
@@ -123,6 +124,8 @@ def evaluate(seq, kp_dir, gt_dir, hmr_dir, thr):
 
     def my_height(Wx, img):
         """내 방식의 골반 높이: 카메라 좌표의 몸 + 화면 좌표"""
+        if HEIGHT_FN is not None:
+            return HEIGHT_FN(to_npz_frame(Wx, R), img, fps, Wx)
         img_s, contact, ground_px, _ = contact_of(img)
         out, _, _ = pp.height(to_npz_frame(Wx, R), img_s, contact, fps, ground_px)
         return out[:, HIPS, 1].mean(1)

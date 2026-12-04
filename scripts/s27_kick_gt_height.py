@@ -200,7 +200,8 @@ def my_height(seq, img, fps):
     return out[:, HIPS, 1].mean(1), contact
 
 
-def evaluate(path, rng):
+def evaluate(path, rng, height_fn=None):
+    """height_fn(seq, img, fps, world) → (골반 높이, 닿음). None이면 지금의 높이 복원 (s26이 고친 규칙을 넣어 볼 때 씀)"""
     mk, rate = load_c3d(path)
     if mk is None:
         return dict(file=path.name, skipped="필요한 마커 이름이 없음")
@@ -224,7 +225,7 @@ def evaluate(path, rng):
     h_base = -seq[:, pp.FOOT, 1].min(1)
     out["base"] = height_metrics(h_base, gt_h, det, jumps)
     for name, im in (("K0", img), ("K1", img + rng.normal(0, NOISE_PX, img.shape))):
-        h, contact = my_height(seq, im, fps)
+        h, contact = my_height(seq, im, fps) if height_fn is None else height_fn(seq, im, fps, P)
         out[name] = height_metrics(h, gt_h, det, jumps)
         out[name]["air_frames"] = int((~contact).sum())
         out[name]["false_air_frames"] = int((~contact & ~air).sum())

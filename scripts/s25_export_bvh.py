@@ -17,6 +17,7 @@ BVH가 담는 것
 두 가지 버전
   raw    : GVHMR 세계 좌표 그대로
   height : 골반의 수직 위치만 내 높이 복원 값으로 바꾼 것 (s22의 Ga2: GVHMR 관절을 화면에 투영한 2D로 닿음·공중 높이 판정)
+           공중 판정 규칙은 --flight-rule 로 바꿔 볼 수 있다 (기본 none = 고치지 않음. 실험 X에서 채택된 규칙은 없고 c는 탐색 결과. docs/mocap_extension.md 의 X)
            바닥이 y=0이 된다. 수평 이동과 회전은 raw와 같다.
 
 확인 (--check): 쓴 파일을 다시 읽어 FK로 22관절 위치를 계산하고 원래 joints_global과 비교 (왕복 오차, 기준 1mm 미만)
@@ -118,22 +119,24 @@ def skeleton_from_npz(z):
     return R, offsets, ends, Jg[:, 0].copy(), spread
 
 
-def recovered_height(z):
-    """내 높이 복원(s22의 Ga2)으로 구한 프레임별 엉덩이 중심 높이 [m]와, GVHMR 세계 좌표의 엉덩이 중심 높이. 바닥이 0"""
-    import motion_post as pp          # pandas가 필요해서 여기서만 불러온다
+def gvhmr_inputs(z):
+    """높이 복원에 넣을 것: 카메라 방향의 엉덩이 중심 3D, 화면 좌표(GVHMR 관절의 투영), fps, 세계 좌표 (모두 MediaPipe 33점 자리)"""
     from s22_hybrid import to_npz_frame, world_to_cam_rot
     names = z["joint_names"]
-    step, src_fps = int(z["step"]), float(z["src_fps"])
-    fps = src_fps / step
+    fps = float(z["src_fps"]) / int(z["step"])
     C = smplx_to_mp33(z["joints_incam"], names).astype(np.float64)
     W = smplx_to_mp33(z["joints_global"], names).astype(np.float64)
-    R = world_to_cam_rot(W, C)
     img = project(C, z["K"])[..., :2].astype(np.float64)
-    pp.CONTACT.update(window_s=3.0, fps=fps, tol=0.04)
-    img_s = pp.smooth(pp.hampel(img, floor=2.0)[0], fps)
-    contact, ground_px, _ = pp.detect_contact(img_s)
-    out, _, _ = pp.height(to_npz_frame(W, R), img_s, contact, fps, ground_px)
-    return out[:, HIPS, 1].mean(1), W[:, HIPS, 1].mean(1), contact
+    return to_npz_frame(W, world_to_cam_rot(W, C)), img, fps, W
+
+
+def recovered_height(z, rule="none"):
+    """내 높이 복원(s22의 Ga2)으로 구한 프레임별 엉덩이 중심 높이 [m]와, GVHMR 세계 좌표의 엉덩이 중심 높이. 바닥이 0
+    rule: 공중 판정을 고치는 규칙 (s26_flight_fix.py, 실험 X). "none"이면 고치기 전 그대로"""
+    from s26_flight_fix import height_with_rule   # pandas가 필요한 motion_post를 여기서만 불러온다
+    seq, img, fps, W = gvhmr_inputs(z)
+    h, contact, _ = height_with_rule(seq, img, fps, rule, W)
+    return h, W[:, HIPS, 1].mean(1), contact
 
 
 # ------------------------------------------------------------------ BVH 쓰기·읽기
@@ -226,11 +229,11 @@ def fk_from_bvh(path, scale=100.0):
 
 
 # ------------------------------------------------------------------ 실행
-def export_one(src, dst_dir, scale, tpose_frame, check):
+def export_one(src, dst_dir, scale, tpose_frame, check, rule="none"):
     z = np.load(src)
     R, offsets, ends, root, spread = skeleton_from_npz(z)
     frame_time = int(z["step"]) / float(z["src_fps"])
-    h_new, h_old, contact = recovered_height(z)
+    h_new, h_old, contact = recovered_height(z, rule)
     root_h = root.copy()
     root_h[:, 1] += h_new - h_old
     Jg = z["joints_global"][:, :22].astype(np.float64)
@@ -276,6 +279,8 @@ def main():
     ap.add_argument("--unit", choices=["cm", "m"], default="cm")
     ap.add_argument("--tpose-frame", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--flight-rule", default="none", choices=["none", "a", "b", "c", "ab", "N"],
+                    help="높이 복원의 공중 판정 규칙 (s26, 실험 X). 기본 none = 고치지 않음 (채택된 규칙이 없다)")
     ap.add_argument("--only", default=None, help="경로에 이 글자가 들어간 npz만")
     args = ap.parse_args()
     scale = 100.0 if args.unit == "cm" else 1.0
@@ -284,7 +289,7 @@ def main():
         rel = src.relative_to(args.src)
         if args.only and args.only not in str(rel):
             continue
-        info = export_one(src, args.out / rel.parent, scale, args.tpose_frame, args.check)
+        info = export_one(src, args.out / rel.parent, scale, args.tpose_frame, args.check, args.flight_rule)
         info["split"] = str(rel.parent)
         rows.append(info)
         msg = f"{rel}  {info['frames']}프레임  오프셋 표준편차 {info['offset_spread_mm']:.4f}mm"
