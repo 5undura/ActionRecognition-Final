@@ -28,6 +28,7 @@
 사용: python s17_gt_eval.py                # 30fps
       python s17_gt_eval.py --fps 60       # 60fps 추출 결과
       python s17_gt_eval.py --hmr gvhmr    # GVHMR 결과(s18이 만든 data/aist_keypoints_gvhmr/fps30)도 같은 지표로
+      python s17_gt_eval.py --hmr gemx     # GEM-X 결과(s28) → results/capture/aist_fps30_gemx.json 만 (요약 표·그림은 안 건드림)
       python s17_gt_eval.py --figures-only # 저장된 json으로 표와 그림만 다시
 """
 import argparse
@@ -463,7 +464,8 @@ def run(fps_tag, data_dir, results_dir, hmr=None):
     for s in per_seq.values():
         if "reproj_px" in s:
             s["reproj_px"] = {str(k): v for k, v in s["reproj_px"].items()}
-    json.dump(result, open(out / f"aist_fps{fps_tag}.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    name = f"aist_fps{fps_tag}.json" if hmr in (None, HMR) else f"aist_fps{fps_tag}_{hmr}.json"   # gvhmr 말고 다른 추정기는 따로 저장
+    json.dump(result, open(out / name, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     return result
 
 
@@ -679,7 +681,7 @@ def main():
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     ap.add_argument("--fps", type=int, default=30, help="data/aist_keypoints/fps<값> 을 평가")
-    ap.add_argument("--hmr", default=None, help="몸 모델 기반 추정기 결과도 같이 평가 (gvhmr → data/aist_keypoints_gvhmr/fps<값>, s18이 만듦)")
+    ap.add_argument("--hmr", default=None, help="몸 모델 기반 추정기 결과도 같이 평가 (gvhmr → data/aist_keypoints_gvhmr/fps<값>, s18이 만듦. gemx → data/aist_keypoints_gemx, s28이 만듦, 결과는 aist_fps<값>_gemx.json)")
     ap.add_argument("--figures-only", action="store_true")
     a = ap.parse_args()
     data_dir, results_dir = Path(a.data_dir), Path(a.results_dir)
@@ -688,6 +690,8 @@ def main():
         g = r["summary"]["all"]
         print(f"\n{r['n_evaluated']}시퀀스, 실패율 {r['fail_rate'] * 100:.1f}%  MPJPE(수직 기준) raw {g['means']['raw']['mpjpe_grav_all']:.1f} → "
               f"full {g['means']['full']['mpjpe_grav_all']:.1f} mm,  PA raw {g['means']['raw']['pa_mpjpe_all']:.1f} → full {g['means']['full']['pa_mpjpe_all']:.1f} mm")
+    if a.hmr not in (None, HMR):                                       # 다른 추정기(gemx 등)는 json만. 요약 표와 그림은 그대로 둔다
+        return
     write_summary(results_dir)
     figures(results_dir, data_dir, 30 if (results_dir / "capture" / "aist_fps30.json").exists() else a.fps)
 

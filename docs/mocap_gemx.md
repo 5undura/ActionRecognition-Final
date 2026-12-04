@@ -44,3 +44,30 @@
 - GEM-X 설정(초점거리, 검출기, 카메라 모드)은 결과를 보고 바꾸지 않는다. 영상이 실패하면 실패한 대로 적고, 고칠 때는 이유와 전후를 같이 적는다.
 - 한 번에 하나만 바꾼다: 추정기 비교(GEM-X 단독) 다음에 높이 복원.
 - `data/gemx_out`이 150MB를 넘으면 관절 좌표만 올린다. 끝나면 AIST 영상과 임시 폴더를 지운다.
+
+## 설치 기록 (2026-12-04)
+
+- 결과: 네이티브 Windows 11에서 설치됐다. WSL2와 Docker는 쓰지 않았다. 14:48에 시작해서 15:20에 첫 영상(AIST++ gHO_sBM_c01_d21_mHO5_ch10, 213프레임)을 돌렸으니 32분 걸렸다. 그중 대부분은 가중치 내려받기(약 7.5GB)였다.
+- 환경: `C:\3DMoCap\gemx_env` (Python 3.11.9, venv). torch 2.11.0+cu128(CUDA 12.8), numpy 2.4.6, transformers 5.3.0, py-soma-x 0.3.3, usd-core 26.11, warp-lang 1.20.0, cholespy 2.2.0, onnxruntime 1.32.0(CPU, 사람 검출기용), opencv-python-headless 4.14.0. GEM-X 커밋 4aef145, `gem` 0.1.0.
+- 명령 (GEM-X 폴더에서):
+
+```
+py -3.11 -m venv ..\gemx_env
+..\gemx_env\Scripts\python -m pip install --upgrade pip            (GVHMR 설치 때 옛 pip이 인증서 문제로 실패한 적이 있어서 먼저 26.3으로 올림)
+..\gemx_env\Scripts\python -m pip install torch==2.11.0 torchvision --index-url https://download.pytorch.org/whl/cu128
+..\gemx_env\Scripts\python -m pip install -e ".[video]" huggingface_hub truststore imageio-ffmpeg
+copy (imageio-ffmpeg의 ffmpeg 9.0.2 실행 파일) ..\gemx_env\Scripts\ffmpeg.exe     (GEM-X가 PATH의 ffmpeg를 부름)
+hf_hub_download("nvidia/GEM-X", body_s240000.ckpt, vitpose.pth, motion_native77_e774_s292175.ckpt, motion_stats_raw.npz,
+                body_video_native77.yaml, motion_native77.yaml, body_config.json) → weights/
+hf_hub_download("nvidia/SOMA-X", SOMA_neutral.npz, SOMA_template_rig.usda, SOMA_procedural_transforms.json, revision v0.3.3) → assets/soma/
+curl OpenMMLab yolox_x_8xb8-300e_humanart-a39d44ed.zip → end2end.onnx를 weights/yolox_humanart.onnx로
+```
+
+- 막혔던 점: `hf download` 명령이 SSL 인증서 확인 실패(회사망)로 안 됐다. Python에서 `truststore.inject_into_ssl()`로 윈도우 인증서 저장소를 쓰게 하고 `hf_hub_download`로 받았다. ffmpeg가 PATH에 없어서 imageio-ffmpeg에 들어 있는 실행 파일을 가상환경 Scripts 폴더에 `ffmpeg.exe`로 복사했다. 이 두 가지 말고는 문서대로 됐다(usd-core, cholespy, warp-lang 모두 윈도우용 휠이 있었다).
+- 가중치 확인용 sha256 앞 16자리: body_s240000.ckpt e244d27f2834eb63, motion_native77_e774_s292175.ckpt c7790f4587e518bc, vitpose.pth 8e3eec71dbd6bb74, motion_stats_raw.npz b7719b634e0fc1f0, yolox_humanart.onnx 8e9ea96a176bd485. Hugging Face 저장소 리비전: nvidia/GEM-X b111f2d, nvidia/SOMA-X v0.3.3(d281db2). 손 모델(EgoHand)과 메시 보정(correctives_model.pt)은 받지 않았다.
+- 라이선스: GEM-X 코드 Apache-2.0, GEM-X 가중치 NVIDIA Open Model License, SOMA-X 자산 Apache-2.0(Hugging Face 모델 카드 기준), 사람 검출기 YOLOX(OpenMMLab, Apache-2.0). 가중치와 자산은 저장소에 올리지 않았다.
+- 첫 영상에서 확인한 것: GEM-X 세계 좌표는 이미 y가 위였다(머리 − 발 = y 방향 +1.2m). 카메라 좌표는 OpenCV 방향(y 아래)이고, 왼쪽 어깨가 화면 오른쪽(+x)에 있었다. 초점거리는 2202.9px(1920×1080의 대각선)로 GVHMR npz의 K와 같았다. 그래서 세계 좌표는 돌리지 않고 그대로 저장했다.
+
+## s17 수정 확인
+- `--hmr`에 gvhmr이 아닌 이름(gemx)을 주면 결과를 `aist_fps30_<이름>.json`에 쓰고 요약 표(`summary.md`)와 그림은 다시 만들지 않게 했다(6줄). 고친 뒤 `--hmr gvhmr`을 다시 돌린 json은 저장된 `aist_fps30.json`과 모든 숫자가 같았다(차이 0, 16초).
+- 이때 같이 다시 만들어진 `summary.md`는 4줄이 달랐다(기울기 각도 표의 '낮아진 시퀀스 수'와 0.0의 부호). json이 같으므로 표를 만드는 코드 쪽 문제로 보이고 이번 수정과는 관계없다. 저장소의 `summary.md`와 그림은 원래대로 되돌려 두었다.
