@@ -34,7 +34,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from common import DATA_DIR, FINAL_ROOT, RESULTS_DIR, angle_features, normalize_windows
-from models import build_model
+from models import build_model, build_graph_model
 from s3_train import mirror, predict_probs
 
 SEEDS = [42, 43, 44]
@@ -82,7 +82,10 @@ def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device, return_model=False):
         Xtr, Xte = ((Xtr - mu) / sd).astype(np.float32), ((Xte - mu) / sd).astype(np.float32)
     if a.mirror:
         Xtr, ytr = np.concatenate([Xtr, mirror(Xtr)]), np.concatenate([ytr, ytr])
-    model = build_model(a.model, n_cls, dropout=a.dropout, frame_dim=Xtr.shape[2], seq_len=Xtr.shape[1]).to(device)
+    if a.model in ("stgcn", "transformer"):   # G: 그래프 합성곱과 작은 Transformer (크기는 --model-size)
+        model = build_graph_model(a.model, a.model_size, n_cls, frame_dim=Xtr.shape[2]).to(device)
+    else:
+        model = build_model(a.model, n_cls, dropout=a.dropout, frame_dim=Xtr.shape[2], seq_len=Xtr.shape[1]).to(device)
     if a.class_weight:
         cnt = np.bincount(ytr, minlength=n_cls).astype(np.float64)
         w = torch.tensor(cnt.sum() / (n_cls * np.maximum(cnt, 1)), dtype=torch.float32, device=device)
@@ -109,7 +112,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
     ap.add_argument("--desc", default="")
-    ap.add_argument("--model", choices=["mlp", "lstm", "cnn"], required=True)
+    ap.add_argument("--model", choices=["mlp", "lstm", "cnn", "stgcn", "transformer"], required=True)
+    ap.add_argument("--model-size", choices=["s", "l"], default="s",
+                    help="G: stgcn/transformer 크기. s = 1D-CNN과 비슷한 파라미터 수, l = 약 10배 (models.GRAPH_CONFIGS)")
     ap.add_argument("--dataset", default="dataset")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--lr", type=float, default=1e-3)
