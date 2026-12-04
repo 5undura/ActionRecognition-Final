@@ -38,6 +38,15 @@ npz 내용
   --changed-only : 고른 트랙이 area와 다른 영상만 GVHMR을 돌림
   --compare-out  : 기존 결과 폴더. area 트랙의 상자가 기존 npz의 bbx_xys와 같은지 기록 (같은 트랙인지 확인용)
   사용: python gvhmr_batch.py --videos V --out O --select --mp-root <저장소>/data --select-only --compare-out <기존 gvhmr_out>
+
+트랙 이어 붙이기 (--stitch, --select 와 같이 줄 때만. 주지 않으면 위와 완전히 같음)
+  고른 트랙이 없는 프레임 구간(빈 구간)마다, 그 구간에 나오고 고른 트랙과 같은 프레임에 한 번도 같이 나오지 않는 트랙을 후보로 한다.
+  후보마다 빈 구간 안의 프레임에서 (a) mp 겹침 점수(mp_overlap)를 계산하고, 그 점수를 후보가 빈 구간에 나온 프레임 수로 나눈 값을
+  겹침 비율로 한다 (MediaPipe가 사람을 못 잡은 프레임은 0). 점수가 가장 높은 후보의 겹침 비율이 0.5 이상이면 그 후보의 상자를
+  그 프레임에 쓰고, 빈 구간에 아직 채우지 못한 프레임이 남으면 남은 후보로 같은 일을 되풀이한다.
+  끝까지 채우지 못한 프레임은 전과 같이 보간하고 npz의 measured 배열(프레임마다 bool)에 False로 남긴다.
+  --changed-only 와 같이 주면 실제로 다른 트랙을 이어 붙인 영상만 GVHMR을 돌린다.
+  로그 track_select.csv 끝에 stitch 열(빈 구간, 쓴 트랙과 프레임 수·비율, 버린 후보와 비율, 보간 프레임 수)을 붙인다.
 """
 import argparse
 import csv
@@ -58,6 +67,7 @@ BOX_GROW = 0.10        # (a) 상자를 가로세로 10% 넓힘 (양쪽 5%씩)
 LEGS_MIN_COVER = 0.25  # (b) 후보: 프레임의 25% 이상에 나오는 트랙
 LEGS_PCT = 90          # (b) 발목 속도의 백분위
 ANKLE_CONF = 0.5
+STITCH_MIN_RATIO = 0.5  # --stitch: 후보 트랙을 쓰는 최소 겹침 비율
 
 
 def load_demo(root):
@@ -116,6 +126,57 @@ def mp_overlap(frame_ids, boxes, mp_img):
     return score
 
 
+def runs(frames):
+    """정렬된 프레임 번호 → 연속 구간 [(시작, 끝)] (끝 포함)"""
+    out = []
+    for f in frames:
+        if out and f == out[-1][1] + 1:
+            out[-1][1] = f
+        else:
+            out.append([f, f])
+    return [tuple(r) for r in out]
+
+
+def stitch_track(chosen, id_frames, id_boxes, n, mp_img):
+    """--stitch: 고른 트랙의 빈 구간을 다른 트랙의 상자로 채운다.
+    반환: 프레임 번호(정렬), 상자, measured (n,) bool, 기록(dict)"""
+    own = set(int(f) for f in id_frames[chosen])
+    frame_box = {int(f): b for f, b in zip(id_frames[chosen], id_boxes[chosen])}
+    cand_all = [k for k in id_frames if k != chosen and not own.intersection(int(f) for f in id_frames[k])]
+    log = dict(gaps=[], used=[], rejected=[])
+    for g0, g1 in runs([f for f in range(n) if f not in own]):
+        missing = set(range(g0, g1 + 1))
+        log["gaps"].append([g0, g1])
+        cands = list(cand_all)
+        while missing and cands:
+            scored = []
+            for k in cands:
+                sel = [i for i, f in enumerate(id_frames[k]) if int(f) in missing]
+                if not sel:
+                    continue
+                fr = [int(id_frames[k][i]) for i in sel]
+                bx = id_boxes[k][sel]
+                sc = mp_overlap(fr, bx, mp_img) if mp_img is not None else 0.0
+                scored.append((sc, k, fr, bx))
+            if not scored:
+                break
+            sc, k, fr, bx = max(scored, key=lambda t: (t[0], -int(t[1])))
+            ratio = sc / len(fr)
+            if ratio < STITCH_MIN_RATIO:                         # 점수가 가장 높은 후보도 0.5 미만이면 이 구간은 보간
+                log["rejected"].append(dict(gap=[g0, g1], id=int(k), frames=len(fr), ratio=round(ratio, 4)))
+                break
+            for f, b in zip(fr, bx):
+                frame_box[f] = b
+                missing.discard(f)
+            log["used"].append(dict(gap=[g0, g1], id=int(k), frames=len(fr), ratio=round(ratio, 4)))
+            cands.remove(k)
+    frames = sorted(frame_box)
+    measured = np.zeros(n, bool)
+    measured[frames] = True
+    log["interp"] = int((~measured).sum())
+    return frames, np.stack([frame_box[f] for f in frames]), measured, log
+
+
 def ankle_speed(kp, frame_ids, bbx_xys, fps):
     """(b) ViTPose 발목(COCO 15, 16)의 초당 이동 거리 ÷ 상자 크기, 두 발목 중 큰 값의 LEGS_PCT 백분위. 트랙이 잡힌 연속 프레임만"""
     present = np.zeros(len(kp), bool)
@@ -140,7 +201,7 @@ class Selector:
         self.vitpose = VitPoseExtractor(tqdm_leave=False)
 
     @torch.no_grad()
-    def run(self, video_path, mp_img, fps, rule):
+    def run(self, video_path, mp_img, fps, rule, stitch=False):
         from hmr4d.utils.geo.hmr_cam import get_bbx_xys_from_xyxy
         from hmr4d.utils.preproc import Tracker
         hist = self.tracker.track(str(video_path))
@@ -163,8 +224,12 @@ class Selector:
         if chosen is None:                                       # MediaPipe npz가 없으면 데모 규칙으로
             chosen, rule = area_id, "area(MediaPipe 없음)"
         boxes = {k: fill_track(id_frames[k], id_boxes[k], n) for k in {area_id, chosen}}
-        return dict(n_frames=n, tracks=tracks, area_id=area_id, mp_id=mp_id, legs_id=legs_id, chosen=chosen, rule=rule,
-                    warn=(mp_id is not None and mp_id != legs_id), boxes=boxes)
+        res = dict(n_frames=n, tracks=tracks, area_id=area_id, mp_id=mp_id, legs_id=legs_id, chosen=chosen, rule=rule,
+                   warn=(mp_id is not None and mp_id != legs_id), boxes=boxes)
+        if stitch:                                               # --stitch: 빈 구간을 다른 트랙으로 채운 상자
+            fr, bx, measured, slog = stitch_track(chosen, id_frames, id_boxes, n, mp_img)
+            res.update(stitch_box=fill_track(fr, bx, n), measured=measured, stitch_log=slog)
+        return res
 
 
 def same_track(box_xyxy, old_xys):
@@ -201,7 +266,10 @@ def main():
     ap.add_argument("--select-only", action="store_true", help="T: 고르기 결과만 기록하고 GVHMR은 돌리지 않음 (이미 있는 npz도 다시 봄)")
     ap.add_argument("--changed-only", action="store_true", help="T: 고른 트랙이 area와 다른 영상만 GVHMR을 돌림")
     ap.add_argument("--compare-out", default=None, help="T: 기존 결과 폴더. area 트랙이 기존 npz의 상자와 같은지 기록")
+    ap.add_argument("--stitch", action="store_true", help="고른 트랙이 없는 구간을 시간이 겹치지 않는 다른 트랙의 상자로 채움 (--select 필요)")
     a = ap.parse_args()
+    if a.stitch and not a.select:
+        raise SystemExit("--stitch 는 --select 와 같이 줘야 함")
     root = Path.cwd()
     videos_dir, out_dir, work = Path(a.videos), Path(a.out), Path(a.work)
     videos = sorted(p for p in videos_dir.rglob("*") if p.suffix.lower() in VIDEO_EXTS and not p.name.startswith("."))
@@ -237,7 +305,7 @@ def main():
         sel_log = csv.writer(sel_file)
         if new_sel:
             sel_log.writerow(["video", "frames", "n_tracks", "area_id", "mp_id", "legs_id", "chosen", "rule", "warn",
-                              "same_center", "same_size", "tracks", "gpu"])
+                              "same_center", "same_size", "tracks", "gpu"] + (["stitch"] if a.stitch else []))
 
     for n, video in enumerate(todo):
         rel = video.relative_to(videos_dir)
@@ -257,7 +325,7 @@ def main():
             parts = rel.parts
             mp_path = Path(a.mp_root) / SPLIT_DIR.get(parts[0], parts[0]) / Path(*parts[1:]).with_suffix(".npz") if a.mp_root else None
             mp_img = np.load(mp_path, allow_pickle=True)["image"].astype(np.float64) if mp_path and mp_path.exists() else None
-            sel = selector.run(cfg.video_path, mp_img, fps / step, a.select_rule)
+            sel = selector.run(cfg.video_path, mp_img, fps / step, a.select_rule, stitch=a.stitch)
             same = (None, None)
             old = (Path(a.compare_out) / rel).with_suffix(".npz") if a.compare_out else None
             if old is not None and old.exists():
@@ -265,15 +333,26 @@ def main():
             tr = {int(k): {kk: (round(v, 4) if isinstance(v, float) else v) for kk, v in t.items()} for k, t in sel["tracks"].items()}
             sel_log.writerow([str(rel), sel["n_frames"], len(tr), sel["area_id"], sel["mp_id"], sel["legs_id"], sel["chosen"], sel["rule"],
                               "mp≠legs" if sel["warn"] else "", None if same[0] is None else round(same[0], 4),
-                              None if same[1] is None else round(same[1], 4), json.dumps(tr), gpu])
+                              None if same[1] is None else round(same[1], 4), json.dumps(tr), gpu]
+                             + ([json.dumps(sel["stitch_log"])] if a.stitch else []))
             sel_file.flush()
             print(f"[고르기] {rel}: 트랙 {len(tr)}개, area {sel['area_id']} / mp {sel['mp_id']} / legs {sel['legs_id']} → {sel['chosen']} ({sel['rule']})"
                   + ("  ⚠ (a)와 (b)가 다름" if sel["warn"] else "") + ("" if same[0] is None else f", 기존 상자와 중심 {same[0]:.3f} 크기 {same[1]:.3f}"))
-            if a.select_only or (a.changed_only and sel["chosen"] == sel["area_id"]):
+            if a.stitch:
+                sl = sel["stitch_log"]
+                print(f"  [이어 붙이기] 빈 구간 {len(sl['gaps'])}개, 쓴 트랙 "
+                      + (", ".join(f"{u['id']}({u['frames']}프레임, {u['ratio']:.2f})" for u in sl["used"]) or "없음")
+                      + (", 버린 후보 " + ", ".join(f"{r['id']}({r['ratio']:.2f})" for r in sl["rejected"]) if sl["rejected"] else "")
+                      + f", 보간 프레임 {sl['interp']}")
+                if a.select_only or (a.changed_only and not sl["used"]):
+                    continue
+            elif a.select_only or (a.changed_only and sel["chosen"] == sel["area_id"]):
                 continue
-            xyxy = sel["boxes"][sel["chosen"]]
+            xyxy = sel["stitch_box"] if a.stitch else sel["boxes"][sel["chosen"]]
             torch.save({"bbx_xyxy": xyxy, "bbx_xys": get_bbx_xys_from_xyxy(xyxy, base_enlarge=1.2).float()}, cfg.paths.bbx)   # 데모는 이 파일이 있으면 추적을 건너뜀
             track = (int(sel["chosen"]), sel["rule"])
+            if a.stitch:
+                track = track + (sel["measured"], json.dumps(sel["stitch_log"]))
         demo.run_preprocess(cfg)                                 # 사람 추적 → ViTPose 2D → 영상 특징
         data = demo.load_data_dict(cfg)
         if model is None:
@@ -297,7 +376,9 @@ def main():
             print(f"  ⚠ 프레임 수가 다름: 넣은 것 {len(src_frames)}, GVHMR {T}")
             save["src_frames"] = src_frames[:T]
         if track is not None:
-            save["track_id"], save["track_rule"] = track
+            save["track_id"], save["track_rule"] = track[:2]
+            if len(track) > 2:                                   # --stitch: 실제 상자가 있는 프레임 True, 보간한 프레임 False
+                save["measured"], save["stitch_log"] = track[2][:T], track[3]
         save["seconds"] = time.time() - t0
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_suffix(".tmp.npz")

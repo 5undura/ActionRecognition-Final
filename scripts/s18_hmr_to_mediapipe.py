@@ -33,6 +33,7 @@
 
 사용: python s18_hmr_to_mediapipe.py                # data/gvhmr_out 전부
       python s18_hmr_to_mediapipe.py --self-test    # 부호·투영 확인만
+      python s18_hmr_to_mediapipe.py --src gvhmr_out_stitch --out-suffix _hmr_v3   # 다른 폴더에 저장 (기본 _hmr)
 """
 import argparse
 from pathlib import Path
@@ -130,6 +131,9 @@ def convert(path, ref_path=None, match=False):
                 method="gvhmr")
     ok = frames < total
     save["image"][frames[ok]] = project(mp_cam, z["K"])[ok]
+    if "measured" in z.files:                                # gvhmr_batch.py --stitch 결과: frames 와 같은 순서, 보간한 프레임 False
+        save["measured"] = z["measured"][:len(frames)]
+        info["interp"] = int((~save["measured"]).sum())
     return save, info
 
 
@@ -176,6 +180,7 @@ def main():
     ap.add_argument("--all-frames", action="store_true",
                     help="MediaPipe가 사람을 못 잡은 프레임도 남김 (기본은 MediaPipe npz에 있는 프레임만 → s2가 만드는 윈도우가 원본 데이터셋과 1:1로 같음)")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--out-suffix", default="_hmr", help="저장 폴더 접미사: data/<split 폴더><접미사> (기본 _hmr, 기존 폴더를 덮어쓰지 않으려면 _hmr_v3 등)")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -192,7 +197,7 @@ def main():
             dst = data / "aist_keypoints_gvhmr" / "fps30" / f"{seq}.npz"
             ref = data / "aist_keypoints" / "fps30" / f"{seq}.npz"
         elif split in SPLIT_DIR:
-            dst = data / f"{SPLIT_DIR[split]}_hmr" / Path(*rel.parts[1:])
+            dst = data / f"{SPLIT_DIR[split]}{a.out_suffix}" / Path(*rel.parts[1:])
             ref = data / SPLIT_DIR[split] / Path(*rel.parts[1:])
         else:
             print(f"[건너뜀] {rel}: 첫 폴더가 train/test/test2/aist 가 아님")
