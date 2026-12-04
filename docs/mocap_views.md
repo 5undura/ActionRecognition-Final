@@ -47,3 +47,10 @@
 - MediaPipe 키포인트는 커밋한다(`git add -f`). 추정기 출력은 카메라별로 150MB를 넘으면 관절 좌표만 올리고 전체는 드라이브 MoCap/gvhmr_out, MoCap/gemx_out 아래 같은 구조로 올린다.
 - 평가는 한 번만 하고, 평가가 끝날 때까지 git을 쓰지 않는다. 실패한 영상은 빼고 이유를 적는다.
 - 끝나면 AIST 영상, SMPL 파일, 임시 폴더를 지운다.
+
+## 진행 기록
+
+### 1. 영상과 스크립트
+- `scripts/s40_fetch_views.py --download`로 c02~c09 영상 240개(3.4GB)를 `data/gt_aist/videos_views/c0X`에 받았다(21:15~21:27). 받지 못한 영상은 없었다.
+- `scripts/s40_run_views.py`로 GEM-X와 GVHMR을 동시에 돌리기 시작했고(21:28), 같은 때 `s40_fetch_views.py --extract --workers 6`으로 MediaPipe를 뽑기 시작했다. 같은 컴퓨터에서 다른 작업(3DGS)도 돌고 있어서 처리 시간은 혼자 돌릴 때보다 길게 나올 수 있다.
+- 평가 스크립트 `scripts/s40_view_eval.py`는 새 카메라 결과를 보기 전에 커밋했다. 그 전에 c01만, 3시퀀스로 시험해 이미 아는 숫자와 맞는지 확인했다. MediaPipe MPJPE(117.03 등), GVHMR MPJPE와 골반 높이, MediaPipe 후처리 골반 높이, GEM-X MPJPE(54.43)가 실험 C·GEM-X 실험의 시퀀스별 값과 소수 둘째 자리까지 같았고, 합치기 k = 1(c01)이 GEM-X 단일과 같았으며, c01+c02 MediaPipe 삼각측량이 실험 D의 시퀀스 값(43.12mm)과 같았다.
