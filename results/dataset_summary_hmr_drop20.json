@@ -1,0 +1,58 @@
+{
+  "labels": {
+    "front_kick": 0,
+    "roundhouse_kick": 1,
+    "tornado_kick": 2
+  },
+  "seq_length": 30,
+  "stride": 15,
+  "val_ratio": 0.2,
+  "seed": 42,
+  "classes": {
+    "front_kick": {
+      "train": {
+        "videos": 5,
+        "windows": 453
+      },
+      "val": {
+        "videos": 1,
+        "windows": 20
+      },
+      "test": {
+        "videos": 2,
+        "windows": 85
+      }
+    },
+    "roundhouse_kick": {
+      "train": {
+        "videos": 2,
+        "windows": 244
+      },
+      "val": {
+        "videos": 1,
+        "windows": 178
+      },
+      "test": {
+        "videos": 3,
+        "windows": 54
+      }
+    },
+    "tornado_kick": {
+      "train": {
+        "videos": 5,
+        "windows": 509
+      },
+      "val": {
+        "videos": 1,
+        "windows": 64
+      },
+      "test": {
+        "videos": 1,
+        "windows": 21
+      }
+    }
+  },
+  "n_train": 1206,
+  "n_val": 262,
+  "n_test": 160
+}
