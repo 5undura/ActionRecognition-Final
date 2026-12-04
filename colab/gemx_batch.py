@@ -15,6 +15,9 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
 사용 (GEM-X 저장소 폴더에서, GEM-X 가상환경으로):
   python gemx_batch.py --videos ../ActionRecognition-Final/data/gt_aist/videos --out ../ActionRecognition-Final/data/gemx_out/aist
   --only 이름 일부, --overwrite
+  발차기 영상(실험 E): --recursive 를 주면 <videos> 아래 폴더까지 찾고 <out> 아래에 같은 폴더 구조로 저장한다
+    (예: <videos>/train/front_kick/x.mp4 → <out>/train/front_kick/x.npz). --skip 이름에 이 글자가 든 영상은 건너뜀.
+    python gemx_batch.py --videos <MoCap/videos> --out ../ActionRecognition-Final/data/gemx_out --recursive --skip vFVL81miTgQ ...
 필요: weights/ (body_s240000.ckpt, vitpose.pth, motion_native77_e774_s292175.ckpt, motion_stats_raw.npz, body_video_native77.yaml,
       yolox_humanart.onnx), assets/soma/ (SOMA-X v0.3.3 SOMA_neutral.npz, SOMA_template_rig.usda, SOMA_procedural_transforms.json),
       ffmpeg (PATH)
@@ -76,6 +79,8 @@ def main():
     ap.add_argument("--soma-assets", default="assets/soma")
     ap.add_argument("--only", default=None)
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--recursive", action="store_true", help="E: 아래 폴더까지 찾고 같은 폴더 구조로 저장 (주지 않으면 한 폴더만)")
+    ap.add_argument("--skip", nargs="*", default=[], help="E: 이름에 이 글자가 든 영상은 건너뜀 (sources.csv use=no)")
     a = ap.parse_args()
 
     from gem.inference.body_video import load_body_video_config, run_body_video
@@ -87,9 +92,10 @@ def main():
     geometry = MotionGeometry(a.soma_assets, device="cuda", apply_correctives=False)
     out_dir, work = Path(a.out), Path(a.work)
     out_dir.mkdir(parents=True, exist_ok=True)
-    videos = sorted(Path(a.videos).glob("*.mp4"))
+    videos = sorted(Path(a.videos).rglob("*.mp4") if a.recursive else Path(a.videos).glob("*.mp4"))
     if a.only:
         videos = [v for v in videos if a.only in v.name]
+    videos = [v for v in videos if not any(k in v.name for k in a.skip)]
     log_path = out_dir / "log.csv"
     new_log = not log_path.exists()
     log = open(log_path, "a", newline="", encoding="utf-8")
@@ -98,7 +104,8 @@ def main():
         w.writerow(["video", "frames", "src_fps", "step", "width", "height", "seconds", "sec_per_frame", "peak_vram_gb", "filled_frames", "gpu"])
     gpu = torch.cuda.get_device_name(0)
     for v in videos:
-        dst = out_dir / (v.stem + ".npz")
+        dst = out_dir / (v.relative_to(a.videos).with_suffix(".npz") if a.recursive else Path(v.stem + ".npz"))
+        dst.parent.mkdir(parents=True, exist_ok=True)
         if dst.exists() and not a.overwrite:
             print(f"[skip] {v.name}")
             continue
@@ -134,7 +141,7 @@ def main():
                     x = to_np(p[k])
                     save[f"{tag}_{k}"] = (x[0] if x.ndim >= 2 and x.shape[0] == 1 else x).astype(np.float32)
         np.savez_compressed(dst, **save)
-        w.writerow([v.name, T, round(fps, 3), step, size[0], size[1], round(sec, 1), round(sec / T, 4), round(peak, 2), n_filled, gpu])
+        w.writerow([str(v.relative_to(a.videos)) if a.recursive else v.name, T, round(fps, 3), step, size[0], size[1], round(sec, 1), round(sec / T, 4), round(peak, 2), n_filled, gpu])
         log.flush()
         print(f"[ok] {v.name}: {T} frames, {sec:.0f}s ({sec / T:.3f} s/frame), 피크 VRAM {peak:.1f}GB", flush=True)
     log.close()

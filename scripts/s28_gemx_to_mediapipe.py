@@ -11,6 +11,9 @@ s18_hmr_to_mediapipe.py가 GVHMR(SMPL-X)에 하는 일과 같다. 출력 형식�
 출력: data/aist_keypoints_gemx/fps30/<시퀀스 cAll>.npz
       data, image, fps, total_frames, world_global, frames, src_frames, src_fps, method="gemx"
 사용: python s28_gemx_to_mediapipe.py
+      python s28_gemx_to_mediapipe.py --kicks   # 발차기 영상 (실험 E): data/gemx_out/{train,test,test2}/<클래스>/
+                                                 → data/{raw,test,test2}_keypoints_gemx/<클래스>/
+  --kicks 는 s18과 같이 같은 영상의 MediaPipe npz에 있는 프레임만 남긴다 (s2가 자르는 윈도우가 data/dataset과 1:1로 같아지게).
 """
 import argparse
 from pathlib import Path
@@ -37,7 +40,10 @@ def soma_names_to_mp33(J, names, y_down):
     return soma_to_mp33(J)
 
 
-def convert(path, ref_path):
+SPLIT_DIR = {"train": "raw_keypoints", "test": "test_keypoints", "test2": "test2_keypoints"}
+
+
+def convert(path, ref_path, match=False):
     z = np.load(path)
     names = z["joint_names"]
     mp_cam = soma_names_to_mp33(z["joints_incam"], names, y_down=True)
@@ -58,6 +64,10 @@ def convert(path, ref_path):
             if len(rows) == 33:
                 ref[int(f)] = rows[np.argsort(rows[:, 1]), 2:5]
         common = [i for i, f in enumerate(frames) if int(f) in ref]
+        if match:                                            # --kicks: MediaPipe npz에 있는 프레임만 (s18의 match와 같음)
+            use = np.isin(frames, list(ref))
+            info["dropped"] = int((~use).sum())
+            info["ref_only"] = int(len(set(ref) - set(frames.tolist())))
         if len(common) > 10:
             a = world[common][:, 11:29]
             b = np.stack([ref[int(frames[i])] for i in common])[:, 11:29]
@@ -70,7 +80,8 @@ def convert(path, ref_path):
         good = np.isfinite(b2).all((1, 2)) & (np.abs(b2).sum((1, 2)) > 0)
         if good.any():
             info["reproj_px"] = float(np.median(np.linalg.norm(a2[good] - b2[good], axis=2)))
-    save = dict(data=to_rows(frames, world), image=np.full((total, 33, 4), np.nan, np.float32), fps=fps, total_frames=total,
+    keep = use if match and ref_path.exists() else np.ones(len(frames), bool)
+    save = dict(data=to_rows(frames[keep], world[keep]), image=np.full((total, 33, 4), np.nan, np.float32), fps=fps, total_frames=total,
                 world_global=soma_names_to_mp33(z["joints_global"], names, y_down=False), frames=frames, src_frames=src_frames,
                 src_fps=src_fps, method="gemx")
     ok = frames < total
@@ -82,8 +93,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=str(DATA_DIR))
     ap.add_argument("--src", default="gemx_out/aist", help="data/ 아래 GEM-X 결과 폴더")
+    ap.add_argument("--kicks", action="store_true", help="E: data/gemx_out/{train,test,test2} → data/*_keypoints_gemx (MediaPipe 프레임만)")
+    ap.add_argument("--out-suffix", default="_gemx", help="--kicks 저장 폴더 접미사 (기본 _gemx)")
     a = ap.parse_args()
     data = Path(a.data_dir)
+    if a.kicks:
+        return convert_kicks(data, a.out_suffix)
     paths = sorted((data / a.src).glob("*.npz"))
     if not paths:
         raise SystemExit(f"GEM-X 결과가 없음: {data / a.src}")
@@ -103,6 +118,35 @@ def main():
                 msg += "  ⚠ 축 방향 확인 필요"
         if "reproj_px" in info:
             msg += f", 화면에서 MediaPipe와 거리 중앙값 {info['reproj_px']:.0f}px"
+        print(msg)
+
+
+def convert_kicks(data, suffix):
+    src = data / "gemx_out"
+    paths = sorted(p for sp in SPLIT_DIR for p in (src / sp).rglob("*.npz"))
+    if not paths:
+        raise SystemExit(f"GEM-X 결과가 없음: {src}/{{train,test,test2}}")
+    for p in paths:
+        rel = p.relative_to(src)
+        dst = data / f"{SPLIT_DIR[rel.parts[0]]}{suffix}" / Path(*rel.parts[1:])
+        ref = data / SPLIT_DIR[rel.parts[0]] / Path(*rel.parts[1:])
+        save, info = convert(p, ref, match=True)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(dst, **save)
+        msg = f"[ok] {rel}: {info['frames']} frames, {info['fps']:.2f}fps"
+        if not ref.exists():
+            msg += "  ⚠ 같은 이름의 MediaPipe npz가 없음"
+        if info.get("ref_total") is not None and info["ref_total"] != save["total_frames"]:
+            msg += f"  ⚠ MediaPipe npz의 프레임 수({info['ref_total']})와 다름({save['total_frames']})"
+        if "axis_corr" in info:
+            c = info["axis_corr"]
+            msg += f", MediaPipe와 상관 x {c[0]:.2f} y {c[1]:.2f} z {c[2]:.2f}, 평균 거리 {info['diff_mm']:.0f}mm"
+            if min(c) < 0:
+                msg += "  ⚠ 축 방향 확인 필요"
+        if "reproj_px" in info:
+            msg += f", 화면 거리 중앙값 {info['reproj_px']:.0f}px"
+        if info.get("dropped") or info.get("ref_only"):
+            msg += f", MediaPipe에 없는 프레임 {info.get('dropped', 0)}개 뺌" + (f"  ⚠ GEM-X에 없는 프레임 {info['ref_only']}개" if info.get("ref_only") else "")
         print(msg)
 
 

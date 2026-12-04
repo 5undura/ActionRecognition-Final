@@ -1,0 +1,72 @@
+# E: GEM-X 좌표로 분류기 학습
+
+이 문서에만 기록한다. `report_draft.md`, `experiment_log.md`, `process.md`, `progress.md`, 기존 `mocap_*.md`는 고치지 않는다. 최종 모델과 test/test2 평가는 바꾸지 않는다.
+
+## 계획 (실행 전에 적음, 2026-12-04)
+
+### 왜 하는가
+AIST++ 30시퀀스에서 잰 몸 12관절 위치 오차(MPJPE)는 GEM-X 62.6mm, GVHMR 85.1mm, MediaPipe 126.0mm였다(`docs/mocap_gemx.md`). 실험 H·S·T에서는 GVHMR 좌표로 분류기를 학습하면 MediaPipe 좌표보다 발차기 윈도우 balanced accuracy가 올랐다(T: MLP +0.067, CNN +0.040, CNN+합성 +0.051). 캡처가 더 정확한 GEM-X 좌표를 넣으면 분류도 더 나아지는지 확인한다.
+
+### 가설
+GEM-X 좌표로 학습한 분류기는 MediaPipe 좌표와 GVHMR 좌표(사람 고르기 적용본, T)로 학습한 것보다 발차기 윈도우 balanced accuracy가 높다.
+
+### 바꾸는 것 (한 가지)
+분류기 입력 좌표만 GEM-X로 바꾼다. 모델, 학습 설정, 데이터 나눔, 시드, 발차기 윈도우 판정은 S·T와 같다.
+
+### 준비
+- 영상: 드라이브 `MoCap/videos`(train/test/test2 아래 클래스 폴더). 발차기 영상 34개 중 `sources.csv`의 use=no 3개(vFVL81miTgQ, CeLD84vV5S0, VGdFB19ILq8)를 건너뛰어 31개를 돌린다. 드라이브에 남아 있는 목록 밖 영상 Bp_QVO7kYtg_45-56도 건너뛴다. 영상은 커밋하지 않고 끝나면 지운다.
+- GEM-X 환경: GEM-X를 설치했던 컴퓨터가 이 PC가 아니어서, `docs/mocap_gemx.md`의 설치 기록대로 이 PC에 다시 설치한다. GEM-X 커밋 4aef145, torch 2.11.0+cu128, 같은 가중치(sha256 앞 16자리를 기록과 대조)와 SOMA-X v0.3.3 자산을 쓴다. 이 PC에는 Python 3.11이 없어서 3.12로 만든다. 차이가 생기면 결과에 적는다.
+- 분류 환경: S·T를 돌린 저장소 `.venv`가 이 PC에 남아 있지 않다. torch 2.11.0+cu128, numpy 1.26.4로 새로 만든다(`C:\3DMoCap\cls_env`). 본 실행 전에 환경 확인(아래)을 한다.
+
+### 만드는 것과 바꾸는 것 (기본 동작은 그대로)
+- `colab/gemx_batch.py`: `--recursive`(아래 폴더까지 찾고 `--out` 아래에 같은 폴더 구조로 저장)와 `--skip`(이름에 이 글자가 든 영상 건너뜀)을 추가한다. 주지 않으면 지금처럼 한 폴더의 mp4만 본다. 영상 다시 쓰기(OpenCV로 읽고 30fps, libx264 crf 17), 고정 카메라(`camera.mode = static`), GEM-X 프레임 수와 다시 쓴 영상의 프레임 수가 다르면 멈추는 확인은 그대로다.
+- 출력: `data/gemx_out/{train,test,test2}/<클래스>/<영상>.npz`.
+- `scripts/s28_gemx_to_mediapipe.py`: `--kicks`를 추가한다. 주면 `data/gemx_out/{train,test,test2}`을 읽어 `data/raw_keypoints_gemx`, `test_keypoints_gemx`, `test2_keypoints_gemx`에 저장한다. 이때 s18(GVHMR)과 같이 같은 영상의 MediaPipe npz에 있는 프레임만 남긴다. 그래야 s2가 자르는 윈도우가 `data/dataset`과 1:1로 같아진다. 주지 않으면 지금처럼 AIST만 변환한다. 출력 폴더 옵션만으로는 프레임 맞추기가 안 돼서 이 옵션이 필요하다.
+- `scripts/s2_build_dataset.py`: `--source gemx`를 추가한다(입력 `data/*_keypoints_gemx`, 출력 `data/dataset_gemx`).
+- 새 스크립트가 필요하면 `s31_`로 시작한다. 어긋난 프레임 비율은 `s24_track_mismatch.py --hmr-suffix _gemx`가 그대로 계산하므로 새로 만들지 않는다.
+
+### 확인 (단계마다, 다르면 멈추고 원인을 적음)
+1. 프레임: 영상마다 GEM-X 출력 프레임 수 = 30fps로 다시 쓴 영상의 프레임 수(gemx_batch가 확인). 변환 뒤 GEM-X 프레임 번호가 MediaPipe npz의 프레임 번호를 모두 포함해야 한다(s28이 빠진 프레임 수를 찍음).
+2. 좌표 방향: s28이 찍는 MediaPipe 대비 축 상관이 세 축 모두 양수.
+3. 사람 확인: s24와 같은 정의(화면 좌표에서 두 엉덩이 중심 거리가 몸길이의 0.5배를 넘는 프레임의 비율)로 31개 영상의 표를 만든다. 20%를 넘는 영상은 이름을 적는다.
+4. 데이터셋: `dataset_gemx`의 train/val/test 윈도우 수, `y_*`, `g_*`, `videos.json`이 `data/dataset`과 같아야 한다. 다르면 멈추고 원인을 적는다.
+5. 분류 환경: 새 환경으로 T_H1 설정을 그대로 다시 돌려(태그 E0_T_H1_check, `dataset_hmr`) 30번 모두 T_H1_mlp_hmr과 같은 숫자인지 본다. 같으면 S·T 결과를 그대로 기준으로 쓴다. 다르면 기준 6개(S_R0, S_R7, S_K1, T_H1~H3)를 이 환경에서 다시 돌려(E0_ 태그) 그것과 비교하고, 그렇게 했다고 적는다.
+
+### 분류 비교
+- 방식은 S·T와 같다. GPU 결정적 실행(`--deterministic --device cuda`), 시드 42~51 × 겹 배정 3 = 30번(`--fold-repeats 3`), 발차기 윈도우 판정은 원본 좌표로 고정(`--kick-from dataset`), `--save-preds`.
+- 태그와 설정
+  - E_H1_mlp_gemx: `--model mlp --dataset dataset_gemx`
+  - E_H2_cnn_gemx: `--model cnn --dataset dataset_gemx`
+  - E_H3_cnn_gemx_synth: `--model cnn --dataset dataset_gemx --synth synth_keypoints`
+- 짝 비교(`scripts/s20_seed_compare.py --out E_compare`)
+  - MediaPipe 입력 대비: S_R0_mlp → E_H1, S_R7_cnn → E_H2, S_K1_synth → E_H3
+  - GVHMR 입력(T) 대비: T_H1_mlp_hmr → E_H1, T_H2_cnn_hmr → E_H2, T_H3_cnn_hmr_synth → E_H3
+
+### 지표와 판단 기준
+- 지표: 발차기 윈도우 balanced accuracy, 같은 겹 배정·시드끼리 30쌍의 짝 차이 평균, 오른 횟수, 부트스트랩 95% 구간(s20).
+- 판단은 설정마다 따로 한다.
+  - 95% 구간 전체가 0 위이면 "GEM-X 입력이 더 낫다".
+  - 구간이 0을 지나면 "차이를 확인하지 못했다".
+  - 구간 전체가 0 아래이면 "GEM-X 입력이 더 나쁘다".
+- 가설은 GVHMR(T) 대비 세 설정 모두 구간이 0 위일 때 맞았다고 본다. MediaPipe 대비는 같이 적는다.
+
+### 사람을 잘못 잡은 영상 (사전에 정한 처리)
+- 본 결과는 31개 영상을 모두 넣은 것이다.
+- 어긋난 프레임 비율이 20%를 넘는 영상이 있으면 사후 결과를 하나 더 낸다. 그 영상들을 `s2_build_dataset.py --drop`으로 빼고 `--name drop20`으로 원본(`dataset_drop20`), GVHMR(`dataset_hmr_drop20`), GEM-X(`dataset_gemx_drop20`) 데이터셋을 만든다. 같은 방식으로 9개 설정(기준 6개와 E 3개, 태그 끝에 `_drop20`, `--kick-from dataset_drop20`)을 다시 돌려 같은 짝 비교를 `results/cv/E_compare_drop20.md`에 낸다. 사후 결과는 참고로만 쓰고 판단은 본 결과로 한다.
+- 20%를 넘는 영상이 없으면 사후 결과는 만들지 않는다.
+
+### 미리 예상
+- AIST++에서 GEM-X가 GVHMR보다 정확했으므로 E_H는 T_H보다 조금 높을 것이다. 다만 T에서 GVHMR을 고친 효과가 0.02 안쪽이었고 분류에 필요한 정보는 이미 GVHMR 좌표에 대부분 있을 수 있으므로, GVHMR 대비 차이는 작고(0.03 안쪽) 구간이 0을 지날 가능성이 크다.
+- MediaPipe 대비는 T와 비슷하게 구간이 0 위일 것이다.
+- GEM-X는 사람 검출기와 고르는 방법이 GVHMR과 다르므로, 여러 사람이 나오는 영상(RlxAAeqyAmA, RHvPB8NLPsg, rERjXT_2xTo 등)에서 다른 사람을 잡을 수 있다.
+
+### 기록할 것
+- GPU 이름, torch 버전, 영상별 처리 시간과 피크 VRAM(gemx_batch의 log.csv), 분류 실행 시간.
+
+### 멈춤 규칙
+- GEM-X 설정(카메라 모드, 초점거리, 검출기)과 판단 기준, 20% 기준은 결과를 보고 바꾸지 않는다.
+- 분류 평가는 설정마다 한 번만 돌린다. test 8영상과 test2는 보지 않는다(s6은 교차검증만 한다).
+- `data/gemx_out`이 150MB를 넘으면 관절 좌표만 올린다. `*_keypoints_gemx`는 `git add -f`로 올린다. 끝나면 영상과 임시 폴더를 지운다.
+
+### 코드 확인 (실행 전)
+- `s28_gemx_to_mediapipe.py`를 옵션 없이 AIST 30시퀀스에 다시 돌린 결과는 저장소의 `data/aist_keypoints_gemx/fps30`과 모든 배열이 같았다(임시 폴더에서 비교).
