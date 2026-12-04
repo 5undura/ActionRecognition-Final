@@ -384,9 +384,29 @@ GVHMR 데모는 영상마다 사람 하나만 추적하고, 가장 큰 사람을
 - 고친 뒤에도 GVHMR 입력은 MediaPipe 입력보다 높았다. 5.8·5.9의 GVHMR 이득은 사람을 잘못 잡은 영상 때문에 생긴 것이 아니었다.
 - 실제로 쓰려면 사람 고르기에 더해, 추적이 끊긴 구간을 같은 사람으로 다시 이어 주는 단계(재식별)가 필요하다. test 8영상과 test2는 이 실험에서 보지 않았다.
 
+### 5.14 추가 작업: BVH 내보내기와 발차기 정답으로 본 높이 복원
+모캡 결과를 캐릭터에 입히려면 관절 위치가 아니라 관절 회전이 필요하다. GVHMR은 SMPL-X 관절 회전을 내놓으므로, 이것과 관절 좌표에서 뼈 길이를 거꾸로 계산해 22관절 BVH로 바꿨다 (`scripts/s25_export_bvh.py`, SMPL-X 모델 파일 없이 numpy만 사용). BVH를 다시 읽어 계산한 관절 위치와 원래 좌표의 차이는 AIST++ 30개와 내 영상 34개 모두 최대 0.004mm였다. 다만 읽는 쪽도 내가 만든 코드라서, Blender가 회전 순서를 같은 방식으로 해석하는지는 아직 확인하지 못했다.
+
+BVH의 높이 복원 버전을 만들다가 5.11의 단서에 적은 실패를 찾았다. 그래서 높이 복원만 따로 떼어 발차기 정답으로 다시 쟀다. 공개된 극진 가라테 마커 모캡(CC0) 중 선수 10명의 앞차기, 돌려차기, 뒤돌려차기 29개를 받아(전체 9.2GB 중 186MB만) 정답 마커를 가상 카메라로 투영하고 높이 복원을 돌렸다 (`scripts/s27_kick_gt_height.py`). 영상 기반 평가가 아니라 높이 복원 단계만 본 것이다. 결과는 높이 복원(0.45cm)이 '낮은 발을 늘 바닥에' 두는 기준(0.25cm)보다 조금 나빴고, 나빠진 8개는 모두 한 발이 바닥에 있는데 공중으로 판정한 경우였다.
+
+공중 판정을 고치는 규칙을 실행 전에 정하고 비교했다 (`scripts/s26_flight_fix.py`). 주 규칙은 '발의 네 점(뒤꿈치, 발끝) 중 하나라도 화면에서 멈춰 있으면 닿음'이었다.
+
+표 9. 공중 판정 규칙 비교 (MPJPE와 PA-MPJPE는 모든 규칙에서 85.1, 54.0mm로 같다)
+
+| 규칙 | 가라테 29: 기준보다 0.5cm 넘게 나쁜 수 | AIST++ 골반 높이 RMSE | 내 영상: 회오리가 아닌데 30cm 넘게 뜬 수 | 점프가 남은 회오리 영상 |
+|---|---|---|---|---|
+| 지금 방식 | 3 | 3.53cm | 4 | 6 / 9 |
+| (a) 주 규칙: 발 한 점이라도 멈춰 있으면 닿음 | 0 | 3.53cm | 4 | 6 / 9 |
+| (c) 탐색: 추정기의 3D에서 가장 낮은 발도 5cm 넘게 떠야 공중 | 0 | 3.28cm | 0 | 6 / 9 |
+| 공중 판정 끔 (참고) | 0 | 3.68cm | 0 | 0 / 9 |
+
+- 주 규칙 (a)는 가라테와 AIST++는 통과했지만 실제 영상의 실패 4개를 하나도 고치지 못해서 채택하지 않았다. '디딘 발은 화면에서 멈춰 있다'는 원인 가설이 가상 카메라에서는 맞고 실제 영상에서는 틀렸다.
+- 탐색 규칙 (c)는 세 평가를 모두 넘었다 (예: mCq8 +183 → +3cm, 회오리 점프는 그대로). 하지만 결과를 본 뒤의 규칙이고, 실패를 찾은 바로 그 영상으로 평가했으며, 3D 세계 좌표가 있는 추정기에서만 쓸 수 있다. 그래서 다음 확인 실험의 후보로만 적고 기본 동작은 바꾸지 않았다. 새 데이터로 한 번 더 확인해야 채택할 수 있다.
+- AIST++에서 높이 복원의 이득(6.35 → 3.5cm)은 거의 전부 발이 닿은 프레임의 처리에서 왔고, 공중 판정은 점프 높이에만 영향을 줬다.
+
 ## 6. 재현성
 - 키포인트(`data/raw_keypoints`, `data/test_keypoints`, `data/test2_keypoints`), Kimodo 생성 결과와 문장 벡터(`data/kimodo_raw`, K4용은 `data/kimodo_raw_extra`), 학습된 모델(`checkpoints/final_*`)이 저장소에 있다. 원본 영상은 `sources.csv`의 주소와 구간으로 다시 받을 수 있다 (`scripts/s0_download_sources.py`).
-- 실행 순서는 `README.md`, 전체 명령은 `docs/reproduce.md`. 시드 42·43·44와 겹 배정 3가지가 코드에 고정돼 있고, 결과는 `results/cv/<tag>.json`에 설정과 함께 저장된다. 시드 확장은 `s20_seed_compare.py`, 차는 사람 고르기는 `colab/gvhmr_batch.py --select`와 `s24_track_mismatch.py`(`docs/track_select.md`), 깊이·2뷰 비교는 `s20_two_view.py`, `s21_depth_probe.py`. 그림은 `s9_figures.py`(그림 2, 5, 7), `s10_curves.py`(그림 3), `s15_training_curves.py`(그림 4), `s11_timeline_fig.py`(그림 8), `s12_video_analysis.py`(그림 6과 영상별 표), `s14_dataset_table.py`(영상별 데이터 표, 그림 1)로 만든다. test2 평가는 `s13_test2.py`.
+- 실행 순서는 `README.md`, 전체 명령은 `docs/reproduce.md`. 시드 42·43·44와 겹 배정 3가지가 코드에 고정돼 있고, 결과는 `results/cv/<tag>.json`에 설정과 함께 저장된다. BVH 내보내기는 `s25_export_bvh.py`(예시는 `results/bvh/`), 가라테 정답 검증은 `s27_kick_gt_height.py`(`pip install c3d` 필요), 공중 판정 비교는 `s26_flight_fix.py`. 시드 확장은 `s20_seed_compare.py`, 차는 사람 고르기는 `colab/gvhmr_batch.py --select`와 `s24_track_mismatch.py`(`docs/track_select.md`), 깊이·2뷰 비교는 `s20_two_view.py`, `s21_depth_probe.py`. 그림은 `s9_figures.py`(그림 2, 5, 7), `s10_curves.py`(그림 3), `s15_training_curves.py`(그림 4), `s11_timeline_fig.py`(그림 8), `s12_video_analysis.py`(그림 6과 영상별 표), `s14_dataset_table.py`(영상별 데이터 표, 그림 1)로 만든다. test2 평가는 `s13_test2.py`.
 - 5.7절(표 2, 그림 9, 10): `s16_gt_fetch_aist.py`로 AIST++ 주석과 영상을 받아 추출하고 `s17_gt_eval.py`로 평가한다. 추출한 키포인트(`data/aist_keypoints`)와 정답 부분집합(`data/aist_gt`, CC BY 4.0)이 저장소에 있어서 `s17`만 돌려도 같은 숫자가 나온다. AIST 영상은 재배포가 금지라 올리지 않았다.
 - 5.8절(표 3, 4, 그림 11): GPU에서 `colab/gvhmr_extract.ipynb`(안에서 `colab/gvhmr_batch.py`)로 GVHMR을 돌리고, 결과를 `s18_hmr_to_mediapipe.py`로 33관절 형식으로 바꾼다. 바꾼 좌표(`data/raw_keypoints_hmr`, `data/test_keypoints_hmr`, `data/aist_keypoints_gvhmr`)가 저장소에 있어서 그다음부터는 GPU 없이 재현된다: `s17_gt_eval.py --hmr gvhmr`, `s2_build_dataset.py --source hmr`, `s6_cv.py --kick-from dataset`, `s19_hk_compare.py`. SMPL·SMPL-X 모델 파일은 재배포할 수 없어 저장소에 없다.
 - 5.11절(표 7, 그림 13)은 `s22_hybrid.py`, 5.12절(표 8, 그림 14)은 `s23_prior_fill.py`. 5.11은 GVHMR 원본 결과(`data/gvhmr_out/aist`)가, 5.12의 학습은 AIST++ 주석 전체(`s16`이 받는 `data/gt_aist/keypoints3d`)가 있어야 한다. 학습된 모델은 `checkpoints/prior_fill_v1.pth`, `prior_fill_v2.pth`.
