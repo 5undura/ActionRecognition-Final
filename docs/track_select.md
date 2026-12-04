@@ -79,7 +79,7 @@ YOLO 추적은 데모와 같은 설정(yolov8x, conf 0.5, 사람만)으로 영�
 
 ### 바뀐 영상의 MediaPipe 대비 비교 (전 → 후)
 
-어긋난 프레임 = 화면 좌표에서 두 엉덩이 중심 거리가 몸길이의 0.5배를 넘는 프레임의 비율 (`scripts/s22_track_mismatch.py`). 축 상관과 평균 거리는 s18이 계산하는 값(엉덩이 기준 3D 좌표, 몸 18관절)이다.
+어긋난 프레임 = 화면 좌표에서 두 엉덩이 중심 거리가 몸길이의 0.5배를 넘는 프레임의 비율 (`scripts/s24_track_mismatch.py`). 축 상관과 평균 거리는 s18이 계산하는 값(엉덩이 기준 3D 좌표, 몸 18관절)이다.
 
 | 영상 | 어긋난 프레임 | 축 상관 x / y / z | 평균 거리 |
 |---|---|---|---|
@@ -116,7 +116,7 @@ YOLO 추적은 데모와 같은 설정(yolov8x, conf 0.5, 사람만)으로 영�
 
 ### 바뀐 파일
 - `colab/gvhmr_batch.py`: `--select`, `--select-rule`, `--mp-root`, `--select-only`, `--changed-only`, `--compare-out` 추가. `--select`를 주지 않으면 전과 같다.
-- `scripts/s22_track_mismatch.py`: 어긋난 프레임 비율 계산.
+- `scripts/s24_track_mismatch.py`: 어긋난 프레임 비율 계산.
 - `results/track_select/`: 트랙 고르기 로그(34개, 재실행 3개), 영상별 어긋난 비율(v1, T).
 - `data/*_keypoints_hmr` (3개 파일 바뀜), `data/*_keypoints_hmr_v1` (바꾸기 전).
 - `results/cv/T_H1_mlp_hmr`, `T_H2_cnn_hmr`, `T_H3_cnn_hmr_synth`, `T0_H1_check` (json, 예측 npz), `T_compare.md/json`, `summary.md`에 T 줄 추가.

@@ -363,9 +363,28 @@
 - 내 회오리 영상(dJcL)에서는 '다리 길이 30% 아래' 기준에 걸린 것이 1050프레임 중 1프레임뿐이었다. 회전 직후 발목이 한두 프레임 사이에 튀는 구간은 이 기준으로 잡히지 않았다.
 - 정리하면 '어떻게 채우느냐'보다 '어느 프레임을 믿지 않을 것이냐'가 먼저였다. 프라이어 채우기는 파이프라인에 넣지 않았다.
 
+### 5.13 추가 실험: 여러 사람 중 차는 사람 고르기 (사후)
+GVHMR 데모는 영상마다 사람 하나만 추적하고, 가장 큰 사람을 고른다. 그래서 5.8에서 학습 2개, test 1개 영상이 차는 사람이 아닌 옆 사람을 잡았다. 실습실 PC(RTX 5090)에서 사람 고르기 규칙을 넣고(`colab/gvhmr_batch.py --select`) 다시 돌렸다. 규칙은 실행 전에 `docs/track_select.md`에 적었다: 화면의 모든 사람을 추적한 뒤 (a) 같은 영상의 MediaPipe 2D 관절과 가장 많이 겹치는 사람을 고르고, (b) 발목이 가장 빨리 움직이는 사람과 같은지 확인한다.
+
+- 34개 중 31개는 원래 고른 사람과 같았다. 달라진 것은 3개였고(학습 회오리 RlxA, test 회오리 RHvP, 제외 영상 하나), 세 영상 모두 (a)와 (b)가 같은 사람을 골랐다.
+- 고친 뒤 MediaPipe와의 화면 위치 차이가 크게 줄었다. RHvP는 어긋난 프레임이 84%에서 16%로, 엉덩이 기준 평균 거리가 567mm에서 195mm로 내려갔고, 반대 방향을 보던 축 상관(x −0.29)이 0.81이 됐다.
+- 다만 RlxA(57% → 52%)와 학습 rERj(25%, 그대로)는 거의 그대로였다. 고른 사람의 추적이 영상 중간에 끊기면 데모가 마지막 상자를 이어 붙여서, 뒷부분 좌표가 다른 곳을 본다. 사람 고르기가 아니라 추적이 끊기는 문제라서 트랙 하나를 고르는 규칙으로는 고칠 수 없었다.
+
+분류기에 주는 영향은 작았다 (시드 10 × 겹 배정 3 = 30쌍, 5.9와 같은 방식).
+
+| 설정 | 고치기 전 (5.9) | 고친 뒤 | 짝 차이 [95% 구간] | MediaPipe 입력 대비 |
+|---|---|---|---|---|
+| MLP + GVHMR | 0.445 | 0.433 | −0.012 [−0.021, −0.002] | +0.067 (27/30) |
+| 1D-CNN + GVHMR | 0.458 | 0.455 | −0.004 [−0.012, +0.005] | +0.040 (24/30) |
+| 1D-CNN + Kimodo + GVHMR | 0.496 | 0.490 | −0.006 [−0.018, +0.006] | +0.051 (25/30) |
+
+- 바뀐 학습 영상이 하나(23윈도우)뿐이라 차이는 0.02보다 작았다. 사람을 바로 잡았는데 MLP가 조금 낮아진 것은, 고친 영상도 뒷부분 45%가 멈춘 상자에서 나온 좌표라 여전히 이상한 입력이기 때문으로 본다(확인은 하지 않음).
+- 고친 뒤에도 GVHMR 입력은 MediaPipe 입력보다 높았다. 5.8·5.9의 GVHMR 이득은 사람을 잘못 잡은 영상 때문에 생긴 것이 아니었다.
+- 실제로 쓰려면 사람 고르기에 더해, 추적이 끊긴 구간을 같은 사람으로 다시 이어 주는 단계(재식별)가 필요하다. test 8영상과 test2는 이 실험에서 보지 않았다.
+
 ## 6. 재현성
 - 키포인트(`data/raw_keypoints`, `data/test_keypoints`, `data/test2_keypoints`), Kimodo 생성 결과와 문장 벡터(`data/kimodo_raw`, K4용은 `data/kimodo_raw_extra`), 학습된 모델(`checkpoints/final_*`)이 저장소에 있다. 원본 영상은 `sources.csv`의 주소와 구간으로 다시 받을 수 있다 (`scripts/s0_download_sources.py`).
-- 실행 순서는 `README.md`, 전체 명령은 `docs/reproduce.md`. 시드 42·43·44와 겹 배정 3가지가 코드에 고정돼 있고, 결과는 `results/cv/<tag>.json`에 설정과 함께 저장된다. 시드 확장은 `s20_seed_compare.py`, 깊이·2뷰 비교는 `s20_two_view.py`, `s21_depth_probe.py`. 그림은 `s9_figures.py`(그림 2, 5, 7), `s10_curves.py`(그림 3), `s15_training_curves.py`(그림 4), `s11_timeline_fig.py`(그림 8), `s12_video_analysis.py`(그림 6과 영상별 표), `s14_dataset_table.py`(영상별 데이터 표, 그림 1)로 만든다. test2 평가는 `s13_test2.py`.
+- 실행 순서는 `README.md`, 전체 명령은 `docs/reproduce.md`. 시드 42·43·44와 겹 배정 3가지가 코드에 고정돼 있고, 결과는 `results/cv/<tag>.json`에 설정과 함께 저장된다. 시드 확장은 `s20_seed_compare.py`, 차는 사람 고르기는 `colab/gvhmr_batch.py --select`와 `s24_track_mismatch.py`(`docs/track_select.md`), 깊이·2뷰 비교는 `s20_two_view.py`, `s21_depth_probe.py`. 그림은 `s9_figures.py`(그림 2, 5, 7), `s10_curves.py`(그림 3), `s15_training_curves.py`(그림 4), `s11_timeline_fig.py`(그림 8), `s12_video_analysis.py`(그림 6과 영상별 표), `s14_dataset_table.py`(영상별 데이터 표, 그림 1)로 만든다. test2 평가는 `s13_test2.py`.
 - 5.7절(표 2, 그림 9, 10): `s16_gt_fetch_aist.py`로 AIST++ 주석과 영상을 받아 추출하고 `s17_gt_eval.py`로 평가한다. 추출한 키포인트(`data/aist_keypoints`)와 정답 부분집합(`data/aist_gt`, CC BY 4.0)이 저장소에 있어서 `s17`만 돌려도 같은 숫자가 나온다. AIST 영상은 재배포가 금지라 올리지 않았다.
 - 5.8절(표 3, 4, 그림 11): GPU에서 `colab/gvhmr_extract.ipynb`(안에서 `colab/gvhmr_batch.py`)로 GVHMR을 돌리고, 결과를 `s18_hmr_to_mediapipe.py`로 33관절 형식으로 바꾼다. 바꾼 좌표(`data/raw_keypoints_hmr`, `data/test_keypoints_hmr`, `data/aist_keypoints_gvhmr`)가 저장소에 있어서 그다음부터는 GPU 없이 재현된다: `s17_gt_eval.py --hmr gvhmr`, `s2_build_dataset.py --source hmr`, `s6_cv.py --kick-from dataset`, `s19_hk_compare.py`. SMPL·SMPL-X 모델 파일은 재배포할 수 없어 저장소에 없다.
 - 5.11절(표 7, 그림 13)은 `s22_hybrid.py`, 5.12절(표 8, 그림 14)은 `s23_prior_fill.py`. 5.11은 GVHMR 원본 결과(`data/gvhmr_out/aist`)가, 5.12의 학습은 AIST++ 주석 전체(`s16`이 받는 `data/gt_aist/keypoints3d`)가 있어야 한다. 학습된 모델은 `checkpoints/prior_fill_v1.pth`, `prior_fill_v2.pth`.

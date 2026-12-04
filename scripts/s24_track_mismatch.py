@@ -4,7 +4,7 @@
 몸길이(MediaPipe 어깨 중심~발목 중심 거리)의 0.5배를 넘는 프레임의 비율을 센다.
 두 쪽 모두 관절이 있는 프레임만 센다.
 
-사용: python scripts/s22_track_mismatch.py [--hmr-suffix _hmr] [--out results/track_select/mismatch.csv]
+사용: python scripts/s24_track_mismatch.py [--hmr-suffix _hmr] [--out results/track_select/mismatch.csv]
 """
 import argparse
 import csv
