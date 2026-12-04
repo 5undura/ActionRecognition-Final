@@ -18,6 +18,9 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
   발차기 영상(실험 E): --recursive 를 주면 <videos> 아래 폴더까지 찾고 <out> 아래에 같은 폴더 구조로 저장한다
     (예: <videos>/train/front_kick/x.mp4 → <out>/train/front_kick/x.npz). --skip 이름에 이 글자가 든 영상은 건너뜀.
     python gemx_batch.py --videos <MoCap/videos> --out ../ActionRecognition-Final/data/gemx_out --recursive --skip vFVL81miTgQ ...
+  --chunk-sec 60: GEM-X는 한 번에 60초까지만 받는다. 이보다 긴 영상은 다시 쓴 30fps 영상을 60초 조각 여러 개로 나눠(조각끼리 10초 이상 겹침)
+    따로 돌리고, 프레임마다 가운데가 가장 가까운 조각의 결과를 쓴다. 겹친 구간에서 두 조각의 카메라 좌표 관절 거리를 같이 저장한다(chunk_overlap_mm).
+    joints_global은 조각마다 세계 좌표 원점이 달라서 이어 붙인 값의 연속성은 보장하지 않는다. 주지 않으면 지금처럼 60초 넘는 영상에서 멈춘다.
 필요: weights/ (body_s240000.ckpt, vitpose.pth, motion_native77_e774_s292175.ckpt, motion_stats_raw.npz, body_video_native77.yaml,
       yolox_humanart.onnx), assets/soma/ (SOMA-X v0.3.3 SOMA_neutral.npz, SOMA_template_rig.usda, SOMA_procedural_transforms.json),
       ffmpeg (PATH)
@@ -70,6 +73,50 @@ def joints_of(geometry, params):
     return to_np(geometry(params)["joints"][0]).astype(np.float32)
 
 
+def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300):
+    """n프레임(30fps) 영상을 L프레임 조각으로 나눠 돌리고 프레임마다 가운데가 가까운 조각의 결과를 고른다."""
+    k = int(np.ceil((n - min_overlap) / (L - min_overlap)))
+    starts = np.round(np.linspace(0, n - L, k)).astype(int)
+    outs = []
+    for s0 in starts:
+        r = run_body_video(clip, config, device="cuda", start=s0 / 30.0, duration=L / 30.0)
+        pc, pg = r["pred_soma_params_incam"], r["pred_soma_params_global"]
+        jc, jg = joints_of(geometry, pc), joints_of(geometry, pg)
+        if len(jc) != L:
+            raise SystemExit(f"조각 {s0}: GEM-X 프레임 {len(jc)}개, 기대 {L}개. 1:1이 아니라 멈춤")
+        outs.append((r, pc, pg, jc, jg))
+    centers = starts + L / 2
+    pick = np.argmin(np.abs(np.arange(n)[:, None] - centers[None]), axis=1)      # 프레임마다 고른 조각
+    local = np.arange(n) - starts[pick]
+    J_cam = np.stack([outs[c][3][i] for c, i in zip(pick, local)])
+    J_glob = np.stack([outs[c][4][i] for c, i in zip(pick, local)])
+    ov = []                                                                        # 이웃 조각이 겹친 프레임에서 카메라 좌표 관절 거리
+    for c in range(k - 1):
+        f = np.arange(starts[c + 1], starts[c] + L)
+        ov.append(np.linalg.norm(outs[c][3][f - starts[c]] - outs[c + 1][3][f - starts[c + 1]], axis=2).mean(1) * 1000)
+    Ks = [to_np(o[0]["conditions"]["K_fullimg"]).reshape(-1, 3, 3)[0] for o in outs]
+    assert all(np.allclose(K, Ks[0]) for K in Ks), "조각마다 K가 다름"
+
+    def merge(i):                                                                  # 프레임마다 있는 값은 고른 조각에서, 나머지는 첫 조각 값
+        out = {}
+        for key, x0 in outs[0][i].items():
+            xs = [to_np(o[i][key]) for o in outs]
+            x = xs[0]
+            if x.ndim >= 2 and x.shape[0] == 1 and x.shape[1] == L:
+                out[key] = np.stack([xs[c][0, j] for c, j in zip(pick, local)])[None]
+            else:
+                out[key] = x0
+        return out
+
+    p_cam, p_glob = merge(1), merge(2)
+    obs = [o[0].get("tracking", {}).get("observed_primary") for o in outs]
+    r = dict(conditions=outs[0][0]["conditions"])
+    if all(x is not None for x in obs):
+        r["tracking"] = {"observed_primary": np.array([np.asarray(to_np(obs[c]), bool).reshape(-1)[j] for c, j in zip(pick, local)])}
+    info = dict(chunk_starts=starts, chunk_of_frame=pick.astype(np.int16), chunk_overlap_mm=np.concatenate(ov).astype(np.float32))
+    return r, p_cam, p_glob, J_cam, J_glob, info
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--videos", required=True)
@@ -81,6 +128,7 @@ def main():
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--recursive", action="store_true", help="E: 아래 폴더까지 찾고 같은 폴더 구조로 저장 (주지 않으면 한 폴더만)")
     ap.add_argument("--skip", nargs="*", default=[], help="E: 이름에 이 글자가 든 영상은 건너뜀 (sources.csv use=no)")
+    ap.add_argument("--chunk-sec", type=float, default=None, help="E: 이보다 긴 영상은 겹치는 조각으로 나눠 돌림 (GEM-X 한도 60초)")
     a = ap.parse_args()
 
     from gem.inference.body_video import load_body_video_config, run_body_video
@@ -116,9 +164,15 @@ def main():
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
         t0 = time.time()
-        r = run_body_video(clip, config, device="cuda")
-        p_cam, p_glob = r["pred_soma_params_incam"], r["pred_soma_params_global"]
-        J_cam, J_glob = joints_of(geometry, p_cam), joints_of(geometry, p_glob)
+        n_clip = len(src_frames)
+        L = int(round(a.chunk_sec * 30)) if a.chunk_sec else None
+        if L is None or n_clip <= L:
+            r = run_body_video(clip, config, device="cuda")
+            p_cam, p_glob = r["pred_soma_params_incam"], r["pred_soma_params_global"]
+            J_cam, J_glob = joints_of(geometry, p_cam), joints_of(geometry, p_glob)
+            chunk_info = None
+        else:
+            r, p_cam, p_glob, J_cam, J_glob, chunk_info = run_chunks(clip, config, geometry, n_clip, L, run_body_video)
         torch.cuda.synchronize()
         sec = time.time() - t0
         peak = torch.cuda.max_memory_allocated() / 1e9
@@ -140,6 +194,10 @@ def main():
                 if k in p:
                     x = to_np(p[k])
                     save[f"{tag}_{k}"] = (x[0] if x.ndim >= 2 and x.shape[0] == 1 else x).astype(np.float32)
+        if chunk_info is not None:
+            save.update(chunk_info)
+            print(f"  조각 {len(chunk_info['chunk_starts'])}개 (시작 프레임 {chunk_info['chunk_starts'].tolist()}), "
+                  f"겹친 구간 관절 거리 중앙값 {np.median(chunk_info['chunk_overlap_mm']):.1f}mm", flush=True)
         np.savez_compressed(dst, **save)
         w.writerow([str(v.relative_to(a.videos)) if a.recursive else v.name, T, round(fps, 3), step, size[0], size[1], round(sec, 1), round(sec / T, 4), round(peak, 2), n_filled, gpu])
         log.flush()
