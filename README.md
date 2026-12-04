@@ -2,9 +2,12 @@
 
 유튜브 영상에서 MediaPipe로 3D 관절 33개를 뽑고, 30프레임 윈도우로 잘라 PyTorch 분류기(1D-CNN)로 앞차기·돌려차기·회오리 발차기를 구분한다. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더했다.
 
-- 보고서: [`docs/report_draft.md`](docs/report_draft.md)
-- 실험 기록: `docs/experiment_log.md`, 풀어 온 과정: `docs/process.md`
-- 전체 명령과 폴더 구조: [`docs/reproduce.md`](docs/reproduce.md)
+## 문서 안내
+1. 보고서: [`docs/report_draft.md`](docs/report_draft.md) (먼저 읽을 것. 1~5장 분류, 6장 캡처 추가 연구)
+2. 풀어 온 과정: `docs/process.md` (무엇을 왜 바꿨는지 순서대로)
+3. 실험 기록: `docs/experiment_log.md` (계획과 모든 숫자의 출처)
+4. 재현 명령과 폴더 구조: [`docs/reproduce.md`](docs/reproduce.md)
+5. 캡처 실험의 자세한 기록: `docs/mocap_*.md`, `docs/track_select.md`
 
 ## 결과
 평가: 채널(사람) 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy(우연 0.33), 겹 배정 3가지 × 시드 3 = 9번 평균. test는 학습에 안 쓴 채널의 영상 8개다.
@@ -15,7 +18,11 @@
 | 1D-CNN | 0.447 ± 0.026 | 0.557 | 3 / 8 |
 | **최종**: 1D-CNN + Kimodo 합성 | 0.504 ± 0.034 | 0.566 | 4 / 8 |
 
-추가 실험 (최종 모델은 그대로, 보고서 5.7·5.8): 정답이 있는 AIST++ 30시퀀스로 재 보니 관절 위치 오차는 MediaPipe 126mm, 내 후처리 129mm, GVHMR 85mm였다. GVHMR 좌표로 분류기를 다시 학습하면 MLP는 +0.079 올랐지만 1D-CNN 계열은 +0.03 정도였다.
+추가 연구 (보고서 6장, 분류기 입력과 최종 모델은 그대로):
+- 정답이 있는 AIST++ 30시퀀스에서 관절 위치 오차(MPJPE)는 MediaPipe 126.0mm, GVHMR 85.1mm, GEM-X 62.6mm였다. 겹치지 않는 새 30시퀀스에서도 같은 순서였다.
+- 몸 모델 기반 추정기는 골반 높이가 약해서 내 후처리의 높이 복원을 붙였다 (GVHMR 6.35 → 3.53cm, GEM-X 16.32 → 2.77cm).
+- 캡처 파이프라인은 GEM-X + 높이 복원 + 공중 판정 규칙 (c)로 정했다. 규칙 (c)는 새 시퀀스로 한 번 더 확인했다.
+- GVHMR 결과는 22관절 BVH로 내보냈다 (`scripts/s25_export_bvh.py`, 다시 읽었을 때 오차 최대 0.004mm).
 
 ## 빠르게 재현하기
 키포인트(`data/*_keypoints`)와 Kimodo 생성 결과(`data/kimodo_raw`)가 저장소에 있어서 영상 없이 아래부터 돌리면 된다.
@@ -35,17 +42,17 @@ python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 
 python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints
 ```
 - 데모 영상(예측 라벨을 영상 위에 표시)은 test 영상이 있어야 해서 `s0_download_sources.py`로 영상을 받은 뒤 `s8_demo_overlay.py --tag final_cnn_raw_kimodo`.
-- 같은 시드라도 GPU·라이브러리 버전이 다르면 숫자가 0.03~0.05 달라질 수 있다 (보고서 5.8, 7장). 위 숫자는 리눅스 CPU에서 낸 것이다.
+- 같은 시드라도 GPU·라이브러리 버전이 다르면 숫자가 0.03~0.05 달라질 수 있다 (보고서 5.7, 8장). 위 숫자는 리눅스 CPU에서 낸 것이다.
 
 ## 폴더
 ```
 provided/      교수님 제공 코드 원본 (수정하지 않음)
 sources.csv    영상 주소·구간·채널·클래스·용도 (원본 영상은 올리지 않음)
-scripts/       s0~s23 (번호 순서가 실행 순서. s22 하이브리드, s23 프라이어 채우기는 추가 실험), k0~k2 (Kimodo), models.py, common.py
+scripts/       s0~s33 (번호 순서가 실행 순서. s16부터는 6장의 추가 연구), k0~k2 (Kimodo), models.py, common.py
 data/          키포인트와 Kimodo 결과 (영상과 중간 데이터셋은 git에 없음)
 checkpoints/   최종 모델 (final_*)
 results/       cv/ 교차검증, final/ test, figures/ 보고서 그림, capture/ 캡처 정확도
-colab/         Kimodo, GVHMR을 GPU에서 돌리는 노트북
+colab/         Kimodo, GVHMR, GEM-X를 GPU에서 돌리는 노트북과 스크립트
 docs/          보고서, 실험 기록, 재현 명령
 ```
 
