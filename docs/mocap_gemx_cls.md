@@ -95,3 +95,60 @@ GEM-X 좌표로 학습한 분류기는 MediaPipe 좌표와 GVHMR 좌표(사람 �
 - 가중치 sha256 앞 16자리 다섯 개와 Hugging Face 리비전(nvidia/GEM-X b111f2d, nvidia/SOMA-X v0.3.3 d281db2)이 모두 `docs/mocap_gemx.md`의 기록과 같았다. GEM-X 환경은 Python 3.12.10, torch 2.11.0+cu128이고 numpy는 기록(2.4.6)과 달리 2.5.4가 설치됐다.
 - GEM-X는 한 번에 60초까지만 처리한다(`normalize_video`가 60초 넘는 영상을 거부). 발차기 영상 31개 중 4개(D01r29wCzwI_265-355, YANw1yTjDeY_222-312, oVhVn1Qm9M0_232-322, oU3yIVx0qK0_9-99)가 90초라 첫 실행이 멈췄다. 계획에 없던 일이라 `colab/gemx_batch.py`에 `--chunk-sec` 옵션을 추가했다(주지 않으면 지금처럼 멈춘다). 60초가 넘는 영상은 30fps로 다시 쓴 영상을 60초 조각으로 나누되 조각끼리 10초 이상 겹치게 하고(90초 영상은 0~60초, 30~90초), 프레임마다 조각 가운데에 더 가까운 쪽 결과를 쓴다. 조각마다 프레임 수가 60초 분량과 다르면 멈춘다. 분류에 쓰는 카메라 좌표 관절은 고정 카메라라 조각끼리 같은 좌표계다. 세계 좌표(joints_global)는 조각마다 원점이 달라 이어지지 않을 수 있는데, 분류 데이터셋은 카메라 좌표로 만든 `data`만 쓴다.
 - D01r29wCzwI_265-355로 먼저 시험했다. 조각 2개(시작 프레임 0, 897), 2697프레임으로 다시 쓴 영상과 1:1이었고, 겹친 903프레임에서 두 조각의 카메라 좌표 관절 평균 거리는 중앙값 23.7mm(5~95% 8.6~69.8mm, 최대 162.8mm)여서 다른 사람으로 바뀐 구간은 없었다. 처리 시간 1718초(겹친 구간을 두 번 돌려 프레임당 0.637초), 피크 VRAM 4.3GB. 이 결과를 그대로 쓰고 나머지 30개를 `--chunk-sec 60`으로 돌린다.
+
+### GEM-X 실행 (31개 영상)
+- 환경: GPU NVIDIA GeForce RTX 5090(드라이버 610.88), GEM-X 환경 torch 2.11.0+cu128, `colab/gemx_batch.py --recursive --chunk-sec 60`, 고정 카메라.
+- 31개 영상, 37,728프레임을 모두 처리했다. 처리 시간은 합쳐서 3.76시간이었고, 프레임당 0.20~0.88초였다. 앞쪽 12개는 0.45~0.88초로 느렸고 뒤쪽 19개는 0.20초 안팎이었다. 피크 VRAM은 모든 영상에서 4.3GB였다. 영상별 값은 `data/gemx_out/log.csv`에 있다.
+- 중간에 윈도우 업데이트로 컴퓨터가 다시 시작돼 실행이 끊겼다. 같은 명령으로 다시 돌렸고 끝난 영상은 건너뛰었다.
+- 90초 영상 4개는 2조각으로 돌렸다. 겹친 구간에서 두 조각의 관절 거리 중앙값은 D01r29wCzwI 23.7mm, 0KcjUUnD7Fg 51.4mm, YANw1yTjDeY 3.3mm, oU3yIVx0qK0 39.4mm, oVhVn1Qm9M0 7.7mm였다(0KcjUUnD7Fg는 test 폴더의 90초 영상이다).
+- 모든 영상에서 GEM-X 프레임 수가 30fps로 다시 쓴 영상의 프레임 수와 같았다.
+- `data/gemx_out`이 기존 AIST 결과까지 합쳐 204MB로 150MB를 넘었다. 그래서 이번 31개는 관절 좌표(joints_incam, joints_global, joint_names), K, 프레임 번호, 조각 정보, 처리 기록만 남기고 SOMA 회전·이동 값(incam_*, global_*)은 빼서 올렸다(126MB에서 61MB). 뺀 값까지 든 원래 파일은 저장소 밖 `C:\3DMoCap\gemx_kicks_full`에 두었다.
+
+### MediaPipe 형식 변환 (s28 --kicks)
+- `data/raw_keypoints_gemx`(20개), `test_keypoints_gemx`(8개), `test2_keypoints_gemx`(3개)를 만들었다. 모든 영상에서 MediaPipe npz의 프레임이 GEM-X 프레임 안에 있었고, GEM-X에만 있는 프레임(MediaPipe가 사람을 못 찾은 프레임)은 뺐다.
+- 축 상관 확인에서 한 영상이 기준을 통과하지 못했다. RHvPB8NLPsg_8-17(test, tornado_kick)은 x -0.09, z -0.01로 음수였고 화면 거리 중앙값이 687px이었다. 아래 사람 확인에서 이 영상은 84.4% 프레임이 어긋나 GEM-X가 다른 사람을 잡은 것으로 봤다. 좌표 변환 문제가 아니므로 멈추지 않고, 계획에 정한 사람 확인 처리(사후 결과)로 다뤘다. 나머지 30개는 세 축 상관이 모두 양수였다(x 0.34~0.99, y 0.67~1.00, z 0.18~0.86).
+
+### 사람 확인 (MediaPipe 대비 어긋난 프레임 비율)
+`s24_track_mismatch.py --hmr-suffix _gemx`로 계산했다(`results/gemx_track_mismatch.csv`).
+
+| 폴더 | 클래스 | 영상 | 어긋난 비율 |
+|---|---|---|---|
+| raw | front_kick | aWjz5NgzhTw_39-63 | 8.9% |
+| raw | front_kick | D01r29wCzwI_265-355 | 0.0% |
+| raw | front_kick | Fm79KIjEWnk_77-125 | 0.0% |
+| raw | front_kick | jmZgJXwHNQY_107-120 | 0.0% |
+| raw | front_kick | lq5NkYgVprQ_261-290 | 0.0% |
+| raw | front_kick | U3KxTSadA7A_20-69 | 0.0% |
+| raw | roundhouse_kick | Bp_QVO7kYtg_100-172 | 0.0% |
+| raw | roundhouse_kick | cFXQbE_EHwc_70-130 | 0.0% |
+| raw | roundhouse_kick | J787Ia8Lxy4_17-69 | 0.0% |
+| raw | roundhouse_kick | mCq88uV_JpA_19-33 | 95.2% |
+| raw | roundhouse_kick | PrAARwust9M_33-74 | 6.8% |
+| raw | roundhouse_kick | rERjXT_2xTo_54-79 | 24.6% |
+| raw | roundhouse_kick | YANw1yTjDeY_222-312 | 0.0% |
+| raw | tornado_kick | b0kc_Xu7qQQ_8-47 | 0.6% |
+| raw | tornado_kick | dJcLrZRc1Bc_115-150 | 0.0% |
+| raw | tornado_kick | oU3yIVx0qK0_9-99 | 0.0% |
+| raw | tornado_kick | oVhVn1Qm9M0_232-322 | 0.0% |
+| raw | tornado_kick | RlxAAeqyAmA_38-52 | 48.4% |
+| raw | tornado_kick | SB7yobt82GA_14-46 | 0.0% |
+| raw | tornado_kick | Y1rmsLtq96Y_186-218 | 0.0% |
+| test | front_kick | 0KcjUUnD7Fg_75-165 | 30.5% |
+| test | front_kick | _oZ9_3FFnZs_52-77 | 0.0% |
+| test | front_kick | l8m06qzbQPo_164-190 | 0.1% |
+| test | roundhouse_kick | 8fIblMEcMec_26-32 | 0.0% |
+| test | roundhouse_kick | BBSV6f2JNEA_35-59 | 0.0% |
+| test | roundhouse_kick | f8G9l5L7T24_8-14 | 0.0% |
+| test | tornado_kick | D3kQzD361uY_62-76 | 0.0% |
+| test | tornado_kick | RHvPB8NLPsg_8-17 | 84.4% |
+| test2 | front_kick | qSnCZkCyn4A_40-100 | 2.1% |
+| test2 | roundhouse_kick | fxLBRXaq0Vs_3-28 | 16.8% |
+| test2 | roundhouse_kick | NAzzpTtQE50_120-200 | 0.0% |
+
+- 20%를 넘는 영상은 5개였다: mCq88uV_JpA_19-33(95.2%), RHvPB8NLPsg_8-17(84.4%), RlxAAeqyAmA_38-52(48.4%), 0KcjUUnD7Fg_75-165(30.5%), rERjXT_2xTo_54-79(24.6%). 미리 예상한 여러 사람 영상 3개(RlxAAeqyAmA, RHvPB8NLPsg, rERjXT_2xTo)가 모두 들어갔다.
+- 0KcjUUnD7Fg는 90초라 2조각으로 돌린 영상이고 겹친 구간 관절 거리 중앙값(51.4mm)도 다른 90초 영상보다 컸다.
+- 계획대로 본 결과는 31개를 모두 넣어 내고, 이 5개를 뺀 사후 결과(drop20)를 따로 낸다.
+
+### 데이터셋
+- `s2_build_dataset.py --source gemx`로 `data/dataset_gemx`를 만들었다(train 1458, val 103, test 355 윈도우). `data/dataset`과 비교해 X의 모양, `y_*`, `g_*`, `videos.json`이 모두 같았다.
+- 사후 결과용으로 5개 영상을 `--drop`으로 빼고 `--name drop20`으로 `dataset_drop20`, `dataset_hmr_drop20`, `dataset_gemx_drop20`을 만들었다(셋 다 train 1206, val 262, test 160 윈도우). 세 데이터셋의 `y_*`, `g_*`, `videos.json`이 서로 같았다. 영상이 빠지면서 val로 가는 영상이 바뀌어 val 윈도우 수가 103에서 262로 늘었다.
