@@ -155,7 +155,7 @@ def aist_run(set_name, params, collect=None, posthoc=False):
             return {}
         worlds, contacts, sec, static = build_worlds(base, fps, cam, mp, params, c2prob)
         stash[seq] = dict(worlds=worlds, contacts=contacts, sec=sec, keep=info["keep"], static=float(static.mean()))
-        return {k: v for k, v in worlds.items() if k != "base"}
+        return worlds
 
     tmp = gemx_mp33_dir(src)
     orig = hy.smplx_to_mp33
@@ -310,8 +310,8 @@ def stop_checks(res):
                 bad.append(f"{set_name}: base {m['base']['foot_slide']:.2f} F1 {m['F1']['foot_slide']:.2f} (s36 {b}, {f})")
     if "mads" in res and abs(res["mads"]["summary"]["means"]["base"]["foot_slide"] - S50_CHECK) > 0.1:
         bad.append(f"mads base {res['mads']['summary']['means']['base']['foot_slide']:.2f} (s50 {S50_CHECK})")
-    for set_name, r in res.items():
-        for s, o in r["per_seq"].items():
+    for set_name in [x for x in ("aist", "aist_new", "mads") if x in res]:
+        for s, o in res[set_name]["per_seq"].items():
             mb = o["variants"]["base"]["mpjpe_cam_all"]
             for v, x in o["variants"].items():
                 if mb is not None and x["mpjpe_cam_all"] is not None and abs(x["mpjpe_cam_all"] - mb) > 0.01:
