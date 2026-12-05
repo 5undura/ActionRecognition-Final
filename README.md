@@ -49,12 +49,14 @@ python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --sy
 provided/      교수님 제공 코드 원본 (수정하지 않음)
 sources.csv    영상 주소·구간·채널·클래스·용도 (원본 영상은 올리지 않음)
 scripts/       s0~s33 (번호 순서가 실행 순서. s16부터는 6장의 추가 연구), k0~k2 (Kimodo), models.py, common.py
-data/          키포인트와 Kimodo 결과 (영상과 중간 데이터셋은 git에 없음)
+data/          키포인트, Kimodo 결과, GVHMR·GEM-X 추정 결과 (영상, 몸 모델 파일, 중간 데이터셋은 git에 없음)
 checkpoints/   최종 모델 (final_*)
 results/       cv/ 교차검증, final/ test, figures/ 보고서 그림, capture/ 캡처 정확도
 colab/         Kimodo, GVHMR, GEM-X를 GPU에서 돌리는 노트북과 스크립트
 docs/          보고서, 실험 기록, 재현 명령
 ```
+
+저장소 용량은 약 1.4GB이고 그중 약 1GB가 6장 캡처 실험의 추정기 출력(`data/gemx_out` 480MB, `data/gvhmr_out` 417MB, `data/aist_keypoints_views` 106MB)이다. 파일 하나는 모두 10MB 이하이고, GPU 없이 6장 숫자를 다시 내는 데 필요해서 같이 올렸다. 분류(1~5장)만 재현할 때는 이 폴더들이 필요 없다.
 
 ## 외부 데이터·모델 출처
 - AIST++ 3D 관절 좌표와 카메라 파라미터: Li, Yang, Ross, Kanazawa, "AI Choreographer: Music Conditioned 3D Dance Generation with AIST++", ICCV 2021. 주석은 Google LLC, CC BY 4.0 (https://google.github.io/aistplusplus_dataset/). `data/aist_gt/`는 그중 30시퀀스의 3D 관절 좌표와 c01 카메라 파라미터만 골라 npz로 바꾼 것이다.
