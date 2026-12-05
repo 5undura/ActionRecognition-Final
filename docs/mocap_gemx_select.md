@@ -69,3 +69,69 @@ GEM-X에는 사람을 고르는 단계가 따로 없어서, 발차기 영상 31�
 
 ### 사후 (결과를 본 뒤 하는 것으로 표시)
 - 사후: 고친 GEM-X 좌표로 분류기를 30번씩 다시 돌려 기존 E와 짝 비교한다. s2로 `data/dataset_gemx_sel`을 만들고(s2에 `--source gemx_sel` 선택지를 더한다. 기본은 그대로), `s6_cv.py --device cuda --deterministic --fold-repeats 3 --seeds 42 ... 51 --kick-from dataset`으로 E2_H1(mlp), E2_H2(cnn), E2_H3(cnn + Kimodo 합성)을 돌리고, `s20_seed_compare.py`로 E_H1~H3와 짝 비교한다. 최종 모델은 바꾸지 않는다.
+
+## 3. 결과
+
+### 추가 확인 (파일 재다운로드) 결과
+- 새로 받은 파일로 기존 설정 (a)를 7개 영상에 돌렸다(2026-12-06 00:57~02:51, 다른 작업과 GPU를 나눠 써서 1.1~1.2 s/프레임).
+
+| 영상 | 실험 E | 새 파일 (a) | 차이 |
+|---|---|---|---|
+| mCq88uV_JpA_19-33 | 95.2% | 95.2% | 0.0%p |
+| RHvPB8NLPsg_8-17 | 84.4% | 84.4% | 0.0%p |
+| RlxAAeqyAmA_38-52 | 48.4% | 48.4% | 0.0%p |
+| 0KcjUUnD7Fg_75-165 | 30.4% | 30.6% | +0.2%p |
+| rERjXT_2xTo_54-79 | 24.6% | 24.6% | 0.0%p |
+| jmZgJXwHNQY_107-120 | 0.0% | 0.0% | 0.0%p |
+| f8G9l5L7T24_8-14 | 0.0% | 0.0% | 0.0%p |
+
+- 7개 모두 차이가 5%p 이내이고 20% 기준으로 나눈 결과도 같아서, 미리 정한 기준으로 재현됐다. 그래서 기존 표(`results/gemx_track_mismatch.csv`)를 '전'으로 쓰고, 전후 차이를 고르기 효과로 해석한다.
+
+### 발차기 31개 영상 (주 기준)
+- s61로 `data/gemx_out/sel`을 33관절로 바꿔 `data/{raw,test,test2}_keypoints_gemx_sel`에 저장하고, s24 어긋남 비율을 기존 표와 비교했다. 영상별 표는 `results/gemx_track_mismatch_sel.csv`와 `results/capture/gemx_select.md`에 있다.
+- 20%를 넘는 영상이 5개에서 1개로 줄었고, 31개 평균은 10.3%에서 1.3%로 줄었다. 미리 정한 주 기준(0~1개, 평균 감소)을 만족했다.
+
+| 영상 | 기존 | 고르기 | 고른 트랙이 넓이 트랙과 다름 | 이은 프레임 | 보간 프레임 |
+|---|---|---|---|---|---|
+| mCq88uV_JpA_19-33 | 95.2% | 0.0% | 아니오 | 0 | 0 |
+| RHvPB8NLPsg_8-17 | 84.4% | 15.6% | 예 | 0 | 48 |
+| RlxAAeqyAmA_38-52 | 48.4% | 21.3% | 예 | 113 | 53 |
+| 0KcjUUnD7Fg_75-165 | 30.4% | 0.2% | 아니오 | 1054 | 0 |
+| rERjXT_2xTo_54-79 | 24.6% | 1.3% | 아니오 | 503 | 0 |
+| fxLBRXaq0Vs_3-28 | 16.8% | 0.9% | 예 | 586 | 3 |
+
+- 나빠진 영상은 없었다. 나머지 25개는 같거나 줄었다(aWjz5NgzhTw 8.9→1.4%, PrAARwust9M 6.8→0.1%, qSnCZkCyn4A 2.1→0.0%).
+- 무엇이 고쳤는지는 영상마다 다르다. mCq88uV_JpA는 고른 트랙이 넓이 트랙과 같고 이은 프레임도 없어서, 검출기를 COCO YOLOX로 바꾼 것만으로 맞는 사람이 잡혔다. RHvPB8NLPsg와 fxLBRXaq0Vs는 MediaPipe 겹침으로 넓이와 다른 트랙을 골랐다. 0KcjUUnD7Fg와 rERjXT_2xTo는 고른 트랙은 같고 빈 구간을 다른 트랙으로 이었다. 다만 발차기 영상에는 COCO 검출기에 넓이 규칙만 쓴 (b)를 돌리지 않았으므로, 검출기 효과와 잇기 효과를 영상마다 나눠서 재지는 못했다.
+
+### 고쳐지지 않은 영상: RlxAAeqyAmA_38-52 (21.3%)
+- 어긋난 프레임은 231~307번(MediaPipe 프레임 번호, 이 영상은 원본 프레임과 같다)이다. 프레임을 그려 확인했다.
+- 원인은 MediaPipe 쪽이다. 발차기하는 사람이 착지한 직후(약 230번)부터 MediaPipe가 오른쪽에서 미트를 들고 서 있는 사람들 쪽으로 옮겨 갔다. 231~306번에서 GEM-X는 고른 트랙(트랙 0)으로 발차기한 사람을 계속 따라갔으므로, 이 구간의 어긋남은 GEM-X가 아니라 MediaPipe가 틀린 것이다.
+- 트랙 0은 306번에서 끝나고, 잇기 규칙이 307~419번을 트랙 7로 이었다(겹침 비율 0.836). 그런데 트랙 7은 미트를 든 사람들이다. MediaPipe가 이미 그쪽을 잡고 있어서 겹침 비율이 높게 나왔다. 그래서 307번 이후는 MediaPipe와 GEM-X가 같은 (틀린) 사람을 잡아 s24로는 어긋남이 아니지만, 발차기한 사람은 아니다.
+- 고르기와 잇기가 MediaPipe를 기준으로 삼기 때문에, MediaPipe가 사람을 바꾸면 따라 바뀐다. s24도 MediaPipe와의 일치만 재므로 둘이 함께 틀린 구간은 드러나지 않는다. 다른 영상에서도 이런 구간이 있을 수 있지만 31개를 모두 눈으로 확인하지는 않았다.
+
+### AIST++ 30시퀀스 (회귀 확인)
+
+| 방법 | MPJPE (mm) | PA-MPJPE (mm) |
+|---|---|---|
+| (a) 기존 (HumanArt, 넓이) | 62.65 | 39.99 |
+| (b) COCO YOLOX, 넓이 | 62.34 | 38.89 |
+| (c) COCO YOLOX + 고르기 + 잇기 | 62.34 | 38.89 |
+
+- (b) − (a): MPJPE −0.31 [−0.86, +0.26], PA-MPJPE −1.10 [−1.59, −0.63]. R2(상한 +1mm 이하)를 만족했다. 검출기를 COCO YOLOX로 바꿔도 정확도는 유지됐고 PA-MPJPE는 조금 좋아졌다.
+- (c) − (a): (b) − (a)와 같다. R1을 만족했다.
+- (c) − (b): 0.00mm. AIST++는 한 사람만 나와서 30시퀀스 모두 고른 트랙이 넓이 트랙과 같았고 이은 프레임도 없었다. 그래서 이 데이터로는 고르기·잇기의 정확도 영향을 볼 수 없고, 사람이 하나일 때 아무것도 바꾸지 않는다는 것만 확인됐다.
+
+### 처리 시간과 환경
+- GPU는 NVIDIA GeForce RTX 5090(드라이버 610.88), GEM-X 환경은 Python 3.11.9, torch 2.11.0+cu128, onnxruntime 1.32.0(CPU), numpy 2.4.6, OpenCV 4.14.0이다. 평가 환경(.venv)은 Python 3.11.9, numpy 1.26.4이다.
+- s60 검출·추적(CPU, onnxruntime): AIST++ 10,434프레임에 0.73 s/프레임, 발차기 37,728프레임에 0.26 s/프레임. AIST++ 쪽은 추가 확인 실행과 CPU를 나눠 써서 느렸다.
+- GEM-X(상자 넣기): AIST++ (b) 0.099 s/프레임, (c) 0.121 s/프레임, 발차기 0.051 s/프레임. 기존 설정 (a)는 검출이 안에 들어 있어 AIST++에서 0.246 s/프레임이었다. 피크 VRAM은 모두 4.3GB였다.
+- 고르기를 붙인 경로 전체(검출 + GEM-X)는 CPU 검출 때문에 기존보다 느리다. 검출을 GPU onnxruntime으로 돌리면 줄어들 것으로 보지만 이번에는 시험하지 않았다.
+
+### 쓴 부품의 라이선스
+- 검출기: Megvii YOLOX-X COCO 가중치(`yolox_x.onnx`, YOLOX 0.1.1rc0 배포본), Apache-2.0. 저장소에는 넣지 않았다.
+- 추적기: GEM-X에 들어 있는 ByteTracker(`gem/common/detectors/bytetrack.py`, MIT), 상자 다듬기(`smooth_boxes`, `square_crops`)와 영상 정규화는 GEM-X 코드(Apache-2.0)를 불러 썼다.
+- 고르기·잇기(`scripts/s60_person_track.py`)는 이번에 새로 짰고 MIT로 공개한다. `colab/gvhmr_batch.py`(GVHMR 파생, 비상업)의 코드는 복사하지 않았다. ultralytics는 쓰지 않았다.
+
+### 저장한 것
+- 저장소에 넣은 것: 상자 `data/gemx_boxes/{aist_sel,aist_coco,sel}`(npz와 `person_track.csv`), AIST++ GEM-X 출력 `data/gemx_out/{aist_coco,aist_sel}`, 발차기 33관절 좌표 `data/{raw,test,test2}_keypoints_gemx_sel`, 결과 `results/capture/gemx_select.md`, `.json`, `results/gemx_track_mismatch_sel.csv`.
+- 발차기 GEM-X 원본 출력(`data/gemx_out/sel`, `data/gemx_out/recheck`)은 기존 `_gemx`와 같게 저장소에 넣지 않았다. 상자와 `gemx_batch.py --boxes-from`으로 다시 만들 수 있다.
