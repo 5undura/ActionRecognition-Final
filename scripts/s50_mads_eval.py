@@ -38,6 +38,7 @@ FPS = 15.0
 FLIP = np.array([1.0, -1.0, 1.0])
 HIPS, ANKLES = [pp.L_HIP, pp.R_HIP], [pp.L_ANKLE, pp.R_ANKLE]
 METHODS = ["mp_raw", "mp_full", "gvhmr", "gemx", "gemx_hc"]
+BONES = {"어깨 폭": (5, 6), "위팔": (5, 7), "아래팔": (7, 9), "엉덩이 폭": (11, 12), "넓적다리": (11, 13), "정강이": (13, 15)}   # COCO 번호, 왼쪽 (사후)
 KO = {"mp_raw": "MediaPipe 원본", "mp_full": "MediaPipe + 후처리", "gvhmr": "GVHMR", "gemx": "GEM-X", "gemx_hc": "GEM-X + 높이 복원 + 규칙 c"}
 FRAME_KEYS = ["mpjpe_cam", "pa_mpjpe", "ang_knee", "ang_hip", "ang_elbow"]
 SEGS = ["all", "fast", "rot"]
@@ -220,6 +221,11 @@ def evaluate(name, cam):
         frame["joint_err"][meth] = np.where(m[:, None], np.linalg.norm(p[:, ev.BODY] - g_cam[:, ev.BODY], axis=2) * 1000, np.nan)
     out["scale_check"] = dict(gt_hip_width_cm=float(np.nanmean(np.linalg.norm(gt_raw[:, 11] - gt_raw[:, 12], axis=1))),
                               gemx_hip_width_cm=float(np.nanmean(np.linalg.norm(pose["gemx"][m][:, pp.L_HIP] - pose["gemx"][m][:, pp.R_HIP], axis=1)) * 100))
+    # 사후(결과를 본 뒤 추가): 뼈 길이 비교. MADS 정답은 HumanEva 원통 몸 모델의 끝점이라 관절 위치 정의가 추정기와 다를 수 있다.
+    bl = {}
+    for meth, arr in [("gt", gt_raw[t][m])] + [(k, pose[k][m][:, ev.COCO2MP] * 100) for k in ("mp_raw", "gvhmr", "gemx")]:
+        bl[meth] = {b_: float(np.nanmedian(np.linalg.norm(arr[:, i] - arr[:, j], axis=1))) for b_, (i, j) in BONES.items()}
+    out["bone_check"] = bl
     return out, frame
 
 
@@ -442,6 +448,12 @@ def write_md(r, path):
           "|---|" + "---|" * 6]
     for j in JOINT_KO.values():
         L.append(f"| {j} | " + " | ".join(f(r["joints"][g_][m_][j]) for g_ in ("Kata", "Taichi") for m_ in ("mp_raw", "gvhmr", "gemx")) + " |")
+    L += ["", "## 사후: 뼈 길이 비교 [cm] (평가 프레임 중앙값의 시퀀스 평균, 왼쪽 기준)", "",
+          "정답의 관절 위치는 HumanEva 원통 몸 모델의 끝점이다. 정답과 추정의 뼈 길이가 다르면 그 차이만큼은 자세가 맞아도 MPJPE에 남는다.", "",
+          "| 뼈 | " + " | ".join(f"{g_} {m_}" for g_ in ("Kata", "Taichi") for m_ in ("gt", "mp_raw", "gvhmr", "gemx")) + " |", "|---|" + "---|" * 8]
+    for b_ in BONES:
+        L.append(f"| {b_} | " + " | ".join(f(np.mean([r["per_seq"][s]["bone_check"][m_][b_] for s in r["per_seq"] if r["per_seq"][s]["act"] == g_]))
+                                          for g_ in ("Kata", "Taichi") for m_ in ("gt", "mp_raw", "gvhmr", "gemx")) + " |")
     fu = r.get("fusion_summary")
     if fu:
         L += ["", "## 사후: 여러 시점 합치기 (GEM-X 카메라 3대를 세계 좌표로 옮겨 단순 평균, C0 좌표에서 평가)", "",
