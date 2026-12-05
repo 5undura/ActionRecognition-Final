@@ -24,6 +24,12 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
 필요: weights/ (body_s240000.ckpt, vitpose.pth, motion_native77_e774_s292175.ckpt, motion_stats_raw.npz, body_video_native77.yaml,
       yolox_humanart.onnx), assets/soma/ (SOMA-X v0.3.3 SOMA_neutral.npz, SOMA_template_rig.usda, SOMA_procedural_transforms.json),
       ffmpeg (PATH)
+--boxes-from <폴더> (docs/mocap_gemx_select.md, 주지 않으면 지금과 완전히 같음): GEM-X가 스스로 사람을 검출·추적·고르는 대신
+  scripts/s60_person_track.py가 만든 상자 시퀀스(<폴더>/<영상 상대 경로>.npz 의 boxes_xyxy, observed, track_id)를 쓴다.
+  GEM-X body_video 모듈의 YOLOXONNX와 detect_track 이름을 바꿔 끼우는 방식이고, 상자 다듬기(5프레임 이동 평균)와
+  정사각 자르기(bbox_enlarge, 기본 1.2배)는 GEM-X의 smooth_boxes, square_crops를 그대로 쓴다. 상자 npz의 src_frames가
+  여기서 다시 쓴 영상의 프레임 번호와 다르면 멈춘다. --chunk-sec 조각은 조각 시작 프레임만큼 밀린 상자를 쓴다.
+  출력 npz에 boxes_from(상자 파일 경로)을 더한다.
 """
 import argparse
 import csv
@@ -35,6 +41,7 @@ import cv2
 import numpy as np
 import torch
 
+INJECT = {}          # --boxes-from: 지금 영상의 상자와 조각 시작 프레임
 WORLD_TO_YUP = None   # GEM-X 세계 좌표를 y 위로 돌리는 3x3 행렬. 첫 영상에서 확인해 보니 이미 y 위(머리−발 = +1.2m in y)라 None(그대로)
 
 
@@ -117,6 +124,42 @@ def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300):
     return r, p_cam, p_glob, J_cam, J_glob, info
 
 
+def install_boxes():
+    """--boxes-from: GEM-X가 검출·추적 대신 INJECT의 상자를 쓰게 한다."""
+    import gem.inference.body_video as bv
+    from gem.common.detectors.tracks import TrackResult, smooth_boxes, square_crops
+
+    class NoDetector:                                                  # 검출기 가중치를 읽지 않음
+        def __init__(self, *args, **kwargs):
+            pass
+
+    def detect_from_boxes(frames_rgb, detector, *, bbox_enlarge=1.2, tracker_options=None):
+        s, n = INJECT["offset"], len(frames_rgb)
+        b = np.asarray(INJECT["boxes"][s:s + n], np.float32)
+        obs = np.asarray(INJECT["observed"][s:s + n], bool)
+        ids = np.asarray(INJECT["track_id"][s:s + n], np.int32)
+        if len(b) != n:
+            raise SystemExit(f"상자 {len(b)}개, 프레임 {n}개 (시작 {s})")
+        seen = np.flatnonzero(obs)
+        span = (int(seen[0]), int(seen[-1])) if len(seen) else (0, n - 1)
+        empty = [np.zeros((0, 4), np.float32) for _ in range(n)]
+        return TrackResult(np.arange(n), b, square_crops(smooth_boxes(b), bbox_enlarge), ids, obs, span,
+                           [b[i:i + 1] for i in range(n)], empty, [b[i:i + 1] for i in range(n)],
+                           [np.ones(1, np.float32) for _ in range(n)],
+                           ["given" if o else "given_interpolated" for o in obs])
+
+    bv.YOLOXONNX = NoDetector
+    bv.detect_track = detect_from_boxes
+
+
+def with_offset(run_body_video):
+    """조각(start 초)마다 상자 시작 프레임을 맞춘다."""
+    def run(clip, config, device="cuda", start=0.0, duration=None, **kw):
+        INJECT["offset"] = int(round(start * 30))
+        return run_body_video(clip, config, device=device, start=start, duration=duration, **kw)
+    return run
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--videos", required=True)
@@ -129,6 +172,7 @@ def main():
     ap.add_argument("--recursive", action="store_true", help="E: 아래 폴더까지 찾고 같은 폴더 구조로 저장 (주지 않으면 한 폴더만)")
     ap.add_argument("--skip", nargs="*", default=[], help="E: 이름에 이 글자가 든 영상은 건너뜀 (sources.csv use=no)")
     ap.add_argument("--chunk-sec", type=float, default=None, help="E: 이보다 긴 영상은 겹치는 조각으로 나눠 돌림 (GEM-X 한도 60초)")
+    ap.add_argument("--boxes-from", default=None, help="s60_person_track.py가 만든 상자 폴더 (주지 않으면 GEM-X 기본 검출·고르기)")
     a = ap.parse_args()
 
     from gem.inference.body_video import load_body_video_config, run_body_video
@@ -138,6 +182,9 @@ def main():
     config = load_body_video_config(a.config)
     config.setdefault("camera", {})["mode"] = "static"
     geometry = MotionGeometry(a.soma_assets, device="cuda", apply_correctives=False)
+    if a.boxes_from:
+        install_boxes()
+        run_body_video = with_offset(run_body_video)
     out_dir, work = Path(a.out), Path(a.work)
     out_dir.mkdir(parents=True, exist_ok=True)
     videos = sorted(Path(a.videos).rglob("*.mp4") if a.recursive else Path(a.videos).glob("*.mp4"))
@@ -161,6 +208,12 @@ def main():
         work.mkdir(parents=True)
         clip = work / "clip.mp4"
         src_frames, fps, n_src, step, size = rewrite_video(v, clip)
+        if a.boxes_from:
+            box_path = Path(a.boxes_from) / dst.relative_to(out_dir)
+            bz = np.load(box_path, allow_pickle=True)
+            if not np.array_equal(bz["src_frames"], src_frames):
+                raise SystemExit(f"{v.name}: 상자 파일의 src_frames가 다시 쓴 영상과 다름 ({box_path})")
+            INJECT.update(boxes=bz["boxes_xyxy"], observed=bz["observed"], track_id=bz["track_id"], offset=0)
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
         t0 = time.time()
@@ -194,6 +247,8 @@ def main():
                 if k in p:
                     x = to_np(p[k])
                     save[f"{tag}_{k}"] = (x[0] if x.ndim >= 2 and x.shape[0] == 1 else x).astype(np.float32)
+        if a.boxes_from:
+            save["boxes_from"] = np.asarray(str(box_path))
         if chunk_info is not None:
             save.update(chunk_info)
             print(f"  조각 {len(chunk_info['chunk_starts'])}개 (시작 프레임 {chunk_info['chunk_starts'].tolist()}), "
