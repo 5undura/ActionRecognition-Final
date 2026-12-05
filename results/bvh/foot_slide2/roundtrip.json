@@ -1,0 +1,22 @@
+[
+ {
+  "file": "gBR_sBM_c01_d04_mBR0_ch01_gemx_C1F1.bvh",
+  "frames": 360,
+  "joints": 29,
+  "offset_spread_mm": 0.00035389245726938384,
+  "err_mean_mm": 0.0007674529755667426,
+  "err_max_mm": 0.00284522705071361,
+  "kb": 252.8,
+  "horizontal_shift_max_cm": 22.095998387286496
+ },
+ {
+  "file": "BBSV6f2JNEA_35-59.0_gemx_C1F1.bvh",
+  "frames": 600,
+  "joints": 29,
+  "offset_spread_mm": 0.00027528192745660077,
+  "err_mean_mm": 0.0007555182371966366,
+  "err_max_mm": 0.0029261744530755416,
+  "kb": 420.9,
+  "horizontal_shift_max_cm": 148.0449821887955
+ }
+]
