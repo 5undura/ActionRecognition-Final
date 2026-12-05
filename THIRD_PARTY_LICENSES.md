@@ -11,6 +11,8 @@
 | `data/raw_keypoints*`, `data/test_keypoints*`, `data/test2_keypoints*` | 유튜브 영상에서 뽑은 관절 좌표 | 영상의 저작권은 각 채널에 있다. 영상은 올리지 않았고 주소와 구간만 `sources.csv`에 적었다. 좌표는 연구·교육 목적으로만 공개한다. 문제가 되면 지운다 |
 | `data/aist_gt*` | AIST++ 3D 관절 좌표와 카메라 파라미터의 부분집합 | CC BY 4.0, Google LLC. 출처는 아래 |
 | `data/aist_keypoints*`, `data/gvhmr_out`, `data/gemx_out` | AIST 춤 영상에서 MediaPipe, GVHMR, GEM-X로 뽑은 결과 | 영상은 AIST Dance DB 약관상 재배포 금지라 올리지 않았다. 추정 결과만 연구용으로 둔다 |
+| `data/mads_gt` | MADS 가라테·태극권 모캡 정답의 부분집합(관절 변환) | MADS 배포본의 BSD 형식 라이선스(재배포 허용, 저작권 표시 유지). `data/mads_gt/COPYRIGHT.txt`에 원문을 두었다 |
+| `data/mads_keypoints`, `data/gvhmr_out/mads`, `data/gemx_out/mads` | MADS 영상에서 MediaPipe, GVHMR, GEM-X로 뽑은 결과 | 영상과 원본 zip은 올리지 않았다 |
 | `data/kimodo_raw*` | Kimodo로 만든 합성 동작과 문장 벡터 | 생성 결과물. NVIDIA Open Model License는 출력물의 소유권을 주장하지 않는다. 문장 벡터는 Llama 3 기반 인코더로 만들었다 |
 
 ## 실행에 쓰는 소프트웨어와 모델
@@ -34,5 +36,6 @@
 
 - AIST++: Li, Yang, Ross, Kanazawa, "AI Choreographer: Music Conditioned 3D Dance Generation with AIST++", ICCV 2021. 주석은 Google LLC, CC BY 4.0 (google.github.io/aistplusplus_dataset).
 - AIST Dance Video Database: Tsuchida, Fukayama, Hamasaki, Goto, ISMIR 2019 (aistdancedb.ongaaccel.jp). 연구용 이용 신청 후 받아 추출에만 썼다. 영상은 재배포 금지라 올리지 않았다.
+- MADS: Zhang, Liu, Zhou, Leung, Chan, "Martial Arts, Dancing and Sports Dataset: a Challenging Stereo and Multi-View Dataset for 3D Human Pose Estimation", Image and Vision Computing 61:22-39, 2017 (visal.cs.cityu.edu.hk/research/mads). Copyright (c) 2017 Weichen Zhang, Antoni Chan, City University of Hong Kong.
 - 가라테 마커 데이터 (6.4 높이 복원 검증): figshare, doi:10.6084/m9.figshare.12315629. 원본은 올리지 않았고 계산 결과만 `results/capture/`에 있다.
 - 태권도 영상: 유튜브 공개 영상. 주소, 구간, 채널은 `sources.csv`. 영상은 올리지 않았다.
