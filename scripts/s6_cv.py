@@ -316,8 +316,9 @@ def main():
                gpu=torch.cuda.get_device_name(0) if device.type == "cuda" else None,
                cublas_workspace=os.environ.get("CUBLAS_WORKSPACE_CONFIG"))
     json.dump(dict(tag=a.tag, desc=a.desc, args=vars(a), folds={v["name"]: fold_sets[0][v["id"]] for v in videos},
-                   runs=runs, summary=summ, env=env), open(out / f"{a.tag}.json", "w"), indent=1, ensure_ascii=False)
-    rows = [json.load(open(p)) for p in sorted(out.glob("*.json"))]
+                   runs=runs, summary=summ, env=env), open(out / f"{a.tag}.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    # 같은 폴더에 s20의 *_compare.json처럼 summary가 없는 파일도 있어서 건너뛴다. 윈도우(cp949)에서도 읽히게 utf-8로 연다
+    rows = [r for r in (json.load(open(p, encoding="utf-8")) for p in sorted(out.glob("*.json"))) if "summary" in r]
     md = ["| 실험 | 바꾼 것 | balanced acc | 발차기 윈도우 bal acc | 영상 정확도 | " + " | ".join(f"재현율 {n}" for n in names) + " |",
           "|---" * (5 + n_cls) + "|"]
     for r in rows:
