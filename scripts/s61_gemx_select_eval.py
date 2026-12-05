@@ -7,6 +7,8 @@
 2. AIST++ c01: (a) data/gemx_out/aist (기존), (b) data/gemx_out/aist_coco (COCO YOLOX, 넓이 규칙), (c) data/gemx_out/aist_sel
    (COCO YOLOX + 고르기 + 잇기)를 s28로 33관절로 바꾸고 s40의 prepare, s20의 measure로 MPJPE·PA-MPJPE (s17과 같은 정의).
    짝 차이는 s17의 paired (시퀀스 부트스트랩 95% 구간).
+2b. 추가 확인(파일 재다운로드): data/gemx_out/recheck/{train,test,test2} (새 파일, 기존 설정 (a))의 어긋남 비율을 실험 E 값과 비교.
+    7개 모두 차이 5%p 이내이고 20% 기준 분류가 같으면 재현.
 3. 처리 시간: s60의 person_track.csv(검출), gemx_batch의 log.csv.
 s17, s20, s24, s28, s40은 고치지 않고 불러 쓴다.
 출력: results/capture/gemx_select.json, gemx_select.md, results/gemx_track_mismatch_sel.csv
@@ -89,6 +91,23 @@ def kicks():
     return rows
 
 
+def recheck():
+    src = DATA_DIR / "gemx_out" / "recheck"
+    old = {r["video"]: float(r["mismatch"]) for r in read_csv(RESULTS_DIR / "gemx_track_mismatch.csv")}
+    rows = []
+    for sp, kdir in SPLIT_DIR.items():
+        for p in sorted((src / sp).rglob("*.npz")):
+            ref = DATA_DIR / kdir / p.parent.name / (p.stem + ".npz")
+            save, _ = s28.convert(p, ref, match=True)
+            r, n = s24.mismatch(np.load(ref)["image"], save["image"])
+            e = old.get(p.stem, float("nan"))
+            rows.append(dict(video=p.stem, exp_e=e, new_file_a=round(r, 4), diff=round(r - e, 4), frames=n,
+                             same_side=bool((r > THR) == (e > THR))))
+            print(f"[recheck] {p.stem:28s} E {e:6.1%} / 새 파일 (a) {r:6.1%}", flush=True)
+    ok = bool(rows) and all(abs(x["diff"]) <= 0.05 and x["same_side"] for x in rows)
+    return dict(rows=rows, reproduced=ok, n=len(rows))
+
+
 def aist(tmp):
     seqs = (DATA_DIR / "aist_gt" / "subset.txt").read_text().split()
     kp, gt = DATA_DIR / "aist_keypoints" / "fps30", DATA_DIR / "aist_gt"
@@ -159,6 +178,11 @@ def write_md(res, path):
     if left:
         L += ["", "20%를 넘게 남은 영상 (어긋난 프레임 구간, MediaPipe 프레임 번호, 5프레임 이상):", ""]
         L += [f"- {r['video']}: {r['bad_runs']}" for r in left]
+    rc = res["recheck"]
+    if rc["n"]:
+        L += ["", "## 추가 확인: 새로 받은 파일로 기존 설정 (a)", "", "| 영상 | 실험 E | 새 파일 (a) | 차이 |", "|---|---|---|---|"]
+        L += [f"| {x['video']} | {x['exp_e']:.1%} | {x['new_file_a']:.1%} | {x['diff']*100:+.1f}%p |" for x in rc["rows"]]
+        L += ["", f"- 재현(7개 모두 5%p 이내, 20% 기준 분류 같음): {'맞음' if rc['reproduced'] else '아님'}"]
     a = res["aist"]
     L += ["", "## AIST++ 30시퀀스 (c01) [mm]", "", "| 방법 | MPJPE | PA-MPJPE | n |", "|---|---|---|---|"]
     for v in VARIANTS:
@@ -187,7 +211,7 @@ def main():
     verdict = {}
     for name, key in (("R1", "c-a_mpjpe_cam"), ("R2", "b-a_mpjpe_cam")):
         verdict[name] = ("맞음" if pairs[key]["ci"][1] <= 1.0 else "아님") if key in pairs and pairs[key]["n"] else "없음"
-    res = dict(kicks=kick, kick_rows=rows, aist=dict(summary=summ, pairs=pairs, per_seq=per), verdict=verdict, times=times())
+    res = dict(recheck=recheck(), kicks=kick, kick_rows=rows, aist=dict(summary=summ, pairs=pairs, per_seq=per), verdict=verdict, times=times())
     out = RESULTS_DIR / "capture"
     out.mkdir(parents=True, exist_ok=True)
     (out / "gemx_select.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding="utf-8")

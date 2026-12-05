@@ -43,6 +43,15 @@ GEM-X에는 사람을 고르는 단계가 따로 없어서, 발차기 영상 31�
 - 발차기 31개 영상(train/test/test2, sources.csv에서 use=no인 세 영상 vFVL81miTgQ, VGdFB19ILq8, CeLD84vV5S0 제외, 실험 E와 같이 `--recursive --chunk-sec 60`)에 (c)를 돌려 `data/gemx_out/sel/{train,test,test2}`에 저장한다. s28의 `convert`(MediaPipe 프레임만 남김)로 `data/{raw,test,test2}_keypoints_gemx_sel`에 바꿔 넣는다. 기존 `_gemx` 폴더는 그대로 둔다.
 - 발차기 영상은 `scripts/s0_download_sources.py`로 유튜브에서 다시 받았다. 34개 모두 프레임 수가 MediaPipe npz의 total_frames와 같았다. 실험 E 때 쓴 영상 파일과 인코딩이 조금 다를 수는 있다.
 
+### 추가 확인 (파일 재다운로드 때문, 결과를 보기 전에 적음)
+- 발차기 영상을 다시 받았으므로, 고르기 전후 차이가 파일 차이와 섞이지 않았는지 먼저 확인한다. 새로 받은 파일로 기존 설정 (a)(`gemx_batch.py` 기본, HumanArt 검출기, 고르기 없음, `--chunk-sec 60`)를 7개 영상에 돌린다.
+  - 실험 E에서 어긋남이 20%를 넘었던 5개: mCq88uV_JpA_19-33(95.2%), RHvPB8NLPsg_8-17(84.4%), RlxAAeqyAmA_38-52(48.4%), 0KcjUUnD7Fg_75-165(30.5%), rERjXT_2xTo_54-79(24.6%).
+  - 어긋남이 낮았던 정상 영상 2개: jmZgJXwHNQY_107-120(train 앞차기, 0.0%), f8G9l5L7T24_8-14(test 돌려차기, 0.0%). 짧은 영상으로 골랐다.
+- 출력은 `data/gemx_out/recheck/{train,test,test2}`, s28 `convert`로 33관절로 바꿔 s24 `mismatch`로 잰다(s61이 함께 계산).
+- 재현 기준: 7개 모두 실험 E 값과의 차이가 5%p 이내이고, 20% 기준으로 나눈 결과(넘음 5개, 안 넘음 2개)가 같으면 재현된 것으로 본다. 재현되면 기존 표(`results/gemx_track_mismatch.csv`)를 '전'으로 쓰고 전후 차이를 고르기 효과로 해석한다. 재현되지 않으면 나머지 24개에도 새 파일로 (a)를 돌려 31개 모두 새 파일 기준 (a) 값을 '전'으로 쓰고 그 사실을 적는다.
+- 사후 분류기 비교(E2 대 E)는 31개 영상이 모두 새 파일이라, 입력 차이에 고르기 효과와 파일 차이가 함께 들어 있다. 결과에 이 점을 적는다.
+- 고르기 점수 정의(gvhmr `--select-rule mp`와 같은 몸 12관절 비율)는 사용자와 확인해 확정했다. 고르기와 평가 지표(s24, 엉덩이 중심 거리)가 다른 계산인 것은 평가 지표를 직접 최적화하지 않는다는 점에서 그대로 둔다.
+
 ### 판단 기준
 - 주 기준(사람 고르기): s24_track_mismatch.py의 `mismatch`(화면에서 MediaPipe 엉덩이 중심과 GEM-X 엉덩이 중심 거리가 몸길이의 0.5배를 넘는 프레임 비율)로 31개 영상을 다시 잰다. 20%를 넘는 영상이 5개에서 0~1개로 줄고, 31개 평균 어긋남 비율이 기존(`results/gemx_track_mismatch.csv`)보다 줄면 맞다.
 - 회귀 확인(정확도): AIST++ 30시퀀스에서 MPJPE를 s40·s17과 같은 방법(정답을 c01 카메라 좌표로, s20의 `measure`, MediaPipe와 GEM-X가 모두 있는 프레임)으로 잰다. 짝 차이는 시퀀스 단위 부트스트랩 95% 구간(1만 번, 시드 0, s17의 `paired`).
