@@ -149,3 +149,39 @@ s35_export_bvh_gemx.py의 skeleton, write_bvh, fk_from_bvh를 import 해서, 골
 | BBSV6f2JNEA_35-59.0_gemx_C1F1.bvh (발차기 test, 돌려차기) | 600 | 0.0008 / 0.0029 | 148 |
 
 - 저장소의 발차기 GEM-X 파일(data/gemx_out/train, test, test2)에는 관절 회전(global_body_pose 등)이 없다. 같은 실행의 전체 출력이 저장소 밖 C:/3DMoCap/gemx_kicks_full에 있어서, 관절 위치가 같은지(차이 0) 확인하고 회전을 거기서 읽었다(--kick-rot-root). 이 폴더는 이번 작업의 임시 폴더가 아니라서 지우지 않았다.
+
+### 사후: GEM-X 접촉 값 (C2, C2O1, results/capture/foot_slide2_posthoc.md)
+
+이 절은 모두 사후 비교다. 주 판정(O1 채택 안 함)은 바꾸지 않는다.
+
+접촉 값을 다시 얻은 방법
+- scripts/s70_gemx_contact.py로 AIST++ 60시퀀스(처음 30, 새 30)를 다시 받아 GEM-X를 다시 돌렸다. colab/gemx_batch.py의 rewrite_video, joints_of를 import만 했고 그 파일은 고치지 않았다. 영상은 저장소 밖 임시 폴더에 받았고 끝난 뒤 지웠다.
+- 저장한 값은 data/gemx_contact/aist, data/gemx_contact/aist_new의 시퀀스마다 npz 하나(합계 약 0.8MB)다. 안에 static_conf_logits (T,6), contact_names, src_frames(원래 영상 프레임 번호), src_fps, step이 있다.
+- 값의 뜻: GEM-X가 프레임마다 내는 관절별 정지 접촉 로짓이다. 순서는 왼발목, 왼발, 오른발목, 오른발, 왼손목, 오른손목(SOMA 관절 69, 70, 74, 75, 14, 42)이고, sigmoid를 씌우면 그 관절이 바닥에 닿아 멈춰 있을 확률이 된다. GEM-X는 이 값을 내기만 하고 run_body_video 안에서 후처리에 쓰지 않는다.
+- 쓰는 곳: 저장은 s70_gemx_contact.save_contact, 읽기는 s70_gemx_contact.load_contact_prob(원래 프레임 번호와 확률을 돌려준다). 판정은 s70_foot_contact.gemx_contact, 평가는 s71_foot_slide2_eval.py의 --tune-c2, --posthoc에서 쓴다. 앞으로 새 GEM-X 배치 스크립트가 save_contact를 import 하면 GEM-X 결과와 같이 접촉 값을 남길 수 있다.
+- 관절 확인: 처음 몇 시퀀스(aist 3, aist_new 3)에서 다시 돌린 카메라 좌표 관절과 기존 data/gemx_out 관절의 거리는 평균 0.000mm, 최대 0.003mm였다. 같은 결과로 보고 C2를 참고용이 아닌 사후 비교로 썼다.
+- 시간: 60영상, 23,823프레임. GEM-X 실행만 영상당 평균 147초(68~170초)였고, 내려받기를 합친 전체 시간은 aist 3,299초, aist_new 6,079초였다. 이 PC를 다른 작업이 같이 쓰고 있어서 시간은 참고값이다.
+
+정한 값 (AIST++ 처음 30)
+- C2 임계값 p = 0.25 (0.05~0.95, 0.05 간격). 정밀도 0.83, 재현율 0.90, F1 점수 0.867. 0.2~0.35는 F1 점수가 0.866~0.867로 거의 같았다. 같은 세트에서 C1은 0.856이었다.
+
+aist_new 30 결과 (발 미끄러짐 cm/s, 이동 경로 RMSE cm, 정답 발목 14.1)
+
+| 비교 대상 | 발 미끄러짐 | 이동 경로 RMSE |
+|---|---|---|
+| F1 (기준) | 39.8 | 39.3 |
+| C1F1 | 20.9 | 35.4 |
+| O1 | 29.2 | 8.7 |
+| C2O1 (사후) | 25.8 | 9.0 |
+
+| 디딤 판정 (aist_new) | 정밀도 | 재현율 | F1 점수 |
+|---|---|---|---|
+| s36 | 0.89 | 0.59 | 0.71 |
+| C1 | 0.88 | 0.86 | 0.87 |
+| C2 (사후) | 0.86 | 0.92 | 0.89 |
+
+- C2O1 − F1: 발 미끄러짐 −14.0 [−19.2, −9.1] (25/30 낮아짐), MPJPE 차이 0. 같은 기준으로 통과했다.
+- C2O1 − O1: 발 미끄러짐 −3.5 [−5.3, −1.8] (23/30), 이동 경로 RMSE +0.2 [−0.1, +0.7]. 판정만 GEM-X 접촉 값으로 바꾸면 O1의 발 미끄러짐이 조금 줄고 경로 정확도는 그대로였다.
+- 그래도 C1F1(20.9)보다 발 미끄러짐이 컸다. O1에서 화면 항이 MediaPipe 2D의 흔들림을 경로에 넣는 문제는 판정을 바꿔도 남는다.
+- MADS는 접촉 값을 다시 만들지 않아서 C2 칸이 없다. 그래서 C2O1이 MADS에서도 통과하는지는 모른다. O1이 aist_new에서는 통과하고 MADS에서 떨어졌으므로, C2O1도 aist_new만으로 채택을 말할 수는 없다.
+- --posthoc 실행은 aist와 aist_new만 돌렸기 때문에, s71의 표 끝 종합 줄이 MADS 없이 O1 채택 함으로 찍히던 것을 고쳤다. 이제 두 세트가 다 있을 때만 종합 판정을 쓴다. 숫자 계산은 바뀌지 않았고, 다시 돌린 결과는 풀이 시간만 달랐다.

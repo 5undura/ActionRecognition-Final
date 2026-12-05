@@ -439,8 +439,12 @@ def write_md(res, path):
             L.append(f"| {act} | " + " | ".join(f"{np.mean([p['variants'][v]['foot_slide'] for p in ps.values() if p['variants'][v]['foot_slide'] is not None]):.1f}"
                                               for v in res["mads"]["summary"]["variants"]) + " |")
         L.append("")
-    adopt = all(res[s_]["summary"]["verdict"]["passed"] for s_ in ("aist_new", "mads") if s_ in res)
-    L += [f"## 종합: O1 채택 {'함' if adopt else '안 함'} (aist_new와 MADS 둘 다 통과해야 채택)", "",
+    if "aist_new" in res and "mads" in res:
+        adopt = all(res[s_]["summary"]["verdict"]["passed"] for s_ in ("aist_new", "mads"))
+        L += [f"## 종합: O1 채택 {'함' if adopt else '안 함'} (aist_new와 MADS 둘 다 통과해야 채택)", ""]
+    else:
+        L += ["## 종합: 이 실행에는 aist_new와 MADS가 다 들어 있지 않아 O1 채택 판정을 하지 않는다 (results/capture/foot_slide2.md 참고)", ""]
+    L += [
           f"## 환경", "", f"- {res['env']}", f"- 멈춤 규칙 확인: {res['stop'] or '모두 통과'}", ""]
     Path(path).write_text("\n".join(L), encoding="utf-8")
     print("\n".join(L))
