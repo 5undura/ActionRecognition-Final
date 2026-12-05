@@ -135,3 +135,21 @@ GEM-X에는 사람을 고르는 단계가 따로 없어서, 발차기 영상 31�
 ### 저장한 것
 - 저장소에 넣은 것: 상자 `data/gemx_boxes/{aist_sel,aist_coco,sel}`(npz와 `person_track.csv`), AIST++ GEM-X 출력 `data/gemx_out/{aist_coco,aist_sel}`, 발차기 33관절 좌표 `data/{raw,test,test2}_keypoints_gemx_sel`, 결과 `results/capture/gemx_select.md`, `.json`, `results/gemx_track_mismatch_sel.csv`.
 - 발차기 GEM-X 원본 출력(`data/gemx_out/sel`, `data/gemx_out/recheck`)은 기존 `_gemx`와 같게 저장소에 넣지 않았다. 상자와 `gemx_batch.py --boxes-from`으로 다시 만들 수 있다.
+
+### 사후: 분류기 30번 비교 (결과를 본 뒤)
+- `s2_build_dataset.py --source gemx_sel`로 `data/dataset_gemx_sel`을 만들었다(train 1458, val 103, test 355 윈도우). `y_*`, `g_*`, `videos.json`은 `data/dataset`과 같았다. X는 모든 윈도우에서 조금씩 달랐다(평균 절대 차이 train 0.012, test 0.049). 검출기가 바뀌어 고친 영상이 아닌 곳도 상자가 조금씩 달라졌기 때문이다.
+- 환경 확인으로 기존 E_H1 설정을 그대로 다시 돌렸다(태그 `E2_0_check_E_H1`, `dataset_gemx`는 저장소의 `_gemx` 좌표로 다시 만들었다). 30번 모두 E_H1_mlp_gemx와 같은 숫자였다. 그래서 기존 E 결과를 그대로 기준으로 썼다.
+- `s6_cv.py --device cuda --deterministic --fold-repeats 3 --seeds 42 ... 51 --kick-from dataset --save-preds`로 E2_H1(mlp), E2_H2(cnn), E2_H3(cnn + Kimodo 합성)을 돌리고 `s20_seed_compare.py --out E2_compare`로 짝 비교했다(`results/cv/E2_compare.md`).
+
+| 기준 → 바꾼 것 | 기준 | 고르기 | 짝 차이 평균 | 오른 횟수 | 95% 구간 |
+|---|---|---|---|---|---|
+| E_H1_mlp_gemx → E2_H1_mlp_gemx_sel | 0.437 ± 0.038 | 0.433 ± 0.032 | −0.004 | 16/30 | [−0.018, +0.010] |
+| E_H2_cnn_gemx → E2_H2_cnn_gemx_sel | 0.453 ± 0.044 | 0.454 ± 0.039 | +0.001 | 15/30 | [−0.012, +0.013] |
+| E_H3_cnn_gemx_synth → E2_H3_cnn_gemx_sel_synth | 0.453 ± 0.053 | 0.441 ± 0.051 | −0.012 | 11/30 | [−0.022, −0.002] |
+
+- H1과 H2는 차이를 확인하지 못했다. H3는 구간 전체가 0 아래라 고른 좌표 쪽이 조금 낮았다(−0.012). 사람을 바로잡아도 분류 정확도는 오르지 않았다.
+- 이 비교의 입력 차이에는 고르기·잇기 효과만 있는 것이 아니다. 31개 영상이 모두 새로 받은 파일이고(추가 확인에서 7개는 같은 결과를 냈지만 나머지는 확인하지 않았다), 검출기도 HumanArt에서 COCO YOLOX로 바뀌었다. 그래서 이 차이를 고르기 효과로만 읽을 수는 없다.
+- 최종 모델은 바꾸지 않았다.
+
+### 정리
+- 받은 영상(`data/source_videos`, `data/raw_videos`, `data/test_videos`, `data/test2_videos`, `data/gt_aist/videos_views/c01`), COCO 검출기 가중치, 임시 폴더를 지웠다. 영상은 저장소에 올리지 않았다.
