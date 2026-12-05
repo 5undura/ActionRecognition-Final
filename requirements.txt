@@ -1,11 +1,14 @@
-# Python 3.10~3.11 (mediapipe 0.10.21이 지원하는 버전)
+# Python 3.11 (mediapipe 0.10.21은 3.9~3.12 지원). 2026-12-05 새 환경(Python 3.11.18, 리눅스 CPU)에
+# 이 파일로 설치하고 README의 "빠르게 재현하기"를 처음부터 끝까지 돌려 확인한 버전이다.
 mediapipe==0.10.21
 opencv-python==4.11.0.86
-numpy
-torch>=2.0
-matplotlib
-pandas
-tqdm
-yt-dlp        # s0_download_sources.py (맥북에서 영상 받기)
-viser         # 제공 코드 p4_predict.py의 3D 표시용
+numpy==1.26.4
+torch==2.15.0
+matplotlib==3.11.2
+pandas==3.0.6
+scipy==1.17.1
+tqdm==4.70.1
+yt-dlp==2026.11.23   # s0_download_sources.py (영상 받기)
+viser==1.1.1         # 제공 코드 p4_predict.py의 3D 표시용
 # Kimodo 합성 동작 생성은 별도 환경: docs/kimodo_setup.md
+# GVHMR, GEM-X는 각자의 환경: colab/ 노트북과 docs/mocap_*.md

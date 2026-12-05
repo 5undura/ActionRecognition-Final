@@ -1,3 +1,6 @@
+# Derived from GVHMR (https://github.com/zju3dv/GVHMR). Distributed under the GVHMR license:
+# education, research and non-profit use only; modifications must be open source; no commercial use.
+# Not covered by this repository's MIT license. See THIRD_PARTY_LICENSES.md.
 """
 [코랩용] 영상 폴더를 GVHMR로 한꺼번에 처리해서 영상마다 작은 npz 하나로 저장한다 (실험 H)
 
