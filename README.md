@@ -48,9 +48,16 @@ python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --sy
 ## 영상 하나 → BVH (모션 캡처)
 6장에서 고른 캡처 파이프라인을 한 명령으로 묶었다 (`mocap/run.py`). MediaPipe 2D, 사람 고르기(COCO YOLOX + 추적 + MediaPipe 겹침), GEM-X 3D, 높이 복원과 공중 판정(규칙 c, 공중 구간 앞뒤 잇기 ce), C1 디딤 판정과 발 미끄러짐 보정, BVH 쓰기 순서다. GVHMR과 SMPL은 쓰지 않아서 비상업 조건이 붙는 부품이 없다.
 
+준비 (전체 실행에만 필요, 후처리만은 `requirements.txt`로 충분하다)
+- run.py를 돌리는 환경: `requirements.txt` (MediaPipe, numpy, scipy, pandas, OpenCV).
+- GEM-X: github.com/NVlabs/GEM-X 저장소와 가중치, 그 가상환경(PyTorch, CUDA). 설치와 필요한 파일은 `colab/gemx_batch.py` 위쪽 설명과 `docs/mocap_gemx.md`.
+- 사람 검출기: COCO로 학습한 YOLOX-X ONNX (`yolox_x.onnx`, YOLOX 0.1.1rc0 릴리스, Apache-2.0, sha256 c892d7aa...). 저장소에는 넣지 않았다.
+- 사람 고르기의 검출을 GPU로 돌리려면 onnxruntime-gpu가 있는 환경이 필요하다. GEM-X 환경에는 CPU 빌드만 있어서, 그 패키지를 그대로 쓰는 별도 가상환경에 onnxruntime-gpu 1.23.2(CUDA 12 빌드)를 얹어 `--track-python`으로 넘겼다(`docs/mocap_person_speed.md`). 이런 환경이 없으면 `--track-providers cpu`를 준다. 결과는 같고 이 단계가 약 10배 느리다.
+
 ```bash
-# 전체 (NVIDIA GPU, GEM-X 설치 필요. GEM-X 가상환경의 python과 저장소 폴더를 알려 준다)
-python mocap/run.py 영상.mp4 --out out/ --gemx-dir <GEM-X 폴더> --gemx-python <GEM-X 가상환경 python> --detector <yolox_x.onnx>
+# 전체 (NVIDIA GPU)
+python mocap/run.py 영상.mp4 --out out/ --gemx-dir <GEM-X 폴더> --gemx-python <GEM-X 가상환경 python> \
+    --track-python <onnxruntime-gpu 환경 python> --detector <yolox_x.onnx>
 
 # 후처리만 (GEM-X 결과가 있을 때, GPU 없이)
 python mocap/run.py --from-gemx data/gemx_out/aist/gBR_sBM_c01_d04_mBR0_ch01.npz \
@@ -58,8 +65,9 @@ python mocap/run.py --from-gemx data/gemx_out/aist/gBR_sBM_c01_d04_mBR0_ch01.npz
 ```
 - 결과: `<이름>.bvh` (SOMA 뼈대, 손가락 제외 29관절), `<이름>_joints.npz` (MediaPipe 33관절 세계 좌표, 디딤·공중 여부, GEM-X 접촉 확률), `<이름>_report.json` (디딤 비율, 옮긴 양, BVH 왕복 오차, 경고).
 - 옵션: `--contact c2` (GEM-X 접촉 확률로 디딤 판정), `--no-select` (한 사람만 나오는 영상), `--fingers`, `--stages` (일부 단계만). 중간 결과는 `out/work/`에 남고 다시 돌리면 끝난 단계는 건너뛴다.
-- 후처리 단계는 보고서 6.7에서 고른 C1F1과 같은 BVH를 낸다 (`tests/test_mocap.py`에서 바이트 단위로 확인).
-- 60초 넘는 영상은 GEM-X를 50초 조각으로 나눠 돌린다. 조각 경계에서 세계 좌표가 튈 수 있어 보고 파일에 경고를 남긴다.
+- 후처리는 보고서 6.7의 C1F1에 6.4 끝의 높이 규칙 ce를 쓴다. 공중 프레임이 없는 영상은 6.7의 C1F1과 같은 BVH가 나온다 (`tests/test_mocap.py`에서 바이트 단위로 확인).
+- 60초 넘는 영상은 GEM-X를 50초 조각으로 나눠 돌리고, 겹친 구간의 세계 좌표로 뒤 조각을 앞 조각에 맞춰 잇는다(`--align-chunks`). 맞추기 전에는 조각 경계에서 골반이 65~243cm 튀었고 맞춘 뒤에는 1~2cm였다 (`results/capture/mocap_chunk_align.md`). 조각마다 몸 크기를 따로 추정해서 BVH 뼈 길이와 관절 위치가 수 mm 다를 수 있고, 보고 파일에 경고로 남긴다.
+- 시간 (RTX 5090): 14초짜리 480p 영상이 약 1분(MediaPipe 9초, 사람 고르기 9초, GEM-X 36초, 후처리 1초 미만)이었다. 실제 영상 확인은 `results/capture/mocap_cli_check.md`, `person_speed.md`, 예시 BVH는 `results/bvh/mocap_cli/`.
 
 ## 폴더
 ```
