@@ -1,0 +1,264 @@
+{
+ "D01r29wCzwI_265-355.0": {
+  "frames": 2697,
+  "chunk_starts": [
+   0,
+   1197
+  ],
+  "boundary_frames": [
+   1349
+  ],
+  "pelvis_step_boundary_cm": [
+   1.1652205908044422
+  ],
+  "pelvis_step_median_cm": 0.18854238352302954,
+  "pelvis_step_p99_cm": 1.954337467980439,
+  "pelvis_step_max_cm": 3.6379198224613933,
+  "orient_step_boundary_deg": [
+   2.8464599042474714
+  ],
+  "orient_step_median_deg": 0.2353602562294922,
+  "orient_step_p99_deg": 5.304622246639861,
+  "chunk_overlap_mm_median": 5.690825939178467,
+  "chunk_overlap_mm_max": 35.54123306274414,
+  "chunk_align_yaw_deg": [
+   0.0,
+   -0.0666
+  ],
+  "chunk_align_shift_m": [
+   [
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0025,
+    0.4262,
+    -2.3991
+   ]
+  ],
+  "chunk_align_resid_mm": [
+   7.2985
+  ],
+  "report": {
+   "contact_ratio_left": 0.8813496477567668,
+   "contact_ratio_right": 0.8932146829810901,
+   "air_frames": 0,
+   "horizontal_shift_max_cm": 256.7913837384519,
+   "bvh_roundtrip_err_mean_mm": 0.9241693867541906,
+   "bvh_roundtrip_err_max_mm": 2.350435361671602,
+   "offset_spread_mm": 1.6057150048555495,
+   "warnings": [
+    "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, 조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 1.6mm, 관절 위치는 최대 2.4mm 다를 수 있다"
+   ]
+  },
+  "run": {
+   "mediapipe": {
+    "frames": 2697,
+    "detected": 2697,
+    "src_fps": 29.97,
+    "seconds": 75.0
+   },
+   "track": {
+    "seconds": 867.1
+   },
+   "gemx": {
+    "seconds": 157.1,
+    "boxes": true
+   },
+   "post": {
+    "seconds": 1.2
+   }
+  }
+ },
+ "0KcjUUnD7Fg_75-165.0": {
+  "frames": 2698,
+  "chunk_starts": [
+   0,
+   1198
+  ],
+  "boundary_frames": [
+   1350
+  ],
+  "pelvis_step_boundary_cm": [
+   1.0373422120651494
+  ],
+  "pelvis_step_median_cm": 0.3873157045046207,
+  "pelvis_step_p99_cm": 2.7049822733134783,
+  "pelvis_step_max_cm": 3.6107236901212634,
+  "orient_step_boundary_deg": [
+   1.7802489002807589
+  ],
+  "orient_step_median_deg": 0.6009981543690659,
+  "orient_step_p99_deg": 7.3182883194192385,
+  "chunk_overlap_mm_median": 7.316107749938965,
+  "chunk_overlap_mm_max": 184.23464965820312,
+  "chunk_align_yaw_deg": [
+   0.0,
+   -0.3032
+  ],
+  "chunk_align_shift_m": [
+   [
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    -0.6689,
+    0.2355,
+    -0.0726
+   ]
+  ],
+  "chunk_align_resid_mm": [
+   10.5735
+  ],
+  "report": {
+   "contact_ratio_left": 0.9006671608598962,
+   "contact_ratio_right": 0.8172720533728688,
+   "air_frames": 0,
+   "horizontal_shift_max_cm": 306.8957178556507,
+   "bvh_roundtrip_err_mean_mm": 2.243651558527276,
+   "bvh_roundtrip_err_max_mm": 7.858043618748057,
+   "offset_spread_mm": 5.784087182623927,
+   "warnings": [
+    "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, 조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 5.8mm, 관절 위치는 최대 7.9mm 다를 수 있다"
+   ]
+  },
+  "run": {
+   "mediapipe": {
+    "frames": 2698,
+    "detected": 2697,
+    "src_fps": 29.97,
+    "seconds": 64.0
+   },
+   "track": {
+    "seconds": 461.2
+   },
+   "gemx": {
+    "seconds": 144.2,
+    "boxes": true
+   },
+   "post": {
+    "seconds": 0.9
+   }
+  }
+ },
+ "oU3yIVx0qK0_9-99.0": {
+  "frames": 2700,
+  "chunk_starts": [
+   0,
+   1200
+  ],
+  "boundary_frames": [
+   1351
+  ],
+  "pelvis_step_boundary_cm": [
+   1.2843859403491593
+  ],
+  "pelvis_step_median_cm": 0.2856526444266985,
+  "pelvis_step_p99_cm": 5.387334681784276,
+  "pelvis_step_max_cm": 7.754978837907803,
+  "orient_step_boundary_deg": [
+   0.75880369629751
+  ],
+  "orient_step_median_deg": 0.4513964317820315,
+  "orient_step_p99_deg": 19.871216900032934,
+  "chunk_overlap_mm_median": 11.912729263305664,
+  "chunk_overlap_mm_max": 109.05830383300781,
+  "chunk_align_yaw_deg": [
+   0.0,
+   0.0493
+  ],
+  "chunk_align_shift_m": [
+   [
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    -1.0817,
+    0.5552,
+    -0.9842
+   ]
+  ],
+  "chunk_align_resid_mm": [
+   15.4822
+  ],
+  "report": {
+   "contact_ratio_left": 0.5307407407407407,
+   "contact_ratio_right": 0.9159259259259259,
+   "air_frames": 72,
+   "horizontal_shift_max_cm": 301.22575152440436,
+   "bvh_roundtrip_err_mean_mm": 0.9061256507219305,
+   "bvh_roundtrip_err_max_mm": 2.7273020888328827,
+   "offset_spread_mm": 2.095039805582045,
+   "warnings": [
+    "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, 조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 2.1mm, 관절 위치는 최대 2.7mm 다를 수 있다"
+   ]
+  },
+  "run": {
+   "mediapipe": {
+    "frames": 2700,
+    "detected": 2340,
+    "src_fps": 30.0,
+    "seconds": 57.4
+   },
+   "track": {
+    "seconds": 451.2
+   },
+   "gemx": {
+    "seconds": 141.6,
+    "boxes": true
+   },
+   "post": {
+    "seconds": 0.8
+   }
+  }
+ },
+ "D01r_noalign": {
+  "frames": 2697,
+  "chunk_starts": [
+   0,
+   1197
+  ],
+  "boundary_frames": [
+   1349
+  ],
+  "pelvis_step_boundary_cm": [
+   243.0659861440287
+  ],
+  "pelvis_step_median_cm": 0.18854143925867972,
+  "pelvis_step_p99_cm": 1.9596323527677508,
+  "pelvis_step_max_cm": 243.0659861440287,
+  "orient_step_boundary_deg": [
+   2.7799589036814516
+  ],
+  "orient_step_median_deg": 0.23536243939943466,
+  "orient_step_p99_deg": 5.304622557877609,
+  "chunk_overlap_mm_median": 5.690646171569824,
+  "chunk_overlap_mm_max": 35.54127883911133,
+  "report": {
+   "contact_ratio_left": 0.8813496477567668,
+   "contact_ratio_right": 0.8932146829810901,
+   "air_frames": 0,
+   "horizontal_shift_max_cm": 192.30550696316794,
+   "bvh_roundtrip_err_mean_mm": 0.9241655159666817,
+   "bvh_roundtrip_err_max_mm": 2.350285359730847,
+   "offset_spread_mm": 1.605719033544795,
+   "warnings": [
+    "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, 조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 1.6mm, 관절 위치는 최대 2.4mm 다를 수 있다"
+   ]
+  },
+  "gemx_seconds": 149
+ },
+ "D01r_first_chunk_same_mm": 0.0013113021850585938,
+ "D01r_incam_same_mm": 0.002384185791015625,
+ "D01r_contact_same": true,
+ "note": "D01r_noalign: 같은 상자로 gemx_batch.py --align-chunks 없이 다시 돌리고 run.py --from-gemx로 후처리. pelvis_step은 joints_global 0번 관절의 프레임 t-1→t 이동, orient_step은 global_global_orient 회전 변화. boundary_frames는 chunk_of_frame이 바뀐 첫 프레임",
+ "D01r_final_bvh_joints_diff_mm": {
+  "mean": 0.286,
+  "max": 1.473,
+  "contact_same": true,
+  "air_same": true
+ }
+}
