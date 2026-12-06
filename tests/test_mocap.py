@@ -124,6 +124,64 @@ def test_gemx_chunk_contact_merge():
     assert gb.contact_logits(dict()) is None
 
 
+def load_gemx_batch():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gemx_batch", REPO / "colab" / "gemx_batch.py")
+    gb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gb)
+    return gb
+
+
+def test_rotation_helpers():
+    gb = load_gemx_batch()
+    rng = np.random.default_rng(1)
+    ax = rng.normal(size=(500, 3))
+    ax /= np.linalg.norm(ax, axis=1, keepdims=True)
+    th = np.concatenate([rng.uniform(0, np.pi, 494), [0, 1e-8, 1e-4, np.pi - 1e-4, np.pi - 1e-8, np.pi]])
+    R = gb.aa_to_mat(ax * th[:, None])
+    assert np.allclose(R @ np.swapaxes(R, 1, 2), np.eye(3), atol=1e-9)
+    assert np.allclose(gb.aa_to_mat(gb.mat_to_aa(R)), R, atol=1e-6), "축각 왕복이 다름"
+
+
+def test_gemx_chunk_align():
+    """조각마다 세계 좌표가 다르게 돌고 밀린 가짜 GEM-X → --align-chunks 로 한 좌표계로 이어지는지"""
+    gb = load_gemx_batch()
+    n, L = 1000, 600
+    rng = np.random.default_rng(2)
+    f_all = np.arange(n)
+    true = np.stack([np.stack([0.002 * f_all, 0.9 + 0.05 * np.sin(f_all / 20), 0.001 * f_all], 1)] * 4, 1)   # (n,4,3) 걷는 골반 근처 4점
+    true = true + np.array([[0, 0, 0], [0.2, 0, 0], [0, 0.5, 0], [0, 0, 0.1]])
+    yaw = {}
+
+    def Ry(t):
+        return np.array([[np.cos(t), 0, np.sin(t)], [0, 1, 0], [-np.sin(t), 0, np.cos(t)]])
+
+    def fake_run(clip, config, device="cuda", start=0.0, duration=None):
+        s0 = int(round(start * 30))
+        yaw[s0] = th = rng.uniform(-np.pi, np.pi)                                   # 조각마다 다른 세계 좌표
+        off = rng.normal(0, 1, 3) * [1, 0, 1]
+        J = true[s0:s0 + L] @ Ry(th).T + off
+        go = np.zeros((1, L, 3), np.float32)                                          # 몸 방향: 참값 0도 → 조각 좌표에서 th
+        go[0, :, 1] = th
+        p = dict(fake_joints=J[None].astype(np.float32), global_orient=go)
+        return dict(pred_soma_params_incam=p, pred_soma_params_global=p, conditions=dict(K_fullimg=np.eye(3)[None]))
+
+    def geometry(p):
+        return dict(joints=p["fake_joints"])
+
+    r, _, pg, _, J_glob, info = gb.run_chunks(None, {}, geometry, n, L, fake_run, align=True)
+    step = np.linalg.norm(np.diff(J_glob[:, 0], axis=0), axis=1)
+    assert step.max() < 0.01, f"조각 경계에서 {step.max() * 100:.1f}cm 튐"
+    assert info["chunk_align_resid_mm"].max() < 0.01
+    s0 = sorted(yaw)
+    go = pg["global_orient"][0]
+    first = gb.aa_to_mat(go[:1])[0]
+    for i, f in enumerate(info["chunk_starts"]):                                     # 모든 프레임의 몸 방향이 첫 조각 좌표에서 같아야 함
+        assert np.allclose(gb.aa_to_mat(go[info["chunk_of_frame"] == i]), first, atol=1e-5)
+    _, _, _, _, J0, info0 = gb.run_chunks(None, {}, geometry, n, L, fake_run)     # 맞추지 않으면 튄다 (기존 동작 그대로)
+    assert np.linalg.norm(np.diff(J0[:, 0], axis=0), axis=1).max() > 0.05 and "chunk_align_yaw_deg" not in info0
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_") and callable(f):

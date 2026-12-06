@@ -27,6 +27,9 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
 --save-contact (주지 않으면 저장하는 키가 전과 같음): GEM-X가 내는 발·손 접촉 로짓 static_conf_logits (T,6)과
   contact_names(왼발목, 왼발, 오른발목, 오른발, 왼손목, 오른손목)도 저장한다. 조각으로 돌릴 때는 관절과 같은 조각·프레임에서 고른다.
   mocap/run.py가 이 옵션을 켠다 (--contact c2 에서 씀).
+--align-chunks (주지 않으면 전과 같음): 조각마다 GEM-X 세계 좌표의 원점과 방향이 달라서 이어 붙인 프레임에서 골반이
+  65~200cm 튄다(발차기 60초 넘는 영상 7개). 겹친 프레임의 세계 좌표 관절로 뒤 조각을 앞 조각에 세로축 회전 + 이동으로 맞추고
+  global_orient도 같이 돌린다. 맞춘 양과 남은 차이를 chunk_align_yaw_deg, chunk_align_shift_m, chunk_align_resid_mm로 저장한다.
 --boxes-from <폴더> (docs/mocap_gemx_select.md, 주지 않으면 지금과 완전히 같음): GEM-X가 스스로 사람을 검출·추적·고르는 대신
   scripts/s60_person_track.py가 만든 상자 시퀀스(<폴더>/<영상 상대 경로>.npz 의 boxes_xyxy, observed, track_id)를 쓴다.
   GEM-X body_video 모듈의 YOLOXONNX와 detect_track 이름을 바꿔 끼우는 방식이고, 상자 다듬기(5프레임 이동 평균)와
@@ -98,8 +101,47 @@ def contact_logits(r):
     return x.astype(np.float32)
 
 
-def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300):
-    """n프레임(30fps) 영상을 L프레임 조각으로 나눠 돌리고 프레임마다 가운데가 가까운 조각의 결과를 고른다."""
+def yaw_align(A, B):
+    """B (N,3)를 세로축(y) 회전 + 이동으로 A (N,3)에 가장 가깝게 맞춘다 (최소제곱). 반환: Ry (3,3), t (3,)"""
+    a, b = A - A.mean(0), B - B.mean(0)
+    th = np.arctan2((a[:, 0] * b[:, 2] - a[:, 2] * b[:, 0]).sum(), (a[:, 0] * b[:, 0] + a[:, 2] * b[:, 2]).sum())
+    c, s = np.cos(th), np.sin(th)
+    R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    return R, A.mean(0) - R @ B.mean(0)
+
+
+def aa_to_mat(aa):
+    th = np.linalg.norm(aa, axis=-1, keepdims=True)
+    k = aa / np.maximum(th, 1e-12)
+    K = np.zeros(aa.shape[:-1] + (3, 3))
+    K[..., 0, 1], K[..., 0, 2], K[..., 1, 2] = -k[..., 2], k[..., 1], -k[..., 0]
+    K = K - np.swapaxes(K, -1, -2)
+    th = th[..., None]
+    return np.eye(3) + np.sin(th) * K + (1 - np.cos(th)) * K @ K
+
+
+def mat_to_aa(R):
+    cos = np.clip((np.trace(R, axis1=-2, axis2=-1) - 1) / 2, -1, 1)
+    th = np.arccos(cos)
+    v = np.stack([R[..., 2, 1] - R[..., 1, 2], R[..., 0, 2] - R[..., 2, 0], R[..., 1, 0] - R[..., 0, 1]], -1)
+    small = np.sin(th) < 1e-6
+    aa = v / np.where(small, 1.0, 2 * np.sin(th))[..., None] * th[..., None]
+    if small.any():                                                    # 0도 근처는 v/2, 180도 근처는 대각 성분으로
+        near0 = small & (cos > 0)
+        aa[near0] = v[near0] / 2
+        for i in np.where(small & (cos <= 0))[0] if aa.ndim == 2 else []:
+            d = np.sqrt(np.clip((np.diag(R[i]) + 1) / 2, 0, None))
+            j = int(np.argmax(d))
+            ax = R[i][j] / (2 * d[j]) if d[j] > 0 else np.array([1.0, 0, 0])
+            ax[j] = d[j]
+            aa[i] = ax / np.linalg.norm(ax) * np.pi
+    return aa
+
+
+def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300, align=False):
+    """n프레임(30fps) 영상을 L프레임 조각으로 나눠 돌리고 프레임마다 가운데가 가까운 조각의 결과를 고른다.
+    align: 조각마다 세계 좌표 원점·방향이 달라 이어 붙인 곳에서 몸이 튀므로, 겹친 프레임의 세계 좌표 관절로 뒤 조각을
+           앞 조각에 세로축 회전 + 이동으로 맞춘다 (첫 조각 기준으로 차례로). global_orient도 같이 돌린다."""
     k = int(np.ceil((n - min_overlap) / (L - min_overlap)))
     starts = np.round(np.linspace(0, n - L, k)).astype(int)
     outs = []
@@ -110,6 +152,18 @@ def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300):
         if len(jc) != L:
             raise SystemExit(f"조각 {s0}: GEM-X 프레임 {len(jc)}개, 기대 {L}개. 1:1이 아니라 멈춤")
         outs.append((r, pc, pg, jc, jg))
+    align_R, align_t, align_res = [np.eye(3)], [np.zeros(3)], []
+    if align:
+        jgs = [outs[0][4].astype(np.float64)]
+        for c in range(1, k):
+            f = np.arange(starts[c], starts[c - 1] + L)
+            A, B = jgs[c - 1][f - starts[c - 1]], outs[c][4][f - starts[c]].astype(np.float64)
+            R, t = yaw_align(A.reshape(-1, 3), B.reshape(-1, 3))
+            jgs.append(outs[c][4] @ R.T + t)
+            align_res.append(float(np.linalg.norm(jgs[c][f - starts[c]] - A, axis=-1).mean() * 1000))
+            align_R.append(R)
+            align_t.append(t)
+        outs = [(o[0], o[1], o[2], o[3], j.astype(np.float32)) for o, j in zip(outs, jgs)]
     centers = starts + L / 2
     pick = np.argmin(np.abs(np.arange(n)[:, None] - centers[None]), axis=1)      # 프레임마다 고른 조각
     local = np.arange(n) - starts[pick]
@@ -134,6 +188,14 @@ def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300):
         return out
 
     p_cam, p_glob = merge(1), merge(2)
+    if align:                                                                      # 몸 방향도 고른 조각의 회전만큼 돌림
+        Rs, ts = np.stack(align_R)[pick], np.stack(align_t)[pick]
+        if "global_orient" in p_glob:
+            go = np.asarray(p_glob["global_orient"], np.float64)
+            p_glob["global_orient"] = mat_to_aa(Rs @ aa_to_mat(go.reshape(-1, 3))).reshape(go.shape).astype(np.float32)
+        if "transl" in p_glob:                                                     # 근사 (회전 중심 차이만큼 어긋날 수 있음, 아래에서 쓰지 않음)
+            tr = np.asarray(p_glob["transl"], np.float64)
+            p_glob["transl"] = (np.einsum("tij,tj->ti", Rs, tr.reshape(-1, 3)) + ts).reshape(tr.shape).astype(np.float32)
     obs = [o[0].get("tracking", {}).get("observed_primary") for o in outs]
     r = dict(conditions=outs[0][0]["conditions"])
     if all(x is not None for x in obs):
@@ -142,6 +204,9 @@ def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300):
     if all(x is not None and len(x) == L for x in cl):                             # 접촉 로짓도 프레임마다 고른 조각에서
         r["static_conf_logits"] = np.stack([cl[c][j] for c, j in zip(pick, local)])
     info = dict(chunk_starts=starts, chunk_of_frame=pick.astype(np.int16), chunk_overlap_mm=np.concatenate(ov).astype(np.float32))
+    if align:
+        info.update(chunk_align_yaw_deg=np.degrees([np.arctan2(R[0, 2], R[0, 0]) for R in align_R]).astype(np.float32),
+                    chunk_align_shift_m=np.stack(align_t).astype(np.float32), chunk_align_resid_mm=np.asarray(align_res, np.float32))
     return r, p_cam, p_glob, J_cam, J_glob, info
 
 
@@ -193,6 +258,7 @@ def main():
     ap.add_argument("--recursive", action="store_true", help="E: 아래 폴더까지 찾고 같은 폴더 구조로 저장 (주지 않으면 한 폴더만)")
     ap.add_argument("--skip", nargs="*", default=[], help="E: 이름에 이 글자가 든 영상은 건너뜀 (sources.csv use=no)")
     ap.add_argument("--chunk-sec", type=float, default=None, help="E: 이보다 긴 영상은 겹치는 조각으로 나눠 돌림 (GEM-X 한도 60초)")
+    ap.add_argument("--align-chunks", action="store_true", help="--chunk-sec 조각의 세계 좌표를 겹친 구간으로 이어 맞춤 (주지 않으면 전과 같음)")
     ap.add_argument("--save-contact", action="store_true", help="GEM-X 발·손 접촉 로짓(static_conf_logits, T×6)도 저장 (주지 않으면 저장하는 키가 전과 같음)")
     ap.add_argument("--boxes-from", default=None, help="s60_person_track.py가 만든 상자 폴더 (주지 않으면 GEM-X 기본 검출·고르기)")
     a = ap.parse_args()
@@ -247,7 +313,7 @@ def main():
             J_cam, J_glob = joints_of(geometry, p_cam), joints_of(geometry, p_glob)
             chunk_info = None
         else:
-            r, p_cam, p_glob, J_cam, J_glob, chunk_info = run_chunks(clip, config, geometry, n_clip, L, run_body_video)
+            r, p_cam, p_glob, J_cam, J_glob, chunk_info = run_chunks(clip, config, geometry, n_clip, L, run_body_video, align=a.align_chunks)
         torch.cuda.synchronize()
         sec = time.time() - t0
         peak = torch.cuda.max_memory_allocated() / 1e9

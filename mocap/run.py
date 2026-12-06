@@ -143,7 +143,7 @@ def main():
         need_gemx(a)
         place_video(video, vdir)
         cmd = [a.gemx_python, REPO / "colab" / "gemx_batch.py", "--videos", vdir, "--out", gx_dir, "--work", work / "tmp_gemx",
-               "--chunk-sec", CHUNK_SEC, "--save-contact", *ov]
+               "--chunk-sec", CHUNK_SEC, "--align-chunks", "--save-contact", *ov]
         if select:
             if not box_npz.exists():
                 raise SystemExit("사람 상자가 없다 (--stages track 또는 --no-select)")
