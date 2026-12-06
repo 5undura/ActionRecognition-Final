@@ -232,6 +232,50 @@ def test_gemx_chunk_align():
     assert np.linalg.norm(np.diff(J0[:, 0], axis=0), axis=1).max() > 0.05 and "chunk_align_yaw_deg" not in info0
 
 
+def test_gemx_chunk_shared_shape():
+    """조각마다 몸 크기가 다른 가짜 GEM-X → --shared-shape 를 켜면 모든 프레임의 뼈 길이가 같아지는지 (S1, S2, 맞추기와 함께)"""
+    import torch
+    gb = load_gemx_batch()
+    n, L = 1000, 600                                                         # 조각 3개, 시작 0 / 200 / 400
+    size = {0: 1.00, 200: 1.04, 400: 0.95}                                   # 조각마다 다른 몸 크기
+
+    def fake_run(clip, config, device="cuda", start=0.0, duration=None):
+        s0 = int(round(start * 30))
+        f = torch.arange(s0, s0 + L, dtype=torch.float32)
+        sc = torch.full((1, L, 57), size[s0])
+        idc = torch.full((1, L, 128), 2 * size[s0])
+        root = torch.stack([0.002 * f, torch.zeros(L), torch.zeros(L)], 1)[None]
+        p = dict(transl=root, scale_params=sc, identity_coeffs=idc, global_orient=torch.zeros(1, L, 3))
+        return dict(pred_soma_params_incam=dict(p), pred_soma_params_global=dict(p), conditions=dict(K_fullimg=np.eye(3)[None]))
+
+    def geometry(p):                                                         # 골반 + 위로 뼈 2개, 뼈 길이 = 0.5 * scale * identity / 2
+        bone = (p["scale_params"][..., :1] * p["identity_coeffs"][..., :1] / 2) * 0.5
+        up = torch.tensor([0.0, 1.0, 0.0])
+        root = p["transl"]
+        return dict(joints=torch.stack([root, root + bone * up, root + 2 * bone * up], 2))
+
+    def bones(J):
+        return np.linalg.norm(J[:, 1] - J[:, 0], axis=1)
+
+    _, _, _, J0, _, info0 = gb.run_chunks(None, {}, geometry, n, L, fake_run)    # 끄면 전과 같음: 조각마다 뼈 길이가 다르다
+    assert np.ptp(bones(J0)) > 0.03 and "shared_shape" not in info0
+    w = np.bincount(info0["chunk_of_frame"], minlength=3)
+    for method, align in (("S1", False), ("S2", False), ("S1", True)):
+        _, pc, pg, J_cam, J_glob, info = gb.run_chunks(None, {}, geometry, n, L, fake_run, align=align, shared_shape=method)
+        expect = (w * np.array([1.00, 1.04, 0.95])).sum() / w.sum() if method == "S1" else 1.00
+        for J in (J_cam, J_glob):
+            b = bones(J)
+            assert np.ptp(b) < 1e-6, f"{method}: 뼈 길이가 프레임마다 {np.ptp(b) * 1000:.3f}mm 다름"
+            assert np.isclose(b[0], 0.5 * expect ** 2, atol=1e-6), f"{method}: 뼈 길이 {b[0]:.4f}, 기대 {0.5 * expect ** 2:.4f}"
+        for p in (pc, pg):
+            assert np.allclose(np.asarray(p["scale_params"]), expect, atol=1e-6) and np.allclose(np.asarray(p["identity_coeffs"]), 2 * expect, atol=1e-6)
+        assert str(info["shared_shape"]) == method and info["chunk_scale_params"].shape == (3, 57)
+        assert np.allclose(info["chunk_scale_params"][:, 0], [1.00, 1.04, 0.95])
+        assert np.allclose(J_cam[:, 0, 0], 0.002 * np.arange(n), atol=1e-5), "골반 위치가 바뀜"
+        if align:
+            assert np.linalg.norm(np.diff(J_glob[:, 0], axis=0), axis=1).max() < 0.01
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_") and callable(f):

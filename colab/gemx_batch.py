@@ -30,6 +30,11 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
 --align-chunks (주지 않으면 전과 같음): 조각마다 GEM-X 세계 좌표의 원점과 방향이 달라서 이어 붙인 프레임에서 골반이
   65~200cm 튄다(발차기 60초 넘는 영상 7개). 겹친 프레임의 세계 좌표 관절로 뒤 조각을 앞 조각에 세로축 회전 + 이동으로 맞추고
   global_orient도 같이 돌린다. 맞춘 양과 남은 차이를 chunk_align_yaw_deg, chunk_align_shift_m, chunk_align_resid_mm로 저장한다.
+--shared-shape S1|S2 (docs/mocap_shared_shape.md, 주지 않으면 전과 같음): 조각마다 GEM-X를 따로 돌리면 몸 모양·크기
+  (identity_coeffs, scale_params)도 조각마다 달라 BVH 뼈 길이가 조각 경계에서 바뀐다. 조각 결과가 다 나온 뒤 하나로 정해
+  (S1 조각마다 고른 프레임 수로 가중한 평균, S2 첫 조각 값) 모든 조각의 incam·global 파라미터에 넣고 관절을 다시 구한 다음
+  --align-chunks 를 한다. 정한 방법과 조각마다 원래 값을 shared_shape, chunk_identity_coeffs, chunk_scale_params,
+  shared_identity_coeffs, shared_scale_params로 저장한다.
 --boxes-from <폴더> (docs/mocap_gemx_select.md, 주지 않으면 지금과 완전히 같음): GEM-X가 스스로 사람을 검출·추적·고르는 대신
   scripts/s60_person_track.py가 만든 상자 시퀀스(<폴더>/<영상 상대 경로>.npz 의 boxes_xyxy, observed, track_id)를 쓴다.
   GEM-X body_video 모듈의 YOLOXONNX와 detect_track 이름을 바꿔 끼우는 방식이고, 상자 다듬기(5프레임 이동 평균)와
@@ -138,10 +143,12 @@ def mat_to_aa(R):
     return aa
 
 
-def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300, align=False):
+def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300, align=False, shared_shape=None):
     """n프레임(30fps) 영상을 L프레임 조각으로 나눠 돌리고 프레임마다 가운데가 가까운 조각의 결과를 고른다.
     align: 조각마다 세계 좌표 원점·방향이 달라 이어 붙인 곳에서 몸이 튀므로, 겹친 프레임의 세계 좌표 관절로 뒤 조각을
-           앞 조각에 세로축 회전 + 이동으로 맞춘다 (첫 조각 기준으로 차례로). global_orient도 같이 돌린다."""
+           앞 조각에 세로축 회전 + 이동으로 맞춘다 (첫 조각 기준으로 차례로). global_orient도 같이 돌린다.
+    shared_shape: None이면 전과 같다. "S1"(고른 프레임 수로 가중한 조각 평균) 또는 "S2"(첫 조각 값)로 몸 모양·크기
+           (identity_coeffs, scale_params)를 하나로 정해 모든 조각의 incam·global 파라미터에 넣고 관절을 다시 구한다 (맞추기 전에)."""
     k = int(np.ceil((n - min_overlap) / (L - min_overlap)))
     starts = np.round(np.linspace(0, n - L, k)).astype(int)
     outs = []
@@ -152,6 +159,11 @@ def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300, al
         if len(jc) != L:
             raise SystemExit(f"조각 {s0}: GEM-X 프레임 {len(jc)}개, 기대 {L}개. 1:1이 아니라 멈춤")
         outs.append((r, pc, pg, jc, jg))
+    centers = starts + L / 2
+    pick = np.argmin(np.abs(np.arange(n)[:, None] - centers[None]), axis=1)      # 프레임마다 고른 조각
+    shape_info = {}
+    if shared_shape:
+        outs, shape_info = share_shape(outs, geometry, np.bincount(pick, minlength=k), shared_shape)
     align_R, align_t, align_res = [np.eye(3)], [np.zeros(3)], []
     if align:
         jgs = [outs[0][4].astype(np.float64)]
@@ -164,8 +176,6 @@ def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300, al
             align_R.append(R)
             align_t.append(t)
         outs = [(o[0], o[1], o[2], o[3], j.astype(np.float32)) for o, j in zip(outs, jgs)]
-    centers = starts + L / 2
-    pick = np.argmin(np.abs(np.arange(n)[:, None] - centers[None]), axis=1)      # 프레임마다 고른 조각
     local = np.arange(n) - starts[pick]
     J_cam = np.stack([outs[c][3][i] for c, i in zip(pick, local)])
     J_glob = np.stack([outs[c][4][i] for c, i in zip(pick, local)])
@@ -207,7 +217,49 @@ def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300, al
     if align:
         info.update(chunk_align_yaw_deg=np.degrees([np.arctan2(R[0, 2], R[0, 0]) for R in align_R]).astype(np.float32),
                     chunk_align_shift_m=np.stack(align_t).astype(np.float32), chunk_align_resid_mm=np.asarray(align_res, np.float32))
+    info.update(shape_info)
     return r, p_cam, p_glob, J_cam, J_glob, info
+
+
+SHAPE_KEYS = ("identity_coeffs", "scale_params")
+
+
+def share_shape(outs, geometry, weights, method):
+    """--shared-shape: 조각마다 따로 나온 몸 모양·크기를 하나로 정해 모든 조각에 넣고 관절을 다시 구한다.
+    GEM-X는 identity_coeffs (1,L,128), scale_params (1,L,57)를 프레임마다 내지만 한 번 돌린 결과 안에서는 거의 같아서
+    (프레임 사이 표준편차 1e-5) 조각마다 프레임 평균을 그 조각의 값으로 본다. incam과 global 값은 같아서 incam 값으로 정한다.
+    S1: 조각마다 고른 프레임 수(weights)로 가중 평균. S2: 첫 조각 값.
+    반환: 바꾼 outs, info (shared_shape, chunk_<key> (조각 수, D) 조각마다 원래 값, shared_<key> (D,) 정한 값)"""
+    if method not in ("S1", "S2"):
+        raise SystemExit(f"--shared-shape 는 S1 또는 S2: {method}")
+    info = dict(shared_shape=np.asarray(method))
+    shared = {}
+    for key in SHAPE_KEYS:
+        if key not in outs[0][1]:
+            continue
+        v = np.stack([to_np(o[1][key]).reshape(-1, to_np(o[1][key]).shape[-1]).astype(np.float64).mean(0) for o in outs])
+        w = np.asarray(weights, np.float64)
+        shared[key] = (w[:, None] * v).sum(0) / w.sum() if method == "S1" else v[0]
+        info[f"chunk_{key}"] = v.astype(np.float32)
+        info[f"shared_{key}"] = shared[key].astype(np.float32)
+    if not shared:
+        raise SystemExit("--shared-shape 인데 GEM-X 파라미터에 identity_coeffs, scale_params가 없음")
+
+    def fill(p):
+        q = dict(p)
+        for key, val in shared.items():
+            x = p[key]
+            if torch.is_tensor(x):
+                q[key] = torch.as_tensor(val, dtype=x.dtype, device=x.device).expand(x.shape).clone()
+            else:
+                q[key] = np.broadcast_to(val.astype(np.asarray(x).dtype), np.shape(x)).copy()
+        return q
+
+    new = []
+    for r, pc, pg, _, _ in outs:
+        pc, pg = fill(pc), fill(pg)
+        new.append((r, pc, pg, joints_of(geometry, pc), joints_of(geometry, pg)))
+    return new, info
 
 
 def install_boxes():
@@ -259,6 +311,8 @@ def main():
     ap.add_argument("--skip", nargs="*", default=[], help="E: 이름에 이 글자가 든 영상은 건너뜀 (sources.csv use=no)")
     ap.add_argument("--chunk-sec", type=float, default=None, help="E: 이보다 긴 영상은 겹치는 조각으로 나눠 돌림 (GEM-X 한도 60초)")
     ap.add_argument("--align-chunks", action="store_true", help="--chunk-sec 조각의 세계 좌표를 겹친 구간으로 이어 맞춤 (주지 않으면 전과 같음)")
+    ap.add_argument("--shared-shape", choices=("S1", "S2"), default=None,
+                    help="--chunk-sec 조각의 몸 모양·크기를 하나로: S1 고른 프레임 수 가중 평균, S2 첫 조각 (주지 않으면 전과 같음)")
     ap.add_argument("--save-contact", action="store_true", help="GEM-X 발·손 접촉 로짓(static_conf_logits, T×6)도 저장 (주지 않으면 저장하는 키가 전과 같음)")
     ap.add_argument("--boxes-from", default=None, help="s60_person_track.py가 만든 상자 폴더 (주지 않으면 GEM-X 기본 검출·고르기)")
     a = ap.parse_args()
@@ -313,7 +367,8 @@ def main():
             J_cam, J_glob = joints_of(geometry, p_cam), joints_of(geometry, p_glob)
             chunk_info = None
         else:
-            r, p_cam, p_glob, J_cam, J_glob, chunk_info = run_chunks(clip, config, geometry, n_clip, L, run_body_video, align=a.align_chunks)
+            r, p_cam, p_glob, J_cam, J_glob, chunk_info = run_chunks(clip, config, geometry, n_clip, L, run_body_video, align=a.align_chunks,
+                                                                        shared_shape=a.shared_shape)
         torch.cuda.synchronize()
         sec = time.time() - t0
         peak = torch.cuda.max_memory_allocated() / 1e9
