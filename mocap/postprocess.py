@@ -85,6 +85,9 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
     gemx_npz = Path(gemx_npz)
     name = name or gemx_npz.stem
     z = np.load(gemx_npz, allow_pickle=True)
+    if "global_body_pose" not in z.files:
+        raise ValueError(f"{gemx_npz.name}: 관절 회전(global_body_pose, global_global_orient)이 없어 BVH를 쓸 수 없다. "
+                         "관절 위치만 저장한 예전 결과이니 colab/gemx_batch.py 로 다시 돌린다")
     mp = load_mediapipe(z, mp_npz)
     s = solve(z, mp, contact)
     names, par, Rl, offsets, root, spread, Jg = skeleton(z, fingers=fingers)
@@ -104,10 +107,11 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
     hor = np.linalg.norm(shift[:, [0, 2]] - shift[0, [0, 2]], axis=1)
     warnings = []
     if "chunk_starts" in z.files:
-        warnings.append(f"60초 넘는 영상이라 GEM-X를 조각 {len(z['chunk_starts'])}개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있다")
+        warnings.append(f"60초 넘는 영상이라 GEM-X를 조각 {len(z['chunk_starts'])}개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, "
+                        f"조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 {spread:.1f}mm, 관절 위치는 최대 {err.max():.1f}mm 다를 수 있다")
     if mp is None and contact == "c1":
         warnings.append("MediaPipe 2D가 없어 C1을 3D 높이·속도만으로 판정했다 (k 없음)")
-    if spread > 5:
+    if spread > 5 and "chunk_starts" not in z.files:
         warnings.append(f"뼈 길이가 프레임마다 {spread:.1f}mm까지 달라 BVH 오프셋(평균)과 차이가 있다")
     rep = dict(name=name, gemx=str(gemx_npz), mediapipe=str(mp_npz) if mp_npz else None, frames=int(len(root)), fps=s["fps"],
                joints=len(names), fingers=fingers, contact_mode=contact,
