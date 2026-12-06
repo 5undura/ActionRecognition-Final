@@ -25,6 +25,8 @@
                    돌리므로 onnxruntime-gpu(CUDA 12 빌드, 1.23.x)가 깔린 환경이어야 한다. gemx_env에는 CPU 빌드만 있어서
                    그 위에 onnxruntime-gpu를 얹은 환경(예: C:/3DMoCap/gemx_ort_env)을 쓴다 (docs/mocap_person_speed.md)
   --track-providers cpu  s60 검출을 예전처럼 CPU로 (onnxruntime-gpu가 없을 때. 약 10배 느리다)
+  --camera static|background  GEM-X camera.mode (기본 static = 전과 같음). background는 배경 특징점으로 카메라 회전을 추정한다
+                   (docs/mocap_camera.md, results/capture/mocap_camera.md). static이 아니면 GEM-X 결과를 work/gemx_<모드>에 따로 둔다
 결과: <out>/<이름>.bvh, <이름>_mixamo.bvh, <이름>_joints.npz, <이름>_report.json, <이름>_preview.mp4 (mocap/postprocess.py 설명 참고)
 라이선스: MediaPipe(Apache-2.0), GEM-X 코드(Apache-2.0)·가중치(NVIDIA Open Model License, SAM License), COCO YOLOX(Apache-2.0),
   SOMA-X(Apache-2.0). GVHMR·SMPL은 쓰지 않는다. 자세한 것은 THIRD_PARTY_LICENSES.md.
@@ -117,6 +119,7 @@ def main():
     ap.add_argument("--detector", default=None, help="사람 검출 YOLOX ONNX (COCO 학습본 권장, --no-select 면 필요 없음)")
     ap.add_argument("--no-select", action="store_true")
     ap.add_argument("--contact", choices=["c1", "c2"], default="c1")
+    ap.add_argument("--camera", choices=["static", "background"], default="static", help="GEM-X camera.mode (기본 static)")
     ap.add_argument("--fingers", action="store_true")
     ap.add_argument("--skeletons", nargs="*", default=["mixamo"], choices=["mixamo"], help="SOMA BVH와 같이 낼 뼈대 (기본 mixamo, 빈 값이면 SOMA만)")
     ap.add_argument("--no-preview", action="store_true", help="확인용 영상(<이름>_preview.mp4)을 만들지 않음")
@@ -142,7 +145,8 @@ def main():
         raise SystemExit(f"영상이 없다: {video}")
     name = a.name or video.stem
     work = (out / "work").resolve()
-    vdir, mp_dir, box_dir, gx_dir = work / "video", work / "mediapipe", work / "boxes", work / "gemx"
+    vdir, mp_dir, box_dir = work / "video", work / "mediapipe", work / "boxes"
+    gx_dir = work / ("gemx" if a.camera == "static" else f"gemx_{a.camera}")      # 모드마다 GEM-X 결과를 따로
     mp_npz, box_npz, gx_npz = mp_dir / f"{video.stem}.npz", box_dir / f"{video.stem}.npz", gx_dir / f"{video.stem}.npz"
     log = dict(video=str(video), stages={})
     ov = ["--overwrite"] if a.overwrite else []
@@ -168,17 +172,22 @@ def main():
         need_gemx(a)
         place_video(video, vdir)
         cmd = [a.gemx_python, REPO / "colab" / "gemx_batch.py", "--videos", vdir, "--out", gx_dir, "--work", work / "tmp_gemx",
-               "--chunk-sec", CHUNK_SEC, "--align-chunks", "--shared-shape", SHARED_SHAPE, "--save-contact", *ov]
+               "--chunk-sec", CHUNK_SEC, "--align-chunks", "--shared-shape", SHARED_SHAPE, "--save-contact", "--camera-mode", a.camera, *ov]
         if select:
             if not box_npz.exists():
                 raise SystemExit("사람 상자가 없다 (--stages track 또는 --no-select)")
             cmd += ["--boxes-from", box_dir]
-        log["stages"]["gemx"] = dict(seconds=call(cmd, a.gemx_dir), boxes=select)
+        log["stages"]["gemx"] = dict(seconds=call(cmd, a.gemx_dir), boxes=select, camera=a.camera)
     if "post" in a.stages:
         if not gx_npz.exists():
             raise SystemExit(f"GEM-X 결과가 없다: {gx_npz}")
         t0 = time.time()
         rep = __import__("postprocess").process(gx_npz, out, mp_npz if mp_npz.exists() else None, a.contact, a.fingers, name, a.skeletons)
+        with np.load(gx_npz, allow_pickle=True) as zc:                   # 예전 결과에는 camera_mode가 없다 (그때는 늘 static)
+            rep["camera_mode"] = str(zc["camera_mode"]) if "camera_mode" in zc.files else "static"
+            if "camera_R_w2c" in zc.files:
+                Rc = zc["camera_R_w2c"].astype(np.float64)
+                rep["camera_rotation_max_deg"] = float(np.degrees(np.arccos(np.clip((np.trace(Rc, axis1=1, axis2=2) - 1) / 2, -1, 1))).max())
         if box_npz.exists() and select:
             with np.load(box_npz, allow_pickle=True) as b:
                 rep["person_select"] = dict(selected_frames=int((b["source"] == 1).sum()), stitched_frames=int((b["source"] == 2).sum()),

@@ -67,6 +67,7 @@ python mocap/run.py --from-gemx data/gemx_out/aist/gBR_sBM_c01_d04_mBR0_ch01.npz
 - 옵션: `--contact c2` (GEM-X 접촉 확률로 디딤 판정), `--no-select` (한 사람만 나오는 영상), `--fingers`, `--skeletons` (빈 값이면 SOMA만), `--no-preview`, `--stages` (일부 단계만). 중간 결과는 `out/work/`에 남고 다시 돌리면 끝난 단계는 건너뛴다.
 - 후처리는 보고서 6.7의 C1F1에 6.4 끝의 높이 규칙 ce를 쓴다. 공중 프레임이 없는 영상은 6.7의 C1F1과 같은 BVH가 나온다 (`tests/test_mocap.py`에서 바이트 단위로 확인).
 - 60초 넘는 영상은 GEM-X를 50초 조각으로 나눠 돌리고, 겹친 구간의 세계 좌표로 뒤 조각을 앞 조각에 맞춰 잇는다(`--align-chunks`). 맞추기 전에는 조각 경계에서 골반이 65~243cm 튀었고 맞춘 뒤에는 1~2cm였다 (`results/capture/mocap_chunk_align.md`). 조각마다 따로 나오는 몸 모양·크기는 첫 조각 값으로 하나로 정해 모든 조각에 넣는다(`--shared-shape S2`). 그래서 BVH 뼈 길이가 조각 경계에서 바뀌지 않는다(AIST++ 8시퀀스에서 뼈 길이 흔들림 최대 5.2mm → 0.0003mm, MPJPE 차이 -0.2mm, `results/capture/mocap_shared_shape.md`).
+- 카메라는 고정으로 가정한다(기본 `--camera static`). `--camera background`는 GEM-X가 배경 특징점으로 카메라 회전을 추정해 쓰게 한다. AIST++에서 잘라 만든 팬·줌 영상으로 확인했더니 팬의 골반 경로 오차는 1cm 줄었지만 발 미끄러짐은 줄지 않았고, 줌은 좋아지지 않아 기본으로 하지 않았다(`results/capture/mocap_camera.md`).
 - 시간 (RTX 5090): 14초짜리 480p 영상이 약 1분(MediaPipe 9초, 사람 고르기 9초, GEM-X 36초, 후처리 1초 미만)이었다. 실제 영상 확인은 `results/capture/mocap_cli_check.md`, `person_speed.md`, 예시 BVH는 `results/bvh/mocap_cli/`.
 
 ## 폴더

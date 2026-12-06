@@ -10,7 +10,11 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
 영상 다시 쓰기: gvhmr_batch.py의 rewrite_video와 같은 방법. OpenCV로 읽고 45fps 이상이면 두 프레임마다 하나만, libx264 crf 17, 30fps.
   그래서 src_frames가 s16의 MediaPipe 추출(--step 2)과 1:1로 맞는다. GEM-X는 이것을 다시 30fps로 맞추는데(ffmpeg fps=30),
   이미 30fps라 프레임 수가 같아야 한다. 다르면 그 영상은 저장하지 않고 멈춘다.
-카메라: 고정 (camera.mode = static). 초점거리는 GEM-X 기본값(화면 대각선 길이, GVHMR과 같음).
+카메라: 기본은 고정 (camera.mode = static). 초점거리는 GEM-X 기본값(화면 대각선 길이, GVHMR과 같음).
+  --camera-mode background (docs/mocap_camera.md): GEM-X가 배경 SIFT 특징점의 호모그래피로 프레임 간 카메라 회전을 추정해
+  동작 네트워크 조건(카메라 각속도)에 넣는다. 회전만 추정하고 줌·이동은 모른다. 추정이 실패한 영상은 저장하지 않고
+  log.csv에 실패로 적은 뒤 넘어간다. 출력에 camera_mode를 늘 저장하고, background이면 camera_R_w2c (T,3,3),
+  camera_skipped_frames, camera_max_gap도 저장한다 (조각으로 나눈 영상은 camera_mode만).
 
 사용 (GEM-X 저장소 폴더에서, GEM-X 가상환경으로):
   python gemx_batch.py --videos ../ActionRecognition-Final/data/gt_aist/videos --out ../ActionRecognition-Final/data/gemx_out/aist
@@ -298,6 +302,34 @@ def with_offset(run_body_video):
     return run
 
 
+def add_camera_arg(ap):
+    ap.add_argument("--camera-mode", choices=["static", "background"], default="static",
+                    help="GEM-X camera.mode (기본 static = 전과 같음, background = 배경 특징점으로 카메라 회전 추정)")
+
+
+def set_camera_mode(config, mode):
+    """GEM-X 설정 파일의 기본은 background라서 static도 늘 적어 넣는다"""
+    config.setdefault("camera", {})["mode"] = mode
+    return config
+
+
+def camera_fields(mode, r, T, name):
+    """npz에 더할 카메라 항목. static이면 camera_mode 하나뿐이라 다른 키와 값은 전과 같다.
+    조각으로 돌린 영상은 run_chunks가 카메라 항목을 돌려주지 않아서 camera_mode만 남는다"""
+    out = dict(camera_mode=np.asarray(mode))
+    cam = r.get("camera")
+    if mode == "static" or cam is None:
+        return out
+    Rc = to_np(cam["R_w2c"]).reshape(-1, 3, 3)
+    if len(Rc) != T:
+        raise SystemExit(f"{name}: 카메라 회전 {len(Rc)}개, 프레임 {T}개")
+    diag = cam.get("diagnostics", {})
+    acc = diag.get("accepted_keyframes", [])
+    out.update(camera_R_w2c=Rc.astype(np.float32), camera_skipped_frames=int(len(diag.get("skipped_samples", []))),
+               camera_max_gap=int(diag.get("maximum_interpolation_gap_frames", 1 if len(acc) else 0)))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--videos", required=True)
@@ -314,6 +346,7 @@ def main():
     ap.add_argument("--shared-shape", choices=("S1", "S2"), default=None,
                     help="--chunk-sec 조각의 몸 모양·크기를 하나로: S1 고른 프레임 수 가중 평균, S2 첫 조각 (주지 않으면 전과 같음)")
     ap.add_argument("--save-contact", action="store_true", help="GEM-X 발·손 접촉 로짓(static_conf_logits, T×6)도 저장 (주지 않으면 저장하는 키가 전과 같음)")
+    add_camera_arg(ap)
     ap.add_argument("--boxes-from", default=None, help="s60_person_track.py가 만든 상자 폴더 (주지 않으면 GEM-X 기본 검출·고르기)")
     a = ap.parse_args()
 
@@ -322,7 +355,7 @@ def main():
     from gem.motion.geometry import MotionGeometry
 
     config = load_body_video_config(a.config)
-    config.setdefault("camera", {})["mode"] = "static"
+    set_camera_mode(config, a.camera_mode)
     geometry = MotionGeometry(a.soma_assets, device="cuda", apply_correctives=False)
     if a.boxes_from:
         install_boxes()
@@ -361,14 +394,22 @@ def main():
         t0 = time.time()
         n_clip = len(src_frames)
         L = int(round(a.chunk_sec * 30)) if a.chunk_sec else None
-        if L is None or n_clip <= L:
-            r = run_body_video(clip, config, device="cuda")
-            p_cam, p_glob = r["pred_soma_params_incam"], r["pred_soma_params_global"]
-            J_cam, J_glob = joints_of(geometry, p_cam), joints_of(geometry, p_glob)
-            chunk_info = None
-        else:
-            r, p_cam, p_glob, J_cam, J_glob, chunk_info = run_chunks(clip, config, geometry, n_clip, L, run_body_video, align=a.align_chunks,
-                                                                        shared_shape=a.shared_shape)
+        try:
+            if L is None or n_clip <= L:
+                r = run_body_video(clip, config, device="cuda")
+                p_cam, p_glob = r["pred_soma_params_incam"], r["pred_soma_params_global"]
+                J_cam, J_glob = joints_of(geometry, p_cam), joints_of(geometry, p_glob)
+                chunk_info = None
+            else:
+                r, p_cam, p_glob, J_cam, J_glob, chunk_info = run_chunks(clip, config, geometry, n_clip, L, run_body_video, align=a.align_chunks,
+                                                                            shared_shape=a.shared_shape)
+        except ValueError as e:                                        # background 카메라 추정 실패 (GEM-X는 static으로 바꾸지 않고 오류를 낸다)
+            if a.camera_mode == "static":
+                raise
+            print(f"[fail] {v.name}: {e}", flush=True)
+            w.writerow([str(v.relative_to(a.videos)) if a.recursive else v.name, "fail", f"camera {a.camera_mode}: {e}"])
+            log.flush()
+            continue
         torch.cuda.synchronize()
         sec = time.time() - t0
         peak = torch.cuda.max_memory_allocated() / 1e9
@@ -392,6 +433,7 @@ def main():
                     save[f"{tag}_{k}"] = (x[0] if x.ndim >= 2 and x.shape[0] == 1 else x).astype(np.float32)
         if a.boxes_from:
             save["boxes_from"] = np.asarray(str(box_path))
+        save.update(camera_fields(a.camera_mode, r, T, v.name))
         if a.save_contact:
             cl = contact_logits(r)
             if cl is None or len(cl) != T:

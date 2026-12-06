@@ -94,3 +94,4 @@
 - 12-06 mocap/run.py 실제 영상 확인, 조각 이어 맞추기(--align-chunks): 경계 골반 튐 243 → 1.2cm, 두 발 뜬 경계에서 BVH 118 → 2.1cm. results/capture/mocap_cli_check.md, mocap_chunk_align.md
 - 12-06 사람 고르기 속도: 검출기가 CPU로 돌던 것을 GPU(onnxruntime-gpu)로, 발차기 10.4배·AIST++ 6.1배 빠름, 고른 사람 61개 모두 같음. results/capture/person_speed.md
 - 12-06 높이 복원 공중 경계 단차(사후): 원인은 공중 프레임만 영상 전체 2D-3D 차이 하나를 쓰는 것. 규칙 ce(구간 앞뒤 잇기)로 바꿈, GEM-X 골반 높이 새 30 2.37 → 2.26, 점프 20 3.50 → 2.81cm. 보고서 6.4 끝
+- 12-07 GEM-X 움직이는 카메라 모드(background) 확인: 고정 카메라 영향 없음(MPJPE -0.003mm), 잘라 만든 팬 영상에서 경로 오차 -1.05cm지만 발 미끄러짐 기준 불통과, 줌도 불통과. 기본은 static 유지, gemx_batch --camera-mode, run.py --camera 추가. results/capture/mocap_camera.md

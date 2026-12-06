@@ -5,6 +5,8 @@
   3. 프레임 고르기가 gemx_batch.rewrite_video와 같은지
   4. run.py 배관: 가짜 영상으로 MediaPipe 단계 → 미리 둔 GEM-X 결과로 후처리 단계 (사람이 없는 영상이라 MediaPipe 검출은 0)
   5. 높이 규칙 ce: 공중 판정·닿은 프레임 높이는 c와 같고 공중 경계의 골반 단차가 작은지 (회오리 GEM-X 결과 하나)
+  6. run.py --camera: 기본은 static이고 work/gemx를 쓰며, background면 work/gemx_background를 쓰고 report.json에 모드와 회전 크기를 적는지
+  7. gemx_batch --camera-mode: 주지 않으면 static이고, GEM-X 결과에 카메라 회전이 있어도 저장 항목은 camera_mode 하나만 늘어나는지
 사용: python tests/test_mocap.py   (pytest가 있으면 python -m pytest tests 로도 된다)
 """
 import json
@@ -98,11 +100,39 @@ def test_run_plumbing():
         log = json.load(open(out / "clip_run.json", encoding="utf-8"))
         assert set(log["stages"]) == {"mediapipe", "post", "preview"} and log["stages"]["mediapipe"]["detected"] == 0
         rep = json.load(open(out / "clip_report.json", encoding="utf-8"))
+        assert rep["camera_mode"] == "static" and "camera_rotation_max_deg" not in rep, "camera_mode가 없는 예전 결과는 static"
         assert rep["preview_frames"] == 20, "확인 영상은 GEM-X가 쓴 프레임(두 프레임마다 하나)만 담는다"
         cap = cv2.VideoCapture(str(out / "clip_preview.mp4"))
         n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         cap.release()
         assert n == 20
+
+
+def test_run_camera_option():
+    """--camera background: GEM-X 결과를 work/gemx_background에서 읽고 report.json에 모드와 카메라 회전 크기를 적는다"""
+    import cv2
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        video = d / "clip.mp4"
+        wr = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"mp4v"), 30, (64, 48))
+        for _ in range(5):
+            wr.write(np.zeros((48, 64, 3), np.uint8))
+        wr.release()
+        z = load_npz(GEMX)
+        th = np.radians(np.linspace(0, 20, len(z["src_frames"])))                 # 0도에서 20도까지 도는 카메라
+        Rc = np.zeros((len(th), 3, 3), np.float32)
+        Rc[:, 0, 0], Rc[:, 0, 2], Rc[:, 1, 1], Rc[:, 2, 0], Rc[:, 2, 2] = np.cos(th), np.sin(th), 1, -np.sin(th), np.cos(th)
+        out = d / "out"
+        (out / "work" / "gemx_background").mkdir(parents=True)
+        np.savez(out / "work" / "gemx_background" / "clip.npz", **z, camera_mode=np.asarray("background"), camera_R_w2c=Rc)
+        cmd = [sys.executable, str(REPO / "mocap" / "run.py"), str(video), "--out", str(out), "--no-select", "--no-preview",
+               "--stages", "post", "--camera", "background"]
+        subprocess.run(cmd, check=True, capture_output=True)
+        rep = json.load(open(out / "clip_report.json", encoding="utf-8"))
+        assert rep["camera_mode"] == "background" and abs(rep["camera_rotation_max_deg"] - 20) < 0.01
+        assert not (out / "work" / "gemx").exists(), "static 결과 폴더를 건드리면 안 됨"
+        r = subprocess.run(cmd[:-2], capture_output=True)                          # 기본(static)은 work/gemx를 찾는다
+        assert r.returncode != 0 and "gemx" in r.stderr.decode("utf-8", "replace")
 
 
 def test_mixamo_skeleton():
@@ -274,6 +304,28 @@ def test_gemx_chunk_shared_shape():
         assert np.allclose(J_cam[:, 0, 0], 0.002 * np.arange(n), atol=1e-5), "골반 위치가 바뀜"
         if align:
             assert np.linalg.norm(np.diff(J_glob[:, 0], axis=0), axis=1).max() < 0.01
+
+
+def test_gemx_camera_default():
+    """gemx_batch --camera-mode를 주지 않으면 static이고, 저장 항목은 camera_mode 하나만 늘어난다 (가짜 GEM-X 결과)"""
+    import argparse
+    import torch
+    gb = load_gemx_batch()
+    ap = argparse.ArgumentParser()
+    gb.add_camera_arg(ap)
+    mode = ap.parse_args([]).camera_mode
+    assert mode == "static"
+    cfg = gb.set_camera_mode({"camera": {"mode": "background"}, "other": 1}, mode)    # GEM-X 설정 파일 기본은 background
+    assert cfg == {"camera": {"mode": "static"}, "other": 1}
+    T = 6
+    R = torch.eye(3).repeat(T, 1, 1)
+    R[:, 0, 0] = 0.5
+    r = {"camera": {"R_w2c": R, "diagnostics": {"skipped_samples": [2], "maximum_interpolation_gap_frames": 3}}}
+    out = gb.camera_fields(mode, r, T, "x")
+    assert list(out) == ["camera_mode"] and str(out["camera_mode"]) == "static"
+    assert list(gb.camera_fields("background", {}, T, "x")) == ["camera_mode"]            # 조각으로 돌린 영상
+    bg = gb.camera_fields("background", r, T, "x")
+    assert bg["camera_R_w2c"].shape == (T, 3, 3) and bg["camera_skipped_frames"] == 1 and bg["camera_max_gap"] == 3
 
 
 if __name__ == "__main__":

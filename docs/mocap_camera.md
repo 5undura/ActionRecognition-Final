@@ -95,3 +95,10 @@ sources.csv에서 use=yes인 구간을 s0과 같은 설정(720p mp4)으로 받�
 - 후처리 중 고정 카메라를 가정한 부분이 움직이는 모드에서 어떻게 되는지 세트 B 결과로 적는다. 높이 복원의 화면 바닥선(3초 창), C1의 2D 발 속도(고정 카메라 판정 static_frames로 켜고 끔), static_frames 비율. 후처리 코드는 바꾸지 않는다.
 - 결과: results/capture/mocap_camera.md, .json, 그림 results/figures/mocap_camera.png.
 - AIST 영상, 잘라 만든 영상, 발차기 영상과 이번에 새로 만든 GEM-X npz는 커밋하지 않고 끝나면 지운다.
+
+## 결과 (2026-12-07)
+
+results/capture/mocap_camera.md, .json, results/figures/mocap_camera.png에 적었다.
+- 세트 A는 통과했다.
+- 세트 B 팬은 발 미끄러짐 기준, 줌은 경로 오차와 발 미끄러짐 기준을 넘지 못했다.
+- 그래서 기본값을 바꾸자는 제안은 하지 않았다.
