@@ -27,12 +27,18 @@ MP = REPO / "data" / "aist_keypoints" / "fps30" / f"{SEQ.replace('_c01_', '_cAll
 REF = REPO / "results" / "bvh" / "foot_slide2" / f"{SEQ}_gemx_C1F1.bvh"
 
 
+def load_npz(path):
+    """npz를 읽고 바로 닫는다 (Windows에서는 열린 파일이 있으면 임시 폴더를 지우지 못한다)"""
+    with np.load(path, allow_pickle=True) as f:
+        return {k: f[k] for k in f.files}
+
+
 def test_post_matches_report_setting():
     with tempfile.TemporaryDirectory() as d:
         rep = pp.process(GEMX, d, MP)
         assert (Path(d) / f"{SEQ}.bvh").read_bytes() == REF.read_bytes(), "s72 C1F1 BVH와 다름"
         assert rep["bvh_roundtrip_err_max_mm"] < 0.01
-        z = np.load(Path(d) / f"{SEQ}_joints.npz")
+        z = load_npz(Path(d) / f"{SEQ}_joints.npz")
         assert z["world_mp33"].shape == (rep["frames"], 33, 3) and z["contact"].shape == (rep["frames"], 2)
         low = z["world_mp33"][:, 29:33, 1].min(1)
         assert abs(np.median(low)) < 0.05, "발이 바닥(y=0) 근처가 아님"
@@ -53,7 +59,7 @@ def test_contact_c2():
         src = Path(d) / "with_contact.npz"
         np.savez(src, **z)
         rep = pp.process(src, d, contact="c2")
-        out = np.load(Path(d) / "with_contact_joints.npz")
+        out = load_npz(Path(d) / "with_contact_joints.npz")
         prob = 1 / (1 + np.exp(-z["static_conf_logits"].astype(np.float64)))
         fps = float(z["src_fps"]) / int(z["step"])
         assert np.array_equal(out["contact"], fc.gemx_contact(prob, fps, pp.C2_THRESHOLD))
@@ -85,7 +91,7 @@ def test_run_plumbing():
         shutil.copy(GEMX, out / "work" / "gemx" / "clip.npz")              # GEM-X 단계 대신 미리 둔 결과
         cmd = [sys.executable, str(REPO / "mocap" / "run.py"), str(video), "--out", str(out), "--no-select", "--stages", "mediapipe", "post"]
         subprocess.run(cmd, check=True, capture_output=True)
-        m = np.load(out / "work" / "mediapipe" / "clip.npz")
+        m = load_npz(out / "work" / "mediapipe" / "clip.npz")
         assert list(m["src_frames"]) == list(range(0, 40, 2)), "60fps 영상은 두 프레임마다 하나"
         assert (out / "clip.bvh").exists()
         log = json.load(open(out / "clip_run.json", encoding="utf-8"))

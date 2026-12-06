@@ -1,0 +1,33 @@
+{
+ "name": "RlxAAeqyAmA_38-52.0",
+ "gemx": "work/gemx/RlxAAeqyAmA_38-52.0.npz",
+ "mediapipe": "work/mediapipe/RlxAAeqyAmA_38-52.0.npz",
+ "frames": 420,
+ "fps": 29.97,
+ "joints": 29,
+ "fingers": false,
+ "contact_mode": "c1",
+ "contact_ratio_left": 0.47619047619047616,
+ "contact_ratio_right": 0.7357142857142858,
+ "air_frames": 15,
+ "static_camera_ratio": 0.9952380952380953,
+ "height_shift_cm": [
+  29.835494087450343,
+  101.63076610014198
+ ],
+ "horizontal_shift_max_cm": 31.74016151169542,
+ "offset_spread_mm": 0.00033520924645491615,
+ "bvh": "RlxAAeqyAmA_38-52.0.bvh",
+ "bvh_kb": 298.4,
+ "bvh_roundtrip_err_mean_mm": 0.0007384248414659083,
+ "bvh_roundtrip_err_max_mm": 0.002820130391477271,
+ "has_gemx_contact": true,
+ "warnings": [],
+ "boxes_from": "work/boxes/RlxAAeqyAmA_38-52.0.npz",
+ "filled_frames": 53,
+ "person_select": {
+  "selected_frames": 254,
+  "stitched_frames": 113,
+  "interpolated_frames": 53
+ }
+}

@@ -1,0 +1,433 @@
+{
+ "date": "2026-12-06",
+ "repo_commit_tested": "76ec597 + 이 커밋의 run.py 수정",
+ "env": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gpu": "NVIDIA GeForce RTX 5090, 610.88",
+  "run_py_python": "Python 3.12.10 venv (mediapipe 0.10.21, opencv-python 4.11.0.86, numpy 1.26.4, scipy 1.17.1, pandas 3.0.6)",
+  "gemx_python": "C:/3DMoCap/gemx_env (기존 GEM-X 가상환경)",
+  "detector": "yolox_x.onnx (YOLOX 0.1.1rc0, sha256 c892d7aaf1c4746d8a4d675bec669a4db4f434b4ee1efb654bc9b353379c7c55)"
+ },
+ "runs": {
+  "aist_default": {
+   "run": {
+    "video": "gBR_sBM_c01_d04_mBR0_ch01.mp4",
+    "stages": {
+     "mediapipe": {
+      "frames": 360,
+      "detected": 360,
+      "src_fps": 59.94005994005994,
+      "seconds": 10.6
+     },
+     "track": {
+      "seconds": 71.1
+     },
+     "gemx": {
+      "seconds": 31.7,
+      "boxes": true
+     },
+     "post": {
+      "seconds": 0.5
+     }
+    }
+   },
+   "report": {
+    "name": "gBR_sBM_c01_d04_mBR0_ch01",
+    "gemx": "gBR_sBM_c01_d04_mBR0_ch01.npz",
+    "mediapipe": "gBR_sBM_c01_d04_mBR0_ch01.npz",
+    "frames": 360,
+    "fps": 29.97002997002997,
+    "joints": 29,
+    "fingers": false,
+    "contact_mode": "c1",
+    "contact_ratio_left": 0.7416666666666667,
+    "contact_ratio_right": 0.6916666666666667,
+    "air_frames": 0,
+    "static_camera_ratio": 1.0,
+    "height_shift_cm": [
+     86.51601769266112,
+     117.6177626476004
+    ],
+    "horizontal_shift_max_cm": 53.12973939440533,
+    "offset_spread_mm": 0.0003199520134340572,
+    "bvh": "gBR_sBM_c01_d04_mBR0_ch01.bvh",
+    "bvh_kb": 253.1,
+    "bvh_roundtrip_err_mean_mm": 0.0007604487922735314,
+    "bvh_roundtrip_err_max_mm": 0.0027691988772230846,
+    "has_gemx_contact": true,
+    "warnings": [],
+    "boxes_from": "gBR_sBM_c01_d04_mBR0_ch01.npz",
+    "filled_frames": 0,
+    "person_select": {
+     "selected_frames": 360,
+     "stitched_frames": 0,
+     "interpolated_frames": 0
+    }
+   }
+  },
+  "kick_tornado_default": {
+   "run": {
+    "video": "RlxAAeqyAmA_38-52.0.mp4",
+    "stages": {
+     "mediapipe": {
+      "frames": 420,
+      "detected": 366,
+      "src_fps": 29.97,
+      "seconds": 9.2
+     },
+     "track": {
+      "seconds": 68.0
+     },
+     "gemx": {
+      "seconds": 26.8,
+      "boxes": true
+     },
+     "post": {
+      "seconds": 0.5
+     }
+    }
+   },
+   "report": {
+    "name": "RlxAAeqyAmA_38-52.0",
+    "gemx": "RlxAAeqyAmA_38-52.0.npz",
+    "mediapipe": "RlxAAeqyAmA_38-52.0.npz",
+    "frames": 420,
+    "fps": 29.97,
+    "joints": 29,
+    "fingers": false,
+    "contact_mode": "c1",
+    "contact_ratio_left": 0.47619047619047616,
+    "contact_ratio_right": 0.7357142857142858,
+    "air_frames": 15,
+    "static_camera_ratio": 0.9952380952380953,
+    "height_shift_cm": [
+     29.835494087450343,
+     101.63076610014198
+    ],
+    "horizontal_shift_max_cm": 31.74016151169542,
+    "offset_spread_mm": 0.00033520924645491615,
+    "bvh": "RlxAAeqyAmA_38-52.0.bvh",
+    "bvh_kb": 298.4,
+    "bvh_roundtrip_err_mean_mm": 0.0007384248414659083,
+    "bvh_roundtrip_err_max_mm": 0.002820130391477271,
+    "has_gemx_contact": true,
+    "warnings": [],
+    "boxes_from": "RlxAAeqyAmA_38-52.0.npz",
+    "filled_frames": 53,
+    "person_select": {
+     "selected_frames": 254,
+     "stitched_frames": 113,
+     "interpolated_frames": 53
+    }
+   }
+  },
+  "kick_long_default": {
+   "run": {
+    "video": "D01r29wCzwI_265-355.0.mp4",
+    "stages": {
+     "mediapipe": {
+      "frames": 2697,
+      "detected": 2697,
+      "src_fps": 29.97,
+      "seconds": 62.9
+     },
+     "track": {
+      "seconds": 427.6
+     },
+     "gemx": {
+      "seconds": 146.5,
+      "boxes": true
+     },
+     "post": {
+      "seconds": 0.8
+     }
+    }
+   },
+   "report": {
+    "name": "D01r29wCzwI_265-355.0",
+    "gemx": "D01r29wCzwI_265-355.0.npz",
+    "mediapipe": "D01r29wCzwI_265-355.0.npz",
+    "frames": 2697,
+    "fps": 29.97,
+    "joints": 29,
+    "fingers": false,
+    "contact_mode": "c1",
+    "contact_ratio_left": 0.8813496477567668,
+    "contact_ratio_right": 0.8932146829810901,
+    "air_frames": 0,
+    "static_camera_ratio": 1.0,
+    "height_shift_cm": [
+     16.300030839207192,
+     95.6012990441841
+    ],
+    "horizontal_shift_max_cm": 192.3055018488448,
+    "offset_spread_mm": 1.6057787652421511,
+    "bvh": "D01r29wCzwI_265-355.0.bvh",
+    "bvh_kb": 1872.6,
+    "bvh_roundtrip_err_mean_mm": 0.9241704504955337,
+    "bvh_roundtrip_err_max_mm": 2.3503502851028713,
+    "has_gemx_contact": true,
+    "warnings": [
+     "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있다"
+    ],
+    "boxes_from": "D01r29wCzwI_265-355.0.npz",
+    "filled_frames": 0,
+    "person_select": {
+     "selected_frames": 2697,
+     "stitched_frames": 0,
+     "interpolated_frames": 0
+    }
+   }
+  },
+  "aist_no_select": {
+   "run": {
+    "video": "gBR_sBM_c01_d04_mBR0_ch01.mp4",
+    "stages": {
+     "mediapipe": {
+      "frames": 360,
+      "detected": 360,
+      "src_fps": 59.94005994005994,
+      "seconds": 10.6
+     },
+     "gemx": {
+      "seconds": 91.6,
+      "boxes": false
+     },
+     "post": {
+      "seconds": 0.5
+     }
+    }
+   },
+   "report": {
+    "name": "gBR_sBM_c01_d04_mBR0_ch01",
+    "gemx": "gBR_sBM_c01_d04_mBR0_ch01.npz",
+    "mediapipe": "gBR_sBM_c01_d04_mBR0_ch01.npz",
+    "frames": 360,
+    "fps": 29.97002997002997,
+    "joints": 29,
+    "fingers": false,
+    "contact_mode": "c1",
+    "contact_ratio_left": 0.7166666666666667,
+    "contact_ratio_right": 0.6805555555555556,
+    "air_frames": 0,
+    "static_camera_ratio": 1.0,
+    "height_shift_cm": [
+     86.28463899625748,
+     121.4600709273303
+    ],
+    "horizontal_shift_max_cm": 25.755748798053542,
+    "offset_spread_mm": 0.0003993094602435426,
+    "bvh": "gBR_sBM_c01_d04_mBR0_ch01.bvh",
+    "bvh_kb": 252.8,
+    "bvh_roundtrip_err_mean_mm": 0.0007717978031360666,
+    "bvh_roundtrip_err_max_mm": 0.002904716432254313,
+    "has_gemx_contact": true,
+    "warnings": [],
+    "filled_frames": 0
+   }
+  }
+ },
+ "contended_first_runs_discarded": {
+  "note": "먼저 멈춘 실행의 남은 프로세스와 겹쳐 돈 시간. 결과는 다시 돌린 것과 관절 최대 0.002mm, 디딤 프레임 같음",
+  "aist_default": {
+   "track": 436.4,
+   "gemx": 94.3
+  },
+  "kick_tornado_default": {
+   "track": 491.4,
+   "gemx": 45.4
+  },
+  "aist_no_select_gemx": 445.7
+ },
+ "compare": {
+  "aist_default_vs_aist_sel": {
+   "frames": [
+    360,
+    360,
+    360
+   ],
+   "joints_incam": {
+    "mean_mm": 0.00033467382309027016,
+    "max_mm": 0.0028642902616411448
+   },
+   "joints_global": {
+    "mean_mm": 0.0002824024995788932,
+    "max_mm": 0.0012054294347763062
+   }
+  },
+  "aist_noselect_vs_aist": {
+   "frames": [
+    360,
+    360,
+    360
+   ],
+   "joints_incam": {
+    "mean_mm": 0.00034516036976128817,
+    "max_mm": 0.0023871641606092453
+   },
+   "joints_global": {
+    "mean_mm": 0.00024344889970961958,
+    "max_mm": 0.0013624584535136819
+   }
+  },
+  "contact_noselect_vs_gemx_contact": {
+   "frames": 360,
+   "logit_mean": 0.0,
+   "logit_max": 0.0,
+   "prob_mean": 0.0,
+   "prob_max": 0.0
+  },
+  "contact_default_vs_gemx_contact": {
+   "frames": 360,
+   "logit_mean": 0.5694719447961284,
+   "logit_max": 2.687439501285553,
+   "prob_mean": 0.03373072534145555,
+   "prob_max": 0.5453846467864069
+  },
+  "kick_boxes": {
+   "frames": 420,
+   "box_diff_px_mean": 0.0,
+   "box_diff_px_median": 0.0,
+   "box_diff_px_max": 0.0,
+   "frames_diff_gt_1px": 0,
+   "frames_diff_gt_20px": 0,
+   "source_new": {
+    "interp": 53,
+    "selected": 254,
+    "stitched": 113
+   },
+   "source_ref": {
+    "interp": 53,
+    "selected": 254,
+    "stitched": 113
+   },
+   "source_changed_frames": 0,
+   "track_id_same_frames": 420,
+   "diff_ranges": []
+  },
+  "kick_mediapipe_new": {
+   "keys": [
+    "data",
+    "image",
+    "fps",
+    "total_frames",
+    "src_frames",
+    "src_fps"
+   ],
+   "total_frames": 420,
+   "detected": 366
+  },
+  "long_chunks": {
+   "chunk_starts": [
+    0,
+    1197
+   ],
+   "chunk_overlap_mm_median": 5.690869331359863,
+   "chunk_overlap_mm_max": 35.5411376953125,
+   "n_overlap": 303,
+   "joint_frames": 2697,
+   "contact_frames": 2697,
+   "warnings": [
+    "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있다"
+   ]
+  },
+  "long_vs_repo_gemx_out_train": {
+   "frames": [
+    2697,
+    2697,
+    2697
+   ],
+   "joints_incam": {
+    "mean_mm": 69.66694641113281,
+    "max_mm": 215.88890075683594
+   },
+   "joints_global": {
+    "mean_mm": 582.61328125,
+    "max_mm": 1051.5538330078125
+   },
+   "ref_boxes_from": "none",
+   "ref_chunk_starts": [
+    0,
+    897
+   ]
+  }
+ },
+ "contact_c1_vs_c2_aist": {
+  "c1": [
+   0.7416666666666667,
+   0.6916666666666667
+  ],
+  "c2": [
+   0.6638888888888889,
+   0.7305555555555555
+  ],
+  "agree_per_foot": [
+   0.817,
+   0.911
+  ],
+  "both": [
+   220,
+   240
+  ],
+  "c1_only": [
+   47,
+   9
+  ],
+  "c2_only": [
+   19,
+   23
+  ],
+  "c2_report": {
+   "name": "gBR_sBM_c01_d04_mBR0_ch01",
+   "gemx": "gBR_sBM_c01_d04_mBR0_ch01.npz",
+   "mediapipe": "gBR_sBM_c01_d04_mBR0_ch01.npz",
+   "frames": 360,
+   "fps": 29.97002997002997,
+   "joints": 29,
+   "fingers": false,
+   "contact_mode": "c2",
+   "contact_ratio_left": 0.6638888888888889,
+   "contact_ratio_right": 0.7305555555555555,
+   "air_frames": 0,
+   "static_camera_ratio": 1.0,
+   "height_shift_cm": [
+    86.51601769266112,
+    117.6177626476004
+   ],
+   "horizontal_shift_max_cm": 33.70891850094526,
+   "offset_spread_mm": 0.0003199520134340572,
+   "bvh": "gBR_sBM_c01_d04_mBR0_ch01.bvh",
+   "bvh_kb": 253.2,
+   "bvh_roundtrip_err_mean_mm": 0.0007676928672490328,
+   "bvh_roundtrip_err_max_mm": 0.0027702899404318908,
+   "has_gemx_contact": true,
+   "warnings": [],
+   "boxes_from": "C:\\3DMoCap\\cli_check\\out\\gBR_sBM_c01_d04_mBR0_ch01\\work\\boxes\\gBR_sBM_c01_d04_mBR0_ch01.npz",
+   "filled_frames": 0
+  }
+ },
+ "long_bone_offset_between_chunks_mm": {
+  "spread_all": 1.606,
+  "spread_chunk0": 0.0004,
+  "spread_chunk1": 0.0002,
+  "offset_diff_max": 3.21,
+  "offset_diff_mean": 0.89
+ },
+ "run_to_run_gemx_mm": {
+  "aist_incam_max": 0.002,
+  "aist_global_max": 0.001,
+  "kick_incam_max": 0.0021,
+  "kick_global_max": 0.0012
+ },
+ "tests": {
+  "test_mocap_req_env": [
+   "test_post_matches_report_setting",
+   "test_contact_c2",
+   "test_frame_step",
+   "test_run_plumbing"
+  ],
+  "test_mocap_gemx_env": [
+   "test_gemx_chunk_contact_merge"
+  ]
+ }
+}

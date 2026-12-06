@@ -77,7 +77,9 @@ def place_video(video, folder):
 def call(cmd, cwd):
     print("[run] " + " ".join(str(c) for c in cmd), flush=True)
     t0 = time.time()
-    subprocess.run([str(c) for c in cmd], cwd=cwd, check=True)
+    env = dict(os.environ)                     # 가상환경을 활성화한 것처럼 그 python 폴더를 PATH 앞에 (GEM-X가 부르는 ffmpeg가 거기 있을 수 있다)
+    env["PATH"] = str(Path(cmd[0]).parent) + os.pathsep + env.get("PATH", "")
+    subprocess.run([str(c) for c in cmd], cwd=cwd, check=True, env=env)
     return round(time.time() - t0, 1)
 
 
