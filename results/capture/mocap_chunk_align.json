@@ -260,5 +260,147 @@
   "max": 1.473,
   "contact_same": true,
   "air_same": true
+ },
+ "air_boundary": {
+  "aligned": {
+   "frames": 2368,
+   "joint0": "Hips",
+   "chunk_starts": [
+    0,
+    868
+   ],
+   "boundary": 1185,
+   "boundary_orig_frame": 1517,
+   "contact_at_boundary": [
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ]
+   ],
+   "air_at_boundary": [
+    true,
+    true
+   ],
+   "both_off_run": [
+    1178,
+    1193,
+    16
+   ],
+   "air_in_run": 16,
+   "raw_pelvis_step_boundary_cm": 2.2867252087837424,
+   "raw_pelvis_step_median_cm": 0.29802899147041595,
+   "raw_pelvis_step_p99_cm": 5.596965218030978,
+   "final_pelvis_step_boundary_cm": 2.148078492123313,
+   "final_pelvis_step_median_cm": 0.39710815101760366,
+   "final_pelvis_step_p99_cm": 6.925647206775211,
+   "final_pelvis_step_max_cm": 40.64749318423192,
+   "final_pelvis_step_argmax": 1818,
+   "root_shift_step_boundary_cm": 0.662761926651001,
+   "report": {
+    "contact_ratio_left": 0.4641047297297297,
+    "contact_ratio_right": 0.90625,
+    "air_frames": 76,
+    "horizontal_shift_max_cm": 273.19688304596184,
+    "height_shift_cm": [
+     -23.752025302418033,
+     92.51070451433895
+    ],
+    "offset_spread_mm": 0.4186988775829959,
+    "bvh_roundtrip_err_mean_mm": 0.30029903019208515,
+    "bvh_roundtrip_err_max_mm": 0.6776608502049989,
+    "warnings": [
+     "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, 조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 0.4mm, 관절 위치는 최대 0.7mm 다를 수 있다"
+    ]
+   },
+   "chunk_align_yaw_deg": [
+    0.0,
+    -1.3059
+   ],
+   "chunk_align_shift_m": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -0.9052,
+     0.4617,
+     -0.7722
+    ]
+   ],
+   "chunk_align_resid_mm": [
+    15.0361
+   ],
+   "chunk_overlap_mm_median": 10.885345458984375
+  },
+  "not_aligned": {
+   "frames": 2368,
+   "joint0": "Hips",
+   "chunk_starts": [
+    0,
+    868
+   ],
+   "boundary": 1185,
+   "boundary_orig_frame": 1517,
+   "contact_at_boundary": [
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ]
+   ],
+   "air_at_boundary": [
+    true,
+    true
+   ],
+   "both_off_run": [
+    1178,
+    1193,
+    16
+   ],
+   "air_in_run": 16,
+   "raw_pelvis_step_boundary_cm": 127.35352466335186,
+   "raw_pelvis_step_median_cm": 0.29802899147041595,
+   "raw_pelvis_step_p99_cm": 5.67401595004071,
+   "final_pelvis_step_boundary_cm": 118.37887938335199,
+   "final_pelvis_step_median_cm": 0.3971100777233633,
+   "final_pelvis_step_p99_cm": 6.977519990036204,
+   "final_pelvis_step_max_cm": 118.37887938335199,
+   "final_pelvis_step_argmax": 1185,
+   "root_shift_step_boundary_cm": 46.82897925376892,
+   "report": {
+    "contact_ratio_left": 0.4641047297297297,
+    "contact_ratio_right": 0.90625,
+    "air_frames": 76,
+    "horizontal_shift_max_cm": 273.224252247189,
+    "height_shift_cm": [
+     17.3825949100207,
+     92.51071025122367
+    ],
+    "offset_spread_mm": 0.4187168989759231,
+    "bvh_roundtrip_err_mean_mm": 0.30029085167601255,
+    "bvh_roundtrip_err_max_mm": 0.6776995429811429,
+    "warnings": [
+     "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, 조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 0.4mm, 관절 위치는 최대 0.7mm 다를 수 있다"
+    ]
+   },
+   "chunk_overlap_mm_median": 10.8853759765625
+  },
+  "final_joints_diff_cm": {
+   "before_boundary_max": 0.00018478040874470025,
+   "after_boundary_mean": 123.87447357177734,
+   "after_boundary_max": 130.74122619628906,
+   "contact_same": true,
+   "air_same": true
+  },
+  "final_pelvis_xz_offset_after_cm": 123.95301581385108,
+  "note": "oU3yIVx0qK0 20.07-99s (원래 9-99초 영상에서 시작을 332프레임 늦춤), 경계 1185 = 원래 1517, 두 발 뜬 구간 안. final_* 는 후처리 뒤 BVH 루트(Hips)"
  }
 }
