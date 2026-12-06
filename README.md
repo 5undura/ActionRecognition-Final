@@ -45,6 +45,22 @@ python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --sy
 - 데모 영상(예측 라벨을 영상 위에 표시)은 test 영상이 있어야 해서 `s0_download_sources.py`로 영상을 받은 뒤 `s8_demo_overlay.py --tag final_cnn_raw_kimodo`.
 - 같은 시드라도 GPU·라이브러리 버전이 다르면 숫자가 0.03~0.05 달라질 수 있다 (보고서 5.7, 8장). 위 숫자는 리눅스 CPU에서 낸 것이다. 새 환경에서 requirements.txt로 설치해 최종 모델을 다시 학습하면 test 발차기 BA가 0.568로 나왔다(표의 0.566과 0.002 차이).
 
+## 영상 하나 → BVH (모션 캡처)
+6장에서 고른 캡처 파이프라인을 한 명령으로 묶었다 (`mocap/run.py`). MediaPipe 2D, 사람 고르기(COCO YOLOX + 추적 + MediaPipe 겹침), GEM-X 3D, 높이 복원과 공중 판정(규칙 c), C1 디딤 판정과 발 미끄러짐 보정, BVH 쓰기 순서다. GVHMR과 SMPL은 쓰지 않아서 비상업 조건이 붙는 부품이 없다.
+
+```bash
+# 전체 (NVIDIA GPU, GEM-X 설치 필요. GEM-X 가상환경의 python과 저장소 폴더를 알려 준다)
+python mocap/run.py 영상.mp4 --out out/ --gemx-dir <GEM-X 폴더> --gemx-python <GEM-X 가상환경 python> --detector <yolox_x.onnx>
+
+# 후처리만 (GEM-X 결과가 있을 때, GPU 없이)
+python mocap/run.py --from-gemx data/gemx_out/aist/gBR_sBM_c01_d04_mBR0_ch01.npz \
+    --mediapipe data/aist_keypoints/fps30/gBR_sBM_cAll_d04_mBR0_ch01.npz --out out/
+```
+- 결과: `<이름>.bvh` (SOMA 뼈대, 손가락 제외 29관절), `<이름>_joints.npz` (MediaPipe 33관절 세계 좌표, 디딤·공중 여부, GEM-X 접촉 확률), `<이름>_report.json` (디딤 비율, 옮긴 양, BVH 왕복 오차, 경고).
+- 옵션: `--contact c2` (GEM-X 접촉 확률로 디딤 판정), `--no-select` (한 사람만 나오는 영상), `--fingers`, `--stages` (일부 단계만). 중간 결과는 `out/work/`에 남고 다시 돌리면 끝난 단계는 건너뛴다.
+- 후처리 단계는 보고서 6.7에서 고른 C1F1과 같은 BVH를 낸다 (`tests/test_mocap.py`에서 바이트 단위로 확인).
+- 60초 넘는 영상은 GEM-X를 50초 조각으로 나눠 돌린다. 조각 경계에서 세계 좌표가 튈 수 있어 보고 파일에 경고를 남긴다.
+
 ## 폴더
 ```
 provided/      교수님 제공 코드 원본 (수정하지 않음)
@@ -54,6 +70,8 @@ data/          키포인트, Kimodo 결과, GVHMR·GEM-X 추정 결과 (영상, 
 checkpoints/   최종 모델 (final_*)
 results/       cv/ 교차검증, final/ test, figures/ 보고서 그림, capture/ 캡처 정확도
 colab/         Kimodo, GVHMR, GEM-X를 GPU에서 돌리는 노트북과 스크립트
+mocap/         영상 하나 → BVH 실행 명령 (run.py)과 후처리 (postprocess.py)
+tests/         GPU 없이 도는 시험 (사람 고르기, 디딤 판정, mocap)
 docs/          보고서, 실험 기록, 재현 명령
 ```
 

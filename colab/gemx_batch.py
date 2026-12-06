@@ -24,6 +24,9 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
 필요: weights/ (body_s240000.ckpt, vitpose.pth, motion_native77_e774_s292175.ckpt, motion_stats_raw.npz, body_video_native77.yaml,
       yolox_humanart.onnx), assets/soma/ (SOMA-X v0.3.3 SOMA_neutral.npz, SOMA_template_rig.usda, SOMA_procedural_transforms.json),
       ffmpeg (PATH)
+--save-contact (주지 않으면 저장하는 키가 전과 같음): GEM-X가 내는 발·손 접촉 로짓 static_conf_logits (T,6)과
+  contact_names(왼발목, 왼발, 오른발목, 오른발, 왼손목, 오른손목)도 저장한다. 조각으로 돌릴 때는 관절과 같은 조각·프레임에서 고른다.
+  mocap/run.py가 이 옵션을 켠다 (--contact c2 에서 씀).
 --boxes-from <폴더> (docs/mocap_gemx_select.md, 주지 않으면 지금과 완전히 같음): GEM-X가 스스로 사람을 검출·추적·고르는 대신
   scripts/s60_person_track.py가 만든 상자 시퀀스(<폴더>/<영상 상대 경로>.npz 의 boxes_xyxy, observed, track_id)를 쓴다.
   GEM-X body_video 모듈의 YOLOXONNX와 detect_track 이름을 바꿔 끼우는 방식이고, 상자 다듬기(5프레임 이동 평균)와
@@ -80,6 +83,21 @@ def joints_of(geometry, params):
     return to_np(geometry(params)["joints"][0]).astype(np.float32)
 
 
+CONTACT_NAMES = ("left_ankle", "left_foot", "right_ankle", "right_foot", "left_wrist", "right_wrist")   # GEM-X contact_logit_order
+
+
+def contact_logits(r):
+    """run_body_video 결과의 static_conf_logits → (T,6) float32, 없으면 None (--save-contact 에서만 씀)"""
+    x = r.get("static_conf_logits")
+    if x is None:
+        return None
+    x = to_np(x)
+    x = x.reshape(-1, x.shape[-1])
+    if x.shape[-1] != len(CONTACT_NAMES):
+        raise SystemExit(f"접촉 로짓 모양이 다름: {x.shape}")
+    return x.astype(np.float32)
+
+
 def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300):
     """n프레임(30fps) 영상을 L프레임 조각으로 나눠 돌리고 프레임마다 가운데가 가까운 조각의 결과를 고른다."""
     k = int(np.ceil((n - min_overlap) / (L - min_overlap)))
@@ -120,6 +138,9 @@ def run_chunks(clip, config, geometry, n, L, run_body_video, min_overlap=300):
     r = dict(conditions=outs[0][0]["conditions"])
     if all(x is not None for x in obs):
         r["tracking"] = {"observed_primary": np.array([np.asarray(to_np(obs[c]), bool).reshape(-1)[j] for c, j in zip(pick, local)])}
+    cl = [contact_logits(o[0]) for o in outs]
+    if all(x is not None and len(x) == L for x in cl):                             # 접촉 로짓도 프레임마다 고른 조각에서
+        r["static_conf_logits"] = np.stack([cl[c][j] for c, j in zip(pick, local)])
     info = dict(chunk_starts=starts, chunk_of_frame=pick.astype(np.int16), chunk_overlap_mm=np.concatenate(ov).astype(np.float32))
     return r, p_cam, p_glob, J_cam, J_glob, info
 
@@ -172,6 +193,7 @@ def main():
     ap.add_argument("--recursive", action="store_true", help="E: 아래 폴더까지 찾고 같은 폴더 구조로 저장 (주지 않으면 한 폴더만)")
     ap.add_argument("--skip", nargs="*", default=[], help="E: 이름에 이 글자가 든 영상은 건너뜀 (sources.csv use=no)")
     ap.add_argument("--chunk-sec", type=float, default=None, help="E: 이보다 긴 영상은 겹치는 조각으로 나눠 돌림 (GEM-X 한도 60초)")
+    ap.add_argument("--save-contact", action="store_true", help="GEM-X 발·손 접촉 로짓(static_conf_logits, T×6)도 저장 (주지 않으면 저장하는 키가 전과 같음)")
     ap.add_argument("--boxes-from", default=None, help="s60_person_track.py가 만든 상자 폴더 (주지 않으면 GEM-X 기본 검출·고르기)")
     a = ap.parse_args()
 
@@ -249,6 +271,11 @@ def main():
                     save[f"{tag}_{k}"] = (x[0] if x.ndim >= 2 and x.shape[0] == 1 else x).astype(np.float32)
         if a.boxes_from:
             save["boxes_from"] = np.asarray(str(box_path))
+        if a.save_contact:
+            cl = contact_logits(r)
+            if cl is None or len(cl) != T:
+                raise SystemExit(f"{v.name}: --save-contact 인데 접촉 로짓이 없거나 프레임 수가 다름")
+            save.update(static_conf_logits=cl, contact_names=np.asarray(CONTACT_NAMES))
         if chunk_info is not None:
             save.update(chunk_info)
             print(f"  조각 {len(chunk_info['chunk_starts'])}개 (시작 프레임 {chunk_info['chunk_starts'].tolist()}), "

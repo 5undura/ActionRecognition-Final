@@ -23,7 +23,8 @@ SOFTWARE.
 ---
 
 This MIT license covers only the code written for this project (scripts/,
-colab/ except colab/gvhmr_batch.py, and the documents in docs/). It does NOT
+mocap/, tests/, colab/ except colab/gvhmr_batch.py, and the documents in
+docs/). It does NOT
 cover:
 
 - provided/ : course code given by the instructor, included unmodified.

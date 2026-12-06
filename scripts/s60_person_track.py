@@ -36,6 +36,7 @@ GEM-X(motion-video)는 사람 상자를 자기 YOLOX 검출기와 ByteTrack으�
          --detector C:/3DMoCap/yolox_coco/yolox_x.onnx --rule mp --stitch
   --mp aist  : <data>/aist_keypoints/fps30/<시퀀스 cAll>.npz 의 MediaPipe (src_frames로 맞춤)
   --mp kicks : --recursive 와 같이. <videos>/<split>/<클래스>/<영상>.mp4 → <data>/<split>_keypoints/<클래스>/<영상>.npz
+  --mp dir --mp-dir <폴더> : <폴더>/<영상 상대 경로>.npz 의 MediaPipe (mocap/run.py가 쓴다. src_frames가 있으면 그것으로 맞춤)
   --area-out <폴더> : 같은 검출·추적에서 GEM-X 기본 규칙(area, 잇기 없음) 상자도 이 폴더에 저장한다 (검출을 두 번 하지 않으려고)
   --check-gemx : --rule area 일 때 GEM-X의 detect_track이 같은 프레임에서 고른 상자와 같은지 확인해 csv에 적는다
 """
@@ -225,7 +226,9 @@ def detect_track_all(frames, detector):
     return per_frame
 
 
-def mp_path(data, kind, rel):
+def mp_path(data, kind, rel, mp_dir=None):
+    if kind == "dir":                                              # mocap/run.py: <mp-dir>/<영상 상대 경로>.npz
+        return Path(mp_dir) / rel.with_suffix(".npz")
     if kind == "aist":
         return data / "aist_keypoints" / "fps30" / (rel.stem.replace("_c01_", "_cAll_") + ".npz")
     split, cls = rel.parts[0], rel.parts[1]
@@ -236,7 +239,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--videos", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--mp", choices=["aist", "kicks"], required=True)
+    ap.add_argument("--mp", choices=["aist", "kicks", "dir"], required=True)
+    ap.add_argument("--mp-dir", default=None, help="--mp dir 일 때 MediaPipe npz 폴더 (영상과 같은 상대 경로, 확장자만 .npz)")
     ap.add_argument("--data", default=str(REPO / "data"))
     ap.add_argument("--detector", required=True, help="YOLOX ONNX 파일")
     ap.add_argument("--rule", choices=["mp", "area"], default="mp")
@@ -280,7 +284,7 @@ def main():
         clip = work / "clip.mp4"
         src_frames, fps, n_src, step, size = gb.rewrite_video(v, clip)
         T = len(src_frames)
-        mpf = mp_path(data, a.mp, rel)
+        mpf = mp_path(data, a.mp, rel, a.mp_dir)
         mp2d = mp_for_clip(mpf, src_frames, step) if mpf.exists() else np.zeros((T, 33, 2))
         frames, how = clip_frames(clip, work, T)
         if len(frames) != T:
