@@ -63,8 +63,8 @@ python mocap/run.py 영상.mp4 --out out/ --gemx-dir <GEM-X 폴더> --gemx-pytho
 python mocap/run.py --from-gemx data/gemx_out/aist/gBR_sBM_c01_d04_mBR0_ch01.npz \
     --mediapipe data/aist_keypoints/fps30/gBR_sBM_cAll_d04_mBR0_ch01.npz --out out/
 ```
-- 결과: `<이름>.bvh` (SOMA 뼈대, 손가락 제외 29관절), `<이름>_joints.npz` (MediaPipe 33관절 세계 좌표, 디딤·공중 여부, GEM-X 접촉 확률), `<이름>_report.json` (디딤 비율, 옮긴 양, BVH 왕복 오차, 경고).
-- 옵션: `--contact c2` (GEM-X 접촉 확률로 디딤 판정), `--no-select` (한 사람만 나오는 영상), `--fingers`, `--stages` (일부 단계만). 중간 결과는 `out/work/`에 남고 다시 돌리면 끝난 단계는 건너뛴다.
+- 결과: `<이름>.bvh` (SOMA 뼈대, 손가락 제외 29관절), `<이름>_mixamo.bvh` (같은 동작을 Mixamo 이름 22관절로. T자세, +Y 위, +Z 앞이라 Mixamo 캐릭터나 Unity Humanoid에 입히기 쉽다. 목 두 마디를 하나로 합쳐 머리 위치가 최대 2cm쯤 다르고 나머지 관절은 같다), `<이름>_preview.mp4` (원본 위에 뼈대를 그린 확인용 영상. 디딘 발은 초록, 아니면 빨강, 공중은 AIR), `<이름>_joints.npz` (MediaPipe 33관절 세계 좌표, 디딤·공중 여부, GEM-X 접촉 확률), `<이름>_report.json` (디딤 비율, 옮긴 양, BVH 왕복 오차, 경고).
+- 옵션: `--contact c2` (GEM-X 접촉 확률로 디딤 판정), `--no-select` (한 사람만 나오는 영상), `--fingers`, `--skeletons` (빈 값이면 SOMA만), `--no-preview`, `--stages` (일부 단계만). 중간 결과는 `out/work/`에 남고 다시 돌리면 끝난 단계는 건너뛴다.
 - 후처리는 보고서 6.7의 C1F1에 6.4 끝의 높이 규칙 ce를 쓴다. 공중 프레임이 없는 영상은 6.7의 C1F1과 같은 BVH가 나온다 (`tests/test_mocap.py`에서 바이트 단위로 확인).
 - 60초 넘는 영상은 GEM-X를 50초 조각으로 나눠 돌리고, 겹친 구간의 세계 좌표로 뒤 조각을 앞 조각에 맞춰 잇는다(`--align-chunks`). 맞추기 전에는 조각 경계에서 골반이 65~243cm 튀었고 맞춘 뒤에는 1~2cm였다 (`results/capture/mocap_chunk_align.md`). 조각마다 몸 크기를 따로 추정해서 BVH 뼈 길이와 관절 위치가 수 mm 다를 수 있고, 보고 파일에 경고로 남긴다.
 - 시간 (RTX 5090): 14초짜리 480p 영상이 약 1분(MediaPipe 9초, 사람 고르기 9초, GEM-X 36초, 후처리 1초 미만)이었다. 실제 영상 확인은 `results/capture/mocap_cli_check.md`, `person_speed.md`, 예시 BVH는 `results/bvh/mocap_cli/`.

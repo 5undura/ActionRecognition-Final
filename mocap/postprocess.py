@@ -16,6 +16,8 @@ GEM-X 결과 하나를 BVH와 관절 파일로 만드는 후처리 (mocap/run.py
   <이름>_joints.npz     world_mp33 (T,33,3) [m] y 위·바닥 y=0, joints_soma (T,J,3) BVH와 같은 관절,
                         contact (T,2) 왼발·오른발 디딤, air (T,) 공중, root_shift (T,3) 옮긴 양, src_frames, fps,
                         contact_prob (T,6) GEM-X 접촉 확률 (있을 때만)
+  <이름>_mixamo.bvh     같은 동작을 Mixamo 이름 22관절 뼈대로 (mocap/retarget.py, T자세·+Z 앞·+Y 위 그대로). 목 두 마디를 하나로 합쳐서
+                        머리 위치가 SOMA BVH와 조금 다를 수 있고, 그 차이를 보고 파일 skeletons에 적는다
   <이름>_report.json    프레임 수, 디딤·공중 비율, 옮긴 양, BVH 왕복 오차, 조각 경고 등
 """
 import json
@@ -80,7 +82,7 @@ def solve(z, mp=None, contact="c1", height_rule=None):
     return dict(world=final, base=base, raw=W, shift=shift, contact=c, air=~np.asarray(ground, bool), static=static, fps=fps, prob=prob)
 
 
-def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=None):
+def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=None, skeletons=("mixamo",)):
     """GEM-X npz 파일 → BVH, 관절 npz, 보고 json. 반환: 보고 dict"""
     from s35_export_bvh_gemx import fk_from_bvh, skeleton, write_bvh
 
@@ -100,6 +102,16 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
     write_bvh(bvh, names, par, Rl, offsets, root + shift, int(z["step"]) / float(z["src_fps"]))
     joints = Jg + shift[:, None]
     err = np.linalg.norm(fk_from_bvh(bvh, names) - joints, axis=2) * 1000
+    extra = {}
+    for kind in skeletons:                                            # 캐릭터에 입히기 쉬운 뼈대 (mocap/retarget.py)
+        from retarget import SKELETONS, reduce_skeleton
+        rn, rp, rR, ro, keep = reduce_skeleton(names, par, Rl, offsets, SKELETONS[kind])
+        path = out_dir / f"{name}_{kind}.bvh"
+        write_bvh(path, rn, rp, rR, ro, root + shift, int(z["step"]) / float(z["src_fps"]))
+        e = np.linalg.norm(fk_from_bvh(path, rn) - joints[:, keep], axis=2) * 1000
+        worst = int(e.max(0).argmax())
+        extra[kind] = dict(bvh=path.name, joints=len(rn), roundtrip_err_mean_mm=float(e.mean()), roundtrip_err_max_mm=float(e.max()),
+                           worst_joint=rn[worst])
     save = dict(world_mp33=s["world"].astype(np.float32), joints_soma=joints.astype(np.float32), joint_names=np.asarray(names),
                 contact=s["contact"], air=s["air"], root_shift=shift.astype(np.float32), src_frames=z["src_frames"], fps=s["fps"])
     if s["prob"] is not None:
@@ -123,7 +135,7 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
                horizontal_shift_max_cm=float(hor.max() * 100), offset_spread_mm=float(spread),
                bvh=bvh.name, bvh_kb=round(bvh.stat().st_size / 1024, 1),
                bvh_roundtrip_err_mean_mm=float(err.mean()), bvh_roundtrip_err_max_mm=float(err.max()),
-               has_gemx_contact=s["prob"] is not None, warnings=warnings)
+               has_gemx_contact=s["prob"] is not None, skeletons=extra, warnings=warnings)
     for k in ("boxes_from", "filled_frames"):
         if k in z.files:
             v = z[k]

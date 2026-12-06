@@ -94,9 +94,40 @@ def test_run_plumbing():
         subprocess.run(cmd, check=True, capture_output=True)
         m = load_npz(out / "work" / "mediapipe" / "clip.npz")
         assert list(m["src_frames"]) == list(range(0, 40, 2)), "60fps 영상은 두 프레임마다 하나"
-        assert (out / "clip.bvh").exists()
+        assert (out / "clip.bvh").exists() and (out / "clip_mixamo.bvh").exists()
         log = json.load(open(out / "clip_run.json", encoding="utf-8"))
-        assert set(log["stages"]) == {"mediapipe", "post"} and log["stages"]["mediapipe"]["detected"] == 0
+        assert set(log["stages"]) == {"mediapipe", "post", "preview"} and log["stages"]["mediapipe"]["detected"] == 0
+        rep = json.load(open(out / "clip_report.json", encoding="utf-8"))
+        assert rep["preview_frames"] == 20, "확인 영상은 GEM-X가 쓴 프레임(두 프레임마다 하나)만 담는다"
+        cap = cv2.VideoCapture(str(out / "clip_preview.mp4"))
+        n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        cap.release()
+        assert n == 20
+
+
+def test_mixamo_skeleton():
+    """Mixamo 뼈대: 이름과 부모 구조, T자세 쉬는 자세, 다시 읽은 관절 위치 (목 두 마디를 합친 머리만 조금 다름)"""
+    from s25_export_bvh import read_bvh
+    with tempfile.TemporaryDirectory() as d:
+        rep = pp.process(GEMX, d, MP)
+        k = rep["skeletons"]["mixamo"]
+        names, parents, offsets, data, _ = read_bvh(Path(d) / k["bvh"])
+        par = {n: (names[p] if p >= 0 else None) for n, p in zip(names, parents)}
+        assert par["Hips"] is None and par["Spine"] == "Hips" and par["Neck"] == "Spine2" and par["Head"] == "Neck"
+        assert par["LeftUpLeg"] == "Hips" and par["LeftLeg"] == "LeftUpLeg" and par["LeftFoot"] == "LeftLeg"
+        assert par["LeftArm"] == "LeftShoulder" and par["RightHand"] == "RightForeArm"
+        off = dict(zip(names, offsets))
+        assert off["LeftForeArm"][0] > 20 and off["RightForeArm"][0] < -20, "팔이 옆으로 뻗은 T자세가 아님"
+        assert off["LeftLeg"][1] < -30 and off["LeftToeBase"][2] > 5, "다리가 아래, 발끝이 +Z가 아님"
+        from s35_export_bvh_gemx import fk_from_bvh
+        import retarget
+        J = load_npz(Path(d) / f"{SEQ}_joints.npz")
+        soma = list(J["joint_names"])
+        inv = {v: k2 for k2, v in retarget.MIXAMO.items()}
+        body = [n for n in names if n not in ("Head", "HeadTop_End")]
+        e = np.linalg.norm(fk_from_bvh(Path(d) / k["bvh"], body) - J["joints_soma"][:, [soma.index(inv[n]) for n in body]], axis=2) * 1000
+        assert e.max() < 0.01, f"머리 말고 다른 관절이 {e.max():.3f}mm 다름"
+        assert k["roundtrip_err_max_mm"] < 50 and k["worst_joint"] in ("Head", "HeadTop_End")
 
 
 def test_gemx_chunk_contact_merge():

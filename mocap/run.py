@@ -19,11 +19,13 @@
   --no-select      사람 고르기를 건너뛰고 GEM-X 기본 검출·고르기를 쓴다 (한 사람만 나오는 영상)
   --fingers        BVH에 손가락 관절도 넣는다 (기본은 뺀다. GEM-X 몸 모델의 손가락은 거의 움직이지 않는다)
   --stages         일부 단계만, 예: --stages mediapipe track
+  --skeletons      SOMA BVH와 같이 낼 뼈대. 기본 mixamo (<이름>_mixamo.bvh, Mixamo 이름 22관절, mocap/retarget.py). 빈 값이면 SOMA만
+  --no-preview     확인용 영상(<이름>_preview.mp4: 원본 위에 뼈대, 디딤 발 초록·아니면 빨강, 공중 AIR)을 만들지 않음
   --track-python   사람 고르기(s60)에 쓸 python (기본: --gemx-python). s60은 검출기를 GPU(onnxruntime CUDAExecutionProvider)로
                    돌리므로 onnxruntime-gpu(CUDA 12 빌드, 1.23.x)가 깔린 환경이어야 한다. gemx_env에는 CPU 빌드만 있어서
                    그 위에 onnxruntime-gpu를 얹은 환경(예: C:/3DMoCap/gemx_ort_env)을 쓴다 (docs/mocap_person_speed.md)
   --track-providers cpu  s60 검출을 예전처럼 CPU로 (onnxruntime-gpu가 없을 때. 약 10배 느리다)
-결과: <out>/<이름>.bvh, <이름>_joints.npz, <이름>_report.json (mocap/postprocess.py 설명 참고)
+결과: <out>/<이름>.bvh, <이름>_mixamo.bvh, <이름>_joints.npz, <이름>_report.json, <이름>_preview.mp4 (mocap/postprocess.py 설명 참고)
 라이선스: MediaPipe(Apache-2.0), GEM-X 코드(Apache-2.0)·가중치(NVIDIA Open Model License, SAM License), COCO YOLOX(Apache-2.0),
   SOMA-X(Apache-2.0). GVHMR·SMPL은 쓰지 않는다. 자세한 것은 THIRD_PARTY_LICENSES.md.
 """
@@ -88,6 +90,14 @@ def call(cmd, cwd, extra_path=()):
     return round(time.time() - t0, 1)
 
 
+def make_preview(video, gx_npz, out, name, box_npz):
+    """확인용 영상 (mocap/preview.py): 원본 위에 뼈대, 디딤(초록)·안 디딤(빨강) 발, 공중 표시"""
+    from preview import render
+    r = render(video, gx_npz, Path(out) / f"{name}_joints.npz", Path(out) / f"{name}_preview.mp4", box_npz)
+    print(f"[확인 영상] {Path(out) / r['preview']} ({r['preview_frames']}프레임)", flush=True)
+    return r
+
+
 def need_gemx(a):
     for k in ("gemx_dir", "gemx_python"):
         if not getattr(a, k):
@@ -107,6 +117,9 @@ def main():
     ap.add_argument("--no-select", action="store_true")
     ap.add_argument("--contact", choices=["c1", "c2"], default="c1")
     ap.add_argument("--fingers", action="store_true")
+    ap.add_argument("--skeletons", nargs="*", default=["mixamo"], choices=["mixamo"], help="SOMA BVH와 같이 낼 뼈대 (기본 mixamo, 빈 값이면 SOMA만)")
+    ap.add_argument("--no-preview", action="store_true", help="확인용 영상(<이름>_preview.mp4)을 만들지 않음")
+    ap.add_argument("--preview-video", default=None, help="--from-gemx 일 때 확인용 영상을 그릴 원본 영상")
     ap.add_argument("--stages", nargs="+", choices=STAGES, default=list(STAGES))
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--from-gemx", default=None, help="이미 있는 GEM-X npz로 후처리만")
@@ -116,7 +129,9 @@ def main():
     out = Path(a.out)
     if a.from_gemx:
         name = a.name or Path(a.from_gemx).stem
-        rep = __import__("postprocess").process(a.from_gemx, out, a.mediapipe, a.contact, a.fingers, name)
+        rep = __import__("postprocess").process(a.from_gemx, out, a.mediapipe, a.contact, a.fingers, name, a.skeletons)
+        if a.preview_video and not a.no_preview:
+            rep.update(make_preview(a.preview_video, a.from_gemx, out, name, None))
         print(json.dumps(rep, ensure_ascii=False, indent=1))
         return
     if not a.video:
@@ -162,13 +177,17 @@ def main():
         if not gx_npz.exists():
             raise SystemExit(f"GEM-X 결과가 없다: {gx_npz}")
         t0 = time.time()
-        rep = __import__("postprocess").process(gx_npz, out, mp_npz if mp_npz.exists() else None, a.contact, a.fingers, name)
+        rep = __import__("postprocess").process(gx_npz, out, mp_npz if mp_npz.exists() else None, a.contact, a.fingers, name, a.skeletons)
         if box_npz.exists() and select:
-            b = np.load(box_npz, allow_pickle=True)
-            rep["person_select"] = dict(selected_frames=int((b["source"] == 1).sum()), stitched_frames=int((b["source"] == 2).sum()),
-                                        interpolated_frames=int((b["source"] == 0).sum()))
-            json.dump(rep, open(out / f"{name}_report.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+            with np.load(box_npz, allow_pickle=True) as b:
+                rep["person_select"] = dict(selected_frames=int((b["source"] == 1).sum()), stitched_frames=int((b["source"] == 2).sum()),
+                                            interpolated_frames=int((b["source"] == 0).sum()))
         log["stages"]["post"] = dict(seconds=round(time.time() - t0, 1))
+        if not a.no_preview:
+            t0 = time.time()
+            rep.update(make_preview(video, gx_npz, out, name, box_npz if select else None))
+            log["stages"]["preview"] = dict(seconds=round(time.time() - t0, 1))
+        json.dump(rep, open(out / f"{name}_report.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
         print(f"[끝] {out / (name + '.bvh')}  디딤 왼 {rep['contact_ratio_left']:.0%} 오른 {rep['contact_ratio_right']:.0%}, "
               f"공중 {rep['air_frames']}프레임, BVH 왕복 오차 최대 {rep['bvh_roundtrip_err_max_mm']:.3f}mm", flush=True)
         for w in rep["warnings"]:
