@@ -3,7 +3,8 @@ GEM-X 결과 하나를 BVH와 관절 파일로 만드는 후처리 (mocap/run.py
 
 순서는 보고서 6장에서 고른 설정 그대로다 (docs/mocap_foot_slide2.md, scripts/s72_foot_slide2_posthoc.py의 C1F1).
   1. GEM-X 카메라 좌표·세계 좌표를 MediaPipe 33관절 자리로 바꾼다 (s28.soma_names_to_mp33).
-  2. 골반 높이 복원 + 공중 판정 규칙 c (s26.height_with_rule). 몸 전체를 수직으로 옮긴다.
+  2. 골반 높이 복원 + 공중 판정 규칙 c + 공중 구간 앞뒤 잇기 = s26.height_with_rule의 ce. 몸 전체를 수직으로 옮긴다.
+     (ce는 공중으로 들어가고 나오는 프레임에서 골반이 수십 cm 건너뛰던 것을 고친 것, results/capture/mocap_height_step.md)
   3. 디딤 판정. 기본 C1 = 3D 발 높이·속도 + MediaPipe 2D 발 속도 (s70_foot_contact.contact_c1, AIST++에서 고른 h 0.12, v 0.5, k 0.5).
      --contact c2 이면 GEM-X 접촉 확률 0.25 넘는 프레임 (gemx_batch.py --save-contact 로 저장한 값이 있을 때만).
   4. 디딘 발목이 수평으로 안 움직이게 몸 전체를 옮긴다 (s36.fix_trajectory, F1).
@@ -28,6 +29,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 C1 = dict(h=0.12, v=0.5, k=0.5)          # results/capture/foot_slide2_tune.json 의 c1 (AIST++ 처음 30 시퀀스에서 고름)
 C2_THRESHOLD = 0.25                     # docs/mocap_foot_slide2.md 사후 비교 C2
+HEIGHT_RULE = "ce"                      # s26.height_with_rule. 보고서 표 13·14와 s72 C1F1은 c (ce와 공중 프레임 높이만 다름)
 HIPS = (23, 24)
 
 
@@ -45,7 +47,7 @@ def contact_prob(z):
     return 1.0 / (1.0 + np.exp(-z["static_conf_logits"].astype(np.float64)))
 
 
-def solve(z, mp=None, contact="c1"):
+def solve(z, mp=None, contact="c1", height_rule=None):
     """GEM-X npz (np.load 결과) → 최종 세계 좌표와 중간값 dict. 파일을 쓰지 않는다 (시험용)."""
     import s22_hybrid as hy
     import s36_foot_slide as s36
@@ -60,7 +62,7 @@ def solve(z, mp=None, contact="c1"):
     W = soma_names_to_mp33(z["joints_global"], names, y_down=False).astype(np.float64)
     R = hy.world_to_cam_rot(W, C)
     img = project(C, z["K"])[..., :2].astype(np.float64)
-    h, ground, _ = height_with_rule(hy.to_npz_frame(W, R), img, fps, "c", W)
+    h, ground, _ = height_with_rule(hy.to_npz_frame(W, R), img, fps, height_rule or HEIGHT_RULE, W)
     base = hy.set_pelvis_height(W, h)
     static = fc.static_frames(R)
     prob = contact_prob(z)
@@ -114,7 +116,7 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
     if spread > 5 and "chunk_starts" not in z.files:
         warnings.append(f"뼈 길이가 프레임마다 {spread:.1f}mm까지 달라 BVH 오프셋(평균)과 차이가 있다")
     rep = dict(name=name, gemx=str(gemx_npz), mediapipe=str(mp_npz) if mp_npz else None, frames=int(len(root)), fps=s["fps"],
-               joints=len(names), fingers=fingers, contact_mode=contact,
+               joints=len(names), fingers=fingers, contact_mode=contact, height_rule=HEIGHT_RULE,
                contact_ratio_left=float(s["contact"][:, 0].mean()), contact_ratio_right=float(s["contact"][:, 1].mean()),
                air_frames=int(s["air"].sum()), static_camera_ratio=float(s["static"].mean()),
                height_shift_cm=[float(shift[:, 1].min() * 100), float(shift[:, 1].max() * 100)],

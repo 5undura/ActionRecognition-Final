@@ -1,9 +1,10 @@
 """mocap/ (영상 하나 → BVH) 시험. GPU·GEM-X 없이 돈다.
 
-  1. 후처리가 보고서에서 고른 설정(s72의 C1F1)과 같은 BVH를 쓰는지 (AIST++ 예시 하나, 바이트 단위)
+  1. 후처리가 보고서에서 고른 설정(s72의 C1F1)과 같은 BVH를 쓰는지 (AIST++ 예시 하나, 바이트 단위. 공중 프레임이 없는 시퀀스라 높이 규칙 c와 ce가 같다)
   2. --contact c2: GEM-X 접촉 값이 있으면 그것으로 판정하고, 없으면 멈추는지
   3. 프레임 고르기가 gemx_batch.rewrite_video와 같은지
   4. run.py 배관: 가짜 영상으로 MediaPipe 단계 → 미리 둔 GEM-X 결과로 후처리 단계 (사람이 없는 영상이라 MediaPipe 검출은 0)
+  5. 높이 규칙 ce: 공중 판정·닿은 프레임 높이는 c와 같고 공중 경계의 골반 단차가 작은지 (회오리 GEM-X 결과 하나)
 사용: python tests/test_mocap.py   (pytest가 있으면 python -m pytest tests 로도 된다)
 """
 import json
@@ -130,6 +131,24 @@ def load_gemx_batch():
     gb = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gb)
     return gb
+
+
+def test_height_rule_ce():
+    """높이 규칙 ce: 공중 판정과 닿은 프레임 높이는 c와 같고, 공중으로 들어가고 나오는 프레임의 골반 단차가 작다 (회오리 영상 하나)"""
+    z = load_npz(REPO / "data" / "gemx_out" / "train" / "tornado_kick" / "dJcLrZRc1Bc_115-150.0.npz")
+
+    class Z(dict):
+        files = property(lambda s: list(s.keys()))
+
+    z = Z(z)
+    assert pp.HEIGHT_RULE == "ce"
+    out = {r: pp.solve(z, None, "c1", r) for r in ("c", "ce")}
+    air = out["c"]["air"]
+    assert air.any() and (air == out["ce"]["air"]).all(), "공중 판정이 c와 다름"
+    assert np.abs(out["ce"]["base"][~air] - out["c"]["base"][~air]).max() < 1e-9, "닿은 프레임 높이가 c와 다름"
+    tr = np.where(np.diff(air.astype(int)) != 0)[0] + 1
+    step = {r: np.abs(np.diff((o["base"] - o["raw"])[:, list(pp.HIPS), 1].mean(1)))[tr - 1].max() for r, o in out.items()}
+    assert step["c"] > 0.2 and step["ce"] < 0.1, f"공중 경계 단차 c {step['c']:.3f}m, ce {step['ce']:.3f}m"
 
 
 def test_rotation_helpers():

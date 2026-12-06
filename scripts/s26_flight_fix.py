@@ -14,6 +14,11 @@ motion_post.py 는 고치지 않는다 (자매 저장소와 같은 파일). 여�
   b  물리 상한: 공중 구간(길이 T)에서 골반이 구간 앞뒤보다 g·T²/8 + 10cm 넘게 뜨거나 10cm 넘게 내려가면 닿음으로 바꿈
   c  3D도 떠야 함: 세계 좌표에서 가장 낮은 발 점이 구간 앞뒤보다 5cm 이상 올라갈 때만 공중
   ab a 다음 b.   N  공중 판정을 쓰지 않음 (낮은 발을 늘 바닥에. 참고용)
+  ce c 다음, 공중 구간의 2D-3D 기준을 구간 앞뒤로 잇기 (사후, results/capture/mocap_height_step.md, mocap/postprocess.py가 씀).
+     motion_post.height는 공중 프레임의 화면 높이에서 영상 전체 닿은 프레임의 2D-3D 차이(bias, 중앙값 하나)를 빼는데,
+     이 차이가 영상 안에서 10~30cm 출렁여서 공중으로 들어가고 나오는 프레임에서 골반이 수십 cm 건너뛰었다.
+     ce는 구간 [s, e]마다 bias 대신 s-1과 e+1(닿은 프레임)의 2D-3D 차이를 직선으로 이은 값을 뺀다 (edge_bias).
+     공중 판정과 닿은 프레임의 높이는 c와 같다. RULES에는 넣지 않았다 (이 파일의 평가 결과는 그대로).
 
 평가 (세 가지)
   1. 가라테 마커 정답 29개 (s27과 같은 설정)   2. AIST++ 30시퀀스 (s22의 Ga2 자리에 규칙을 끼움)   3. 정답 없는 발차기 영상 34개
@@ -58,8 +63,34 @@ def run_base(x, s, e):
     return np.mean([x[i] for i in (s - 1, e + 1) if 0 <= i < len(x)])
 
 
+def edge_bias(seq, img_s, contact, fps, ground_px):
+    """규칙 ce: motion_post.height와 같은 닿은 프레임 높이와 화면 높이를 쓰되, 공중 구간마다 2D-3D 기준을 구간 앞뒤 닿은 프레임 값의 직선으로.
+    반환: motion_post.height와 같은 (out, flights, mpp)"""
+    off = -seq[:, pp.FOOT, 1].min(1)                                   # 닿은 프레임: 가장 낮은 발을 y=0에 (motion_post.height와 같음)
+    leg_w = np.linalg.norm(seq[:, HIPS, :2] - seq[:, [pp.L_ANKLE, pp.R_ANKLE], :2], axis=2).mean(1)
+    leg_p = np.linalg.norm(img_s[:, HIPS] - img_s[:, [pp.L_ANKLE, pp.R_ANKLE]], axis=2).mean(1)
+    mpp = float(np.median(leg_w[contact] / leg_p[contact]))
+    h2d = (np.asarray(ground_px) - img_s[:, HIPS, 1].mean(1)) * mpp      # 화면으로 잰 엉덩이 높이
+    r = h2d - off                                                      # 프레임마다 2D-3D 차이 (닿은 프레임 값만 씀)
+    T = len(off)
+    flights = []
+    for s, e in pp.runs_of(~contact):
+        ends = [i for i in (s - 1, e + 1) if 0 <= i < T]
+        if not ends:                                                   # 전부 공중이면 기준이 없다 (닿은 프레임이 없어 mpp도 없음)
+            continue
+        off[s:e + 1] = h2d[s:e + 1] - np.interp(np.arange(s, e + 1), ends, r[ends])
+        n, base = e - s + 1, run_base(off, s, e)
+        t_air = (n + 1) / fps
+        flights.append(dict(start=int(s), end=int(e), frames=int(n), seconds=round(t_air, 3),
+                            peak_lift_m=round(float(off[s:e + 1].max() - base), 3),
+                            physics_peak_m=round(pp.G * t_air ** 2 / 8, 3), parabola_resid_cm=None))
+    out = seq.copy()
+    out[:, :, 1] += off[:, None]
+    return out, flights, mpp
+
+
 def height_with_rule(seq, img, fps, rule=PRIMARY, world=None):
-    """seq: 카메라 방향의 엉덩이 중심 3D (T,33,3), img: 화면 좌표 (T,33,2), world: (c)에서 쓰는 세계 좌표 (T,33,3)
+    """seq: 카메라 방향의 엉덩이 중심 3D (T,33,3), img: 화면 좌표 (T,33,2), world: (c, ce)에서 쓰는 세계 좌표 (T,33,3)
     반환: 프레임별 골반 높이 [m], 닿음 여부, 공중 구간 목록"""
     pp.CONTACT.update(window_s=3.0, fps=fps, tol=0.04)                # s22와 같은 설정 (실제 영상 모드, 바닥선 3초 창)
     img_s = pp.smooth(pp.hampel(img, floor=2.0)[0], fps)
@@ -72,11 +103,14 @@ def height_with_rule(seq, img, fps, rule=PRIMARY, world=None):
         for s, e in pp.runs_of(~contact):                             # 짧게 남은 공중은 잡음 (기존 규칙과 같은 0.15초)
             if e - s + 1 < max(3, int(round(0.15 * fps))):
                 contact[s:e + 1] = True
-    if rule == "c":
+    if rule in ("c", "ce"):
         low = world[:, pp.FOOT, 1].min(1)
         for s, e in pp.runs_of(~contact):
             if low[s:e + 1].max() - run_base(low, s, e) < RISE_3D:
                 contact[s:e + 1] = True
+    if rule == "ce":
+        out, flights, _ = edge_bias(seq, img_s, contact, fps, ground_px)
+        return out[:, HIPS, 1].mean(1), contact, flights
     out, flights, _ = pp.height(seq, img_s, contact, fps, ground_px)
     if rule in ("b", "ab"):
         for _ in range(10):                                           # 구간을 닿음으로 바꾸면 높이가 달라지므로 다시 계산
