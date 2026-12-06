@@ -4,7 +4,7 @@
 단계 (앞 단계 결과가 <out>/work 에 있으면 건너뛴다. --overwrite 로 다시)
   1. mediapipe : MediaPipe Pose로 2D 관절 (scripts/s16_gt_fetch_aist.extract, GEM-X와 같은 프레임 고르기: 45fps 이상이면 두 프레임마다 하나)
   2. track     : 사람 검출·추적 후 MediaPipe와 가장 많이 겹치는 사람을 고르고 빈 구간을 잇는다 (scripts/s60_person_track.py --rule mp --stitch)
-  3. gemx      : GEM-X로 SOMA 77관절 3D (colab/gemx_batch.py --boxes-from, --save-contact, 50초 넘으면 조각으로)
+  3. gemx      : GEM-X로 SOMA 77관절 3D (colab/gemx_batch.py --boxes-from, --save-contact, 50초 넘으면 조각으로 나누고 이어 맞추며 몸 크기는 첫 조각 값)
   4. post      : 높이 복원, 공중 판정, 디딤 판정, 발 미끄러짐 보정, BVH 쓰기 (mocap/postprocess.py)
 1~3은 GEM-X 가상환경(파이썬, PyTorch, CUDA)이 필요하고 GEM-X 저장소 폴더에서 돌린다. 4는 numpy만 있으면 된다.
 
@@ -47,6 +47,7 @@ sys.path.insert(0, str(HERE))
 
 STAGES = ("mediapipe", "track", "gemx", "post")
 CHUNK_SEC = 50          # GEM-X 한 번 한도 60초보다 짧게. 넘는 영상은 10초 이상 겹치는 조각으로
+SHARED_SHAPE = "S2"      # 조각마다 따로 나온 몸 모양·크기를 첫 조각 값으로 (results/capture/mocap_shared_shape.md)
 TRACK_PREFETCH = 4      # s60 --prefetch: 프레임 읽기·검출 전처리를 다른 스레드에서 4장 앞서 (결과는 같다)
 
 
@@ -167,7 +168,7 @@ def main():
         need_gemx(a)
         place_video(video, vdir)
         cmd = [a.gemx_python, REPO / "colab" / "gemx_batch.py", "--videos", vdir, "--out", gx_dir, "--work", work / "tmp_gemx",
-               "--chunk-sec", CHUNK_SEC, "--align-chunks", "--save-contact", *ov]
+               "--chunk-sec", CHUNK_SEC, "--align-chunks", "--shared-shape", SHARED_SHAPE, "--save-contact", *ov]
         if select:
             if not box_npz.exists():
                 raise SystemExit("사람 상자가 없다 (--stages track 또는 --no-select)")

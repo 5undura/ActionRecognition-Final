@@ -121,8 +121,12 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
     hor = np.linalg.norm(shift[:, [0, 2]] - shift[0, [0, 2]], axis=1)
     warnings = []
     if "chunk_starts" in z.files:
-        warnings.append(f"60초 넘는 영상이라 GEM-X를 조각 {len(z['chunk_starts'])}개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, "
-                        f"조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 {spread:.1f}mm, 관절 위치는 최대 {err.max():.1f}mm 다를 수 있다")
+        if "shared_shape" in z.files:                                 # gemx_batch.py --shared-shape: 모든 조각이 같은 몸 크기
+            warnings.append(f"60초 넘는 영상이라 GEM-X를 조각 {len(z['chunk_starts'])}개로 나눠 돌렸다. 몸 크기는 조각마다 따로 추정하지 않고 "
+                            f"하나로 정했다({z['shared_shape']}). 조각 경계에서 자세가 조금 바뀔 수 있다")
+        else:
+            warnings.append(f"60초 넘는 영상이라 GEM-X를 조각 {len(z['chunk_starts'])}개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, "
+                            f"조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 {spread:.1f}mm, 관절 위치는 최대 {err.max():.1f}mm 다를 수 있다")
     if mp is None and contact == "c1":
         warnings.append("MediaPipe 2D가 없어 C1을 3D 높이·속도만으로 판정했다 (k 없음)")
     if spread > 5 and "chunk_starts" not in z.files:
