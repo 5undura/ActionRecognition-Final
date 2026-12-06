@@ -39,11 +39,17 @@ GEM-X(motion-video)는 사람 상자를 자기 YOLOX 검출기와 ByteTrack으�
   --mp dir --mp-dir <폴더> : <폴더>/<영상 상대 경로>.npz 의 MediaPipe (mocap/run.py가 쓴다. src_frames가 있으면 그것으로 맞춤)
   --area-out <폴더> : 같은 검출·추적에서 GEM-X 기본 규칙(area, 잇기 없음) 상자도 이 폴더에 저장한다 (검출을 두 번 하지 않으려고)
   --check-gemx : --rule area 일 때 GEM-X의 detect_track이 같은 프레임에서 고른 상자와 같은지 확인해 csv에 적는다
+빠르게 돌리기 (docs/mocap_person_speed.md, 기본값은 예전과 같다)
+  --providers cuda : 같은 ONNX 검출기를 onnxruntime CUDAExecutionProvider로 연다 (기본 cpu). onnxruntime-gpu가 필요하다.
+                     torch cu128과 같은 CUDA 12 빌드(onnxruntime-gpu 1.23.2)로 시험했다. 최신 1.32는 CUDA 13이 필요해 켜지지 않았다.
+  --prefetch K     : 프레임 읽기와 검출 전처리를 별도 스레드에서 K장 앞서 해 둔다 (기본 0 = 끔). 계산은 같아서 결과가 같다.
 """
 import argparse
 import csv
 import importlib.util
+import queue
 import shutil
+import threading
 import time
 from pathlib import Path
 
@@ -213,16 +219,56 @@ def clip_frames(clip, work, n):
     return VideoFrames(clip), "rewritten"
 
 
-def detect_track_all(frames, detector):
+def detect_track_all(frames, detector, prefetch=0):
+    """프레임마다 YOLOX 검출 → ByteTracker. prefetch > 0이면 읽기와 전처리를 다른 스레드에서 미리 한다.
+    YOLOXONNX.detect와 같은 순서(_preprocess → float32 NCHW → sess.run → _postprocess)로 계산하므로 결과가 같다."""
     from gem.common.detectors.bytetrack import ByteTracker
     tracker = ByteTracker()
     per_frame = []
-    for i in range(len(frames)):
-        boxes, scores = detector.detect(frames[i][..., ::-1].copy())
+
+    def track(boxes, scores):
         boxes = np.asarray(boxes, np.float32).reshape(-1, 4)
         scores = np.asarray(scores, np.float32)
         ok = (boxes[:, 2:] >= boxes[:, :2]).all(-1)
         per_frame.append(tracker.update(boxes[ok], scores[ok]))
+
+    if prefetch <= 0:
+        for i in range(len(frames)):
+            track(*detector.detect(frames[i][..., ::-1].copy()))
+        return per_frame
+
+    q = queue.Queue(maxsize=prefetch)
+    stop = threading.Event()
+
+    def reader():
+        try:
+            for i in range(len(frames)):
+                padded, ratio = detector._preprocess(frames[i][..., ::-1].copy())
+                item = (padded.transpose(2, 0, 1)[None].astype(np.float32), ratio)
+                while not stop.is_set():
+                    try:
+                        q.put(item, timeout=0.5)
+                        break
+                    except queue.Full:
+                        continue
+                if stop.is_set():
+                    return
+        except BaseException as e:              # 읽기 오류는 주 스레드에서 다시 낸다
+            q.put(e)
+
+    th = threading.Thread(target=reader, daemon=True)
+    th.start()
+    name = detector.sess.get_inputs()[0].name
+    try:
+        for _ in range(len(frames)):
+            item = q.get()
+            if isinstance(item, BaseException):
+                raise item
+            inp, ratio = item
+            track(*detector._postprocess(detector.sess.run(None, {name: inp})[0], ratio))
+    finally:
+        stop.set()
+        th.join()
     return per_frame
 
 
@@ -253,7 +299,12 @@ def main():
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--check-gemx", action="store_true")
     ap.add_argument("--area-out", default=None)
+    ap.add_argument("--providers", default="cpu", help="cpu (기본, 예전과 같음) 또는 cuda / cuda:N")
+    ap.add_argument("--prefetch", type=int, default=0, help="읽기·전처리를 미리 할 프레임 수 (0 = 끔, 예전과 같음)")
     a = ap.parse_args()
+
+    if a.providers != "cpu":
+        import torch  # noqa: F401  onnxruntime-gpu가 torch에 든 CUDA 12·cuDNN 9 DLL을 쓰도록 먼저 불러 둔다
 
     from gem.common.detectors.yolox import YOLOXONNX
     gb = load_gemx_batch()
@@ -266,19 +317,21 @@ def main():
     log_path = out / "person_track.csv"
     cols = ["video", "frames", "frame_source", "n_tracks", "area_tid", "sel_tid", "changed", "sel_ratio", "area_ratio",
             "sel_frames", "stitched_frames", "stitched", "rejected", "interp_frames", "mp_frames", "detect_sec", "detector", "rule",
-            "gemx_check_max_px"]
+            "gemx_check_max_px", "providers", "prefetch", "video_sec"]
     new = not log_path.exists()
     fh = open(log_path, "a", newline="", encoding="utf-8")
     w = csv.DictWriter(fh, fieldnames=cols)
     if new:
         w.writeheader()
-    detector = YOLOXONNX(a.detector)
+    detector = YOLOXONNX(a.detector, device=a.providers)
+    print(f"검출기 {Path(a.detector).name}: {detector.execution_providers[0]}, prefetch {a.prefetch}", flush=True)
     for v in vids:
         rel = v.relative_to(vroot)
         dst = out / rel.with_suffix(".npz")
         if dst.exists() and not a.overwrite:
             print(f"[skip] {rel}")
             continue
+        t_video = time.time()
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
         clip = work / "clip.mp4"
@@ -290,7 +343,7 @@ def main():
         if len(frames) != T:
             raise SystemExit(f"{rel}: 프레임 {len(frames)}개, 다시 쓴 영상 {T}개")
         t0 = time.time()
-        per_frame = detect_track_all(frames, detector)
+        per_frame = detect_track_all(frames, detector, a.prefetch)
         sec = time.time() - t0
         if not any(per_frame):
             print(f"[실패] {rel}: 사람 트랙 없음")
@@ -325,7 +378,8 @@ def main():
                    rejected=";".join(f"{k}:{a0}-{b0}:{n}:{r}" for k, a0, b0, n, r in lg["rejected"]),
                    interp_frames=int((source == 0).sum()), mp_frames=int((np.abs(mp2d).sum((1, 2)) > 0).sum()),
                    detect_sec=round(sec, 1), detector=Path(a.detector).name, rule=a.rule + ("+stitch" if a.stitch else ""),
-                   gemx_check_max_px=check)
+                   gemx_check_max_px=check, providers=detector.execution_providers[0], prefetch=a.prefetch,
+                   video_sec=round(time.time() - t_video, 1))
         w.writerow(row)
         fh.flush()
         print(f"[ok] {rel}: {T}f, 트랙 {len(tracks)}개, area {area_tid} → 고른 {sel}, 이음 {row['stitched_frames']}f, "

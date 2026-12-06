@@ -101,6 +101,43 @@ def test_gaps_of():
     assert pt.gaps_of(np.array([0, 1, 1, 0, 0, 1, 0], bool)) == [(0, 0), (3, 4), (6, 6)]
 
 
+def test_prefetch_same_as_plain():
+    # --prefetch 는 읽기·전처리를 다른 스레드에서 할 뿐, 검출·추적 결과는 prefetch 0과 같아야 한다 (GEM-X의 ByteTracker가 필요, gemx_env)
+    try:
+        import gem.common.detectors.bytetrack  # noqa: F401
+    except ImportError:
+        print("  (gem 없음, 건너뜀)")
+        return
+
+    class Sess:                                  # 입력 화소 평균으로 상자 하나를 만드는 가짜 ONNX 세션
+        def get_inputs(self):
+            return [type("I", (), {"name": "images"})()]
+
+        def run(self, _, feed):
+            m = float(feed["images"].mean())
+            return [np.array([[m, 50.0, m + 40.0, 150.0, 0.9]], np.float32)]
+
+    class Det:
+        sess = Sess()
+
+        def _preprocess(self, img):
+            return img.astype(np.float32), 1.0
+
+        def _postprocess(self, out, ratio):
+            return out[:, :4] / ratio, out[:, 4]
+
+        def detect(self, img):
+            p, r = self._preprocess(img)
+            return self._postprocess(self.sess.run(None, {"images": p.transpose(2, 0, 1)[None]})[0], r)
+
+    frames = [np.full((32, 32, 3), 10 + 3 * i, np.uint8) for i in range(T)]
+    a, b = pt.detect_track_all(frames, Det(), 0), pt.detect_track_all(frames, Det(), 3)
+    assert len(a) == len(b) == T
+    for x, y in zip(a, b):
+        assert [t for _, t, _ in x] == [t for _, t, _ in y]
+        assert all(np.allclose(bx, by) for (bx, _, _), (by, _, _) in zip(x, y))
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in sorted(globals().items()):

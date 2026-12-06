@@ -19,6 +19,10 @@
   --no-select      사람 고르기를 건너뛰고 GEM-X 기본 검출·고르기를 쓴다 (한 사람만 나오는 영상)
   --fingers        BVH에 손가락 관절도 넣는다 (기본은 뺀다. GEM-X 몸 모델의 손가락은 거의 움직이지 않는다)
   --stages         일부 단계만, 예: --stages mediapipe track
+  --track-python   사람 고르기(s60)에 쓸 python (기본: --gemx-python). s60은 검출기를 GPU(onnxruntime CUDAExecutionProvider)로
+                   돌리므로 onnxruntime-gpu(CUDA 12 빌드, 1.23.x)가 깔린 환경이어야 한다. gemx_env에는 CPU 빌드만 있어서
+                   그 위에 onnxruntime-gpu를 얹은 환경(예: C:/3DMoCap/gemx_ort_env)을 쓴다 (docs/mocap_person_speed.md)
+  --track-providers cpu  s60 검출을 예전처럼 CPU로 (onnxruntime-gpu가 없을 때. 약 10배 느리다)
 결과: <out>/<이름>.bvh, <이름>_joints.npz, <이름>_report.json (mocap/postprocess.py 설명 참고)
 라이선스: MediaPipe(Apache-2.0), GEM-X 코드(Apache-2.0)·가중치(NVIDIA Open Model License, SAM License), COCO YOLOX(Apache-2.0),
   SOMA-X(Apache-2.0). GVHMR·SMPL은 쓰지 않는다. 자세한 것은 THIRD_PARTY_LICENSES.md.
@@ -41,6 +45,7 @@ sys.path.insert(0, str(HERE))
 
 STAGES = ("mediapipe", "track", "gemx", "post")
 CHUNK_SEC = 50          # GEM-X 한 번 한도 60초보다 짧게. 넘는 영상은 10초 이상 겹치는 조각으로
+TRACK_PREFETCH = 4      # s60 --prefetch: 프레임 읽기·검출 전처리를 다른 스레드에서 4장 앞서 (결과는 같다)
 
 
 def frame_step(fps):
@@ -74,11 +79,11 @@ def place_video(video, folder):
     return dst
 
 
-def call(cmd, cwd):
+def call(cmd, cwd, extra_path=()):
     print("[run] " + " ".join(str(c) for c in cmd), flush=True)
     t0 = time.time()
     env = dict(os.environ)                     # 가상환경을 활성화한 것처럼 그 python 폴더를 PATH 앞에 (GEM-X가 부르는 ffmpeg가 거기 있을 수 있다)
-    env["PATH"] = str(Path(cmd[0]).parent) + os.pathsep + env.get("PATH", "")
+    env["PATH"] = os.pathsep.join([str(Path(cmd[0]).parent), *map(str, extra_path), env.get("PATH", "")])
     subprocess.run([str(c) for c in cmd], cwd=cwd, check=True, env=env)
     return round(time.time() - t0, 1)
 
@@ -96,6 +101,8 @@ def main():
     ap.add_argument("--name", default=None, help="결과 파일 이름 (기본: 영상 이름)")
     ap.add_argument("--gemx-dir", default=None)
     ap.add_argument("--gemx-python", default=None)
+    ap.add_argument("--track-python", default=None, help="s60용 python (기본: --gemx-python, onnxruntime-gpu 필요)")
+    ap.add_argument("--track-providers", default="cuda", help="s60 검출기 provider: cuda (기본) 또는 cpu")
     ap.add_argument("--detector", default=None, help="사람 검출 YOLOX ONNX (COCO 학습본 권장, --no-select 면 필요 없음)")
     ap.add_argument("--no-select", action="store_true")
     ap.add_argument("--contact", choices=["c1", "c2"], default="c1")
@@ -135,10 +142,12 @@ def main():
         if not mp_npz.exists():
             raise SystemExit("사람 고르기에는 MediaPipe 결과가 먼저 필요하다 (--stages mediapipe)")
         place_video(video, vdir)
-        sec = call([a.gemx_python, REPO / "scripts" / "s60_person_track.py", "--videos", vdir, "--out", box_dir, "--mp", "dir",
-                    "--mp-dir", mp_dir, "--detector", Path(a.detector).resolve(), "--rule", "mp", "--stitch", "--work", work / "tmp_track", *ov],
-                   a.gemx_dir)
-        log["stages"]["track"] = dict(seconds=sec)
+        # 검출을 GPU로, 읽기·전처리를 미리 (docs/mocap_person_speed.md: 고른 트랙·이은 트랙은 CPU와 같고 약 10배 빠르다)
+        speed = ["--providers", a.track_providers] + (["--prefetch", str(TRACK_PREFETCH)] if a.track_providers != "cpu" else [])
+        sec = call([a.track_python or a.gemx_python, REPO / "scripts" / "s60_person_track.py", "--videos", vdir, "--out", box_dir, "--mp", "dir",
+                    "--mp-dir", mp_dir, "--detector", Path(a.detector).resolve(), "--rule", "mp", "--stitch", "--work", work / "tmp_track",
+                    *speed, *ov], a.gemx_dir, extra_path=[Path(a.gemx_python).parent])   # ffmpeg는 GEM-X 환경 쪽에 있을 수 있다
+        log["stages"]["track"] = dict(seconds=sec, providers=a.track_providers)
     if "gemx" in a.stages and (a.overwrite or not gx_npz.exists()):
         need_gemx(a)
         place_video(video, vdir)
