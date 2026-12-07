@@ -145,3 +145,11 @@ P1~P4 는 모두 몸 전체를 수평으로 옮겨 경로를 고쳤다. 몸 전�
 - 판정 세트는 8절, 9절, C3 에서 이미 쓴 세트다(경로 판정으로는 세 번째). P5 는 앞 결과를 보고 만든 방법이므로 결과를 적을 때 밝힌다. 통과하지 못하면 τ·blend 를 바꿔 다시 판정하지 않는다.
 - 통과하면 postprocess.PATH_MODE = "p5", PATH_TAU, PATH_P5_BLEND 를 고른 값으로 둔다(고정 카메라가 아니면 P0). 못 넘으면 PATH_P5_BLEND 만 채우고 옵션으로 둔다.
 - 실행: python scripts/s85_drift_eval.py p5 --work <작업 폴더> --gemx-taichi <태극권 GEM-X 폴더>. 결과는 mocap_drift.json 의 p5 항목, results/capture/mocap_drift.md 의 P5 절.
+
+### 10.5 결과
+
+자세한 숫자는 results/capture/mocap_drift.md 의 P5 절에 있다.
+
+- 조정 세트에서 τ=2초, blend=0.1초를 골랐다((가) 37.1 → 11.47cm, 발 미끄러짐 차이 −0.17cm/s, MPJPE 차이 +0.75mm).
+- 판정은 통과하지 못했다. 긴 7 (가)는 78.4 → 27.2cm 로 지금까지 가장 많이 줄었지만, 발 미끄러짐 구간 상한이 네 세트 모두 +1 을 넘었고(긴 7 +5.52, 새 30 +2.07, 점프 20 +2.31, MADS +1.17), MPJPE 구간 상한도 모두 +2mm 를 넘었으며(AIST++ +3.1~+3.8, MADS +17.8), MADS (가) 상한이 +5.91 이었다.
+- 10.4절대로 PATH_P5_BLEND 만 0.1 로 채우고 PATH_MODE 는 p0 로 두었다. τ·blend 를 바꿔 다시 판정하지 않았다.

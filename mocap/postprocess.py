@@ -40,7 +40,7 @@ PATH_MODE = "p0"                        # 골반 수평 경로 (docs/mocap_drift
 PATH_TAU = 2.0                          # P2 차단 주기 τ [초], 조정 세트에서 고른 값 (results/capture/mocap_drift.md). 기본 p0 에서는 안 쓴다
 PATH_EPS = 0.0                          # P4 디딘 프레임 몫 ε (docs/mocap_drift.md 9절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P4)
 PATH_P4_DILATE = 2                      # P4: 디딤 판정 앞뒤로 이만큼 프레임을 디딘 것으로 넓힌다 (놓친 디딤 보호, 미리 정한 값)
-PATH_P5_BLEND = None                    # P5 디딤이 끝난 뒤 다리 보정을 0 으로 돌리는 시간 [초] (docs/mocap_drift.md 10절), 조정 세트에서 고를 값
+PATH_P5_BLEND = 0.1                     # P5 디딤이 끝난 뒤 다리 보정을 0 으로 돌리는 시간 [초] (docs/mocap_drift.md 10절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P5)
 PATH_MIN_STATIC = 0.9                   # 배경 움직임 고정 판정 비율이 이보다 낮으면 P0
 PATH_GATE_THR = 6.42                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap_drift.md 7.1)
 
