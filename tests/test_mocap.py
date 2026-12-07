@@ -383,6 +383,12 @@ def test_post_bg_option():
     assert pp.solve(z, mp, cam_contact="m1", cam_thr=3.0)["cam_contact"] == "m0"
     moving = dict(bg, bg_shift_pct=np.full(T, 100.0))
     assert not pp.solve(z, mp, bg=moving, cam_contact="m3")["static"].any(), "m3 기본 문턱(CAM_THR)을 쓰지 않음"
+    with tempfile.TemporaryDirectory() as d:                        # process: 배경 파일 + 기본 뼈대(mixamo)에서 경로 경고가 없어야 한다
+        np.savez(Path(d) / "bg.npz", **bg)                          # (예전에 뼈대 반복문 변수가 path 인자를 덮어써 멈췄다)
+        rep = pp.process(GEMX, Path(d) / "out", MP, bg_npz=Path(d) / "bg.npz")
+        assert rep["path"] == "p0" and not any("골반 경로" in w for w in rep["warnings"]), rep["warnings"]
+        rep = pp.process(GEMX, Path(d) / "out", MP, bg_npz=Path(d) / "bg.npz", path="p1")
+        assert rep["path"] == "p1" and rep["path_static_ratio"] == 1.0
 
 
 def test_run_bg_stage():

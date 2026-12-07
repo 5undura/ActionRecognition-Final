@@ -106,6 +106,7 @@
 
 - results/bvh/mocap_cli/RlxAAeqyAmA_38-52.0.bvh, RlxAAeqyAmA_38-52.0_report.json (영상 2, 기본 설정. 보고 파일의 경로는 work/ 아래 상대 경로로 바꿨다)
 - 이 파일과 mocap_cli_check.json
+- 2026-12-07: 예시 BVH 두 개(RlxAAeqyAmA_38-52.0, D01r29wCzwI_265-355.0)를 그날 run.py 기본 설정(높이 규칙 ce, --shared-shape S2, --align-chunks, 배경 움직임 단계, m0·p0)으로 다시 만들었다. 위 표의 숫자는 처음 확인 때 것이다. 이때 postprocess.process 의 뼈대 반복문 변수가 경로 인자 path 를 덮어써 배경 파일이 있으면 멈추는 문제를 찾아 고쳤다(tests/test_mocap.py test_post_bg_option 에 추가)
 
 ## 남은 것
 

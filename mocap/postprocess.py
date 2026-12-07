@@ -228,11 +228,11 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
     for kind in skeletons:                                            # 캐릭터에 입히기 쉬운 뼈대 (mocap/retarget.py)
         from retarget import SKELETONS, reduce_skeleton
         rn, rp, rR, ro, keep = reduce_skeleton(names, par, Rl, offsets, SKELETONS[kind])
-        path = out_dir / f"{name}_{kind}.bvh"
-        write_bvh(path, rn, rp, rR, ro, root + shift, int(z["step"]) / float(z["src_fps"]))
-        e = np.linalg.norm(fk_from_bvh(path, rn) - joints[:, keep], axis=2) * 1000
+        kpath = out_dir / f"{name}_{kind}.bvh"                         # path(골반 경로 인자)와 이름이 겹치지 않게
+        write_bvh(kpath, rn, rp, rR, ro, root + shift, int(z["step"]) / float(z["src_fps"]))
+        e = np.linalg.norm(fk_from_bvh(kpath, rn) - joints[:, keep], axis=2) * 1000
         worst = int(e.max(0).argmax())
-        extra[kind] = dict(bvh=path.name, joints=len(rn), roundtrip_err_mean_mm=float(e.mean()), roundtrip_err_max_mm=float(e.max()),
+        extra[kind] = dict(bvh=kpath.name, joints=len(rn), roundtrip_err_mean_mm=float(e.mean()), roundtrip_err_max_mm=float(e.max()),
                            worst_joint=rn[worst])
     save = dict(world_mp33=s["world"].astype(np.float32), joints_soma=joints.astype(np.float32), joint_names=np.asarray(names),
                 contact=s["contact"], air=s["air"], root_shift=shift.astype(np.float32), src_frames=z["src_frames"], fps=s["fps"])

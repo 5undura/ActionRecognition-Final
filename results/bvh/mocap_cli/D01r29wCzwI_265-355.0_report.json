@@ -1,35 +1,55 @@
 {
  "name": "D01r29wCzwI_265-355.0",
- "gemx": "work/gemx/D01r29wCzwI_265-355.0.npz",
- "mediapipe": "work/mediapipe/D01r29wCzwI_265-355.0.npz",
+ "gemx": "work/cli_out/D01r29wCzwI_265-355.0/work/gemx/D01r29wCzwI_265-355.0.npz",
+ "mediapipe": "work/cli_out/D01r29wCzwI_265-355.0/work/mediapipe/D01r29wCzwI_265-355.0.npz",
  "frames": 2697,
  "fps": 29.97,
  "joints": 29,
  "fingers": false,
  "contact_mode": "c1",
- "contact_ratio_left": 0.8813496477567668,
- "contact_ratio_right": 0.8932146829810901,
+ "height_rule": "ce",
+ "contact_ratio_left": 0.8780126065999259,
+ "contact_ratio_right": 0.8902484241750093,
  "air_frames": 0,
  "static_camera_ratio": 1.0,
+ "cam_contact": "m0",
+ "path": "p0",
+ "path_static_ratio": null,
+ "static_camera_ratio_bg": 1.0,
+ "static_cue_ratio": 1.0,
+ "bg_shift_pct_median": 0.004902134991691559,
  "height_shift_cm": [
-  -26.32202397609913,
-  95.6013043280167
+  -26.92346269564805,
+  95.6286245738373
  ],
- "horizontal_shift_max_cm": 256.7913837384519,
- "offset_spread_mm": 1.6057150048555495,
+ "horizontal_shift_max_cm": 267.74242013477755,
+ "offset_spread_mm": 0.0004359935788974258,
  "bvh": "D01r29wCzwI_265-355.0.bvh",
- "bvh_kb": 1872.6,
- "bvh_roundtrip_err_mean_mm": 0.9241693867541906,
- "bvh_roundtrip_err_max_mm": 2.350435361671602,
+ "bvh_kb": 1871.9,
+ "bvh_roundtrip_err_mean_mm": 0.0007550628461898308,
+ "bvh_roundtrip_err_max_mm": 0.0035498181290653757,
  "has_gemx_contact": true,
+ "skeletons": {
+  "mixamo": {
+   "bvh": "D01r29wCzwI_265-355.0_mixamo.bvh",
+   "joints": 25,
+   "roundtrip_err_mean_mm": 1.6392662753527694,
+   "roundtrip_err_max_mm": 38.33599603019974,
+   "worst_joint": "HeadTop_End"
+  }
+ },
  "warnings": [
-  "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, 조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 1.6mm, 관절 위치는 최대 2.4mm 다를 수 있다"
+  "60초 넘는 영상이라 GEM-X를 조각 2개로 나눠 돌렸다. 몸 크기는 조각마다 따로 추정하지 않고 하나로 정했다(S2). 조각 경계에서 자세가 조금 바뀔 수 있다"
  ],
- "boxes_from": "work/boxes/D01r29wCzwI_265-355.0.npz",
+ "boxes_from": "work/cli_out/D01r29wCzwI_265-355.0/work/boxes/D01r29wCzwI_265-355.0.npz",
  "filled_frames": 0,
+ "camera_mode": "static",
  "person_select": {
   "selected_frames": 2697,
   "stitched_frames": 0,
   "interpolated_frames": 0
- }
+ },
+ "preview": "D01r29wCzwI_265-355.0_preview.mp4",
+ "preview_frames": 2697,
+ "gemx_frames": 2697
 }

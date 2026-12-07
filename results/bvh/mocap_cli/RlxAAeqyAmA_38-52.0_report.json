@@ -1,33 +1,53 @@
 {
  "name": "RlxAAeqyAmA_38-52.0",
- "gemx": "work/gemx/RlxAAeqyAmA_38-52.0.npz",
- "mediapipe": "work/mediapipe/RlxAAeqyAmA_38-52.0.npz",
+ "gemx": "work/cli_out/RlxAAeqyAmA_38-52.0/work/gemx/RlxAAeqyAmA_38-52.0.npz",
+ "mediapipe": "work/cli_out/RlxAAeqyAmA_38-52.0/work/mediapipe/RlxAAeqyAmA_38-52.0.npz",
  "frames": 420,
  "fps": 29.97,
  "joints": 29,
  "fingers": false,
  "contact_mode": "c1",
- "contact_ratio_left": 0.47619047619047616,
- "contact_ratio_right": 0.7357142857142858,
+ "height_rule": "ce",
+ "contact_ratio_left": 0.36428571428571427,
+ "contact_ratio_right": 0.6261904761904762,
  "air_frames": 15,
  "static_camera_ratio": 0.9952380952380953,
+ "cam_contact": "m0",
+ "path": "p0",
+ "path_static_ratio": null,
+ "static_camera_ratio_bg": 1.0,
+ "static_cue_ratio": 0.9952380952380953,
+ "bg_shift_pct_median": 0.21944857539561297,
  "height_shift_cm": [
-  29.835494087450343,
-  101.63076610014198
+  28.07357320322429,
+  91.04708949551133
  ],
- "horizontal_shift_max_cm": 31.74016151169542,
- "offset_spread_mm": 0.00033520924645491615,
+ "horizontal_shift_max_cm": 21.845125481113577,
+ "offset_spread_mm": 0.0003037480107027331,
  "bvh": "RlxAAeqyAmA_38-52.0.bvh",
- "bvh_kb": 298.4,
- "bvh_roundtrip_err_mean_mm": 0.0007384248414659083,
- "bvh_roundtrip_err_max_mm": 0.002820130391477271,
+ "bvh_kb": 298.6,
+ "bvh_roundtrip_err_mean_mm": 0.000752118453089898,
+ "bvh_roundtrip_err_max_mm": 0.002735108289348913,
  "has_gemx_contact": true,
+ "skeletons": {
+  "mixamo": {
+   "bvh": "RlxAAeqyAmA_38-52.0_mixamo.bvh",
+   "joints": 25,
+   "roundtrip_err_mean_mm": 1.353062416434785,
+   "roundtrip_err_max_mm": 26.577203581951657,
+   "worst_joint": "HeadTop_End"
+  }
+ },
  "warnings": [],
- "boxes_from": "work/boxes/RlxAAeqyAmA_38-52.0.npz",
+ "boxes_from": "work/cli_out/RlxAAeqyAmA_38-52.0/work/boxes/RlxAAeqyAmA_38-52.0.npz",
  "filled_frames": 53,
+ "camera_mode": "static",
  "person_select": {
   "selected_frames": 254,
   "stitched_frames": 113,
   "interpolated_frames": 53
- }
+ },
+ "preview": "RlxAAeqyAmA_38-52.0_preview.mp4",
+ "preview_frames": 420,
+ "gemx_frames": 420
 }
