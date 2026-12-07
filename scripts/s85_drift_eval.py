@@ -10,6 +10,7 @@ stage0: 지금 파이프라인(mocap/postprocess.solve, 규칙 ce, C1F1)의 골�
     depth_rmse, lateral_rmse  (가)의 남은 오차를 정답 카메라 광축의 수평 방향(깊이)과 그에 수직인 방향(옆)으로 나눈 RMSE [cm]
 출력: results/capture/mocap_drift.json (stage0 항목)
 사용: python s85_drift_eval.py stage0
+p4: P4 (9절) ε 조정과 판정. python s85_drift_eval.py p4 --work C:/3DMoCap/cam_work --gemx-taichi <태극권 GEM-X 폴더>
 """
 import argparse
 import json
@@ -109,6 +110,11 @@ def stage0_seq(set_name, seq):
 
 
 TAUS = [0.5, 1, 2, 3, 5, 10, 20]
+EPS = [0.0, 0.1, 0.25, 0.5, 1.0]                 # P4 ε 후보 (docs/mocap_drift.md 9절)
+
+
+def vkey(p, tau, eps=None):
+    return f"{p}@{tau}" if eps is None else f"{p}@{tau}@{eps}"
 BG_DIR = {"aist": "tune_static", "aist_new": "judge_static", "aist_jump": "jump_static"}
 KEYS = ["traj_rmse", "depth_rmse", "lateral_rmse", "drift_10s", "drift_20s", "drift_30s", "drift_end", "foot_slide", "height_rmse", "mpjpe"]
 
@@ -136,8 +142,9 @@ def eval_seq(set_name, seq, variants, work):
     fps = d["fps"]
     g_cam = ev.centered((d["gt"][gi[keep]] @ d["R"].T + d["t"]) * np.array([1.0, -1.0, 1.0]) / 100.0)
     out = dict(has_bg=bg is not None)
-    for p, tau in variants:
-        s = postprocess.solve(zz, mp, "c1", bg=bg, path=p, path_tau=tau)
+    for v in variants:
+        p, tau, eps = (tuple(v) + (None,))[:3]
+        s = postprocess.solve(zz, mp, "c1", bg=bg, path=p, path_tau=tau, path_eps=eps)
         Wk = s["world"][pos][keep]
         est = Wk[:, list(hy.HIPS)].mean(1)[:, [0, 2]]
         r = path_metrics(est, gt_path, det, time, depth)
@@ -148,7 +155,7 @@ def eval_seq(set_name, seq, variants, work):
         pq = ev.centered(hy.to_npz_frame(Wk, R)[:, ev.COCO2MP])
         r["mpjpe"] = float(np.linalg.norm(pq[:, ev.BODY] - g_cam[:, ev.BODY], axis=2).mean(1)[det].mean() * 1000)
         r.update(path_used=s["path"], path_static_ratio=s["path_static_ratio"], contact_ratio=float(s["contact"].mean()))
-        out[f"{p}@{tau}"] = r
+        out[vkey(p, tau, eps)] = r
     return out
 
 
@@ -185,7 +192,7 @@ def summarize(rows, chosen):
         for k in KEYS:
             vals = [x for x in col(rows, vk, k).values() if x is not None]
             o["means"][v][k] = float(np.mean(vals)) if vals else None
-        o["path_used"][v] = {u: sum(1 for r in rows.values() if r[vk]["path_used"] == u) for u in ("p0", "p1", "p2", "p3")}
+        o["path_used"][v] = {u: sum(1 for r in rows.values() if r[vk]["path_used"] == u) for u in ("p0", "p1", "p2", "p3", "p4")}
         if v != "p0":
             o["minus_p0"][v] = {k: ev.paired(col(rows, chosen["p0"], k), col(rows, vk, k)) for k in KEYS}
     return o
@@ -312,8 +319,9 @@ def mads_seq(name, gemx_npz, bg_npz, variants):
     Call = soma_names_to_mp33(zz["joints_incam"], zz["joint_names"], y_down=True).astype(np.float64)
     out = dict(has_bg=bg is not None, chunks=int(len(zz["chunk_starts"])) if "chunk_starts" in zz.files else 0)
     pt = np.where(pos[t] >= 0, pos[t], 0)
-    for p, tau in variants:
-        s = postprocess.solve(zz, mp, "c1", bg=bg, path=p, path_tau=tau)
+    for v in variants:
+        p, tau, eps = (tuple(v) + (None,))[:3]
+        s = postprocess.solve(zz, mp, "c1", bg=bg, path=p, path_tau=tau, path_eps=eps)
         Wk = s["world"][pt]
         est = Wk[:, list(hy.HIPS)].mean(1)[:, [0, 2]]
         r = path_metrics(est, gt_path, m, t / fps, R0[2, [0, 2]])
@@ -323,7 +331,7 @@ def mads_seq(name, gemx_npz, bg_npz, variants):
         pq = ev.centered(hy.to_npz_frame(Wk, R)[:, ev.COCO2MP])
         r["mpjpe"] = float(np.linalg.norm(pq[:, ev.BODY] - g_cam[:, ev.BODY], axis=2).mean(1)[m].mean() * 1000)
         r.update(path_used=s["path"], path_static_ratio=s["path_static_ratio"])
-        out[f"{p}@{tau}"] = r
+        out[vkey(p, tau, eps)] = r
     return out
 
 
@@ -360,10 +368,56 @@ def judge_mads(work, gemx_taichi, n_proc):
     json.dump(res, open(dst, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 
 
-def verdict(res):
+def p4_tune_and_judge(work, gemx_taichi, n_proc):
+    """P4 (docs/mocap_drift.md 9절): τ 는 P2 에서 고른 값 그대로, ε 를 조정 세트에서 고른 뒤 판정 세트(긴 7, 새 30, 점프 20, MADS 12)에서 P0 와 비교.
+    결과는 mocap_drift.json 의 p4 항목 (P1~P3 결과는 건드리지 않는다)"""
+    from concurrent.futures import ProcessPoolExecutor
+    dst = RESULTS_DIR / "capture" / "mocap_drift.json"
+    res = json.load(open(dst, encoding="utf-8"))
+    tau = res["tune"]["tau"]
+    tune_seqs = [s for s in seqs_of("aist")[0] if s.replace("_cAll_", "_c01_") not in LONG["aist"]]
+    vlist = [("p0", None)] + [("p4", tau, e) for e in EPS]
+    tr = run_eval([("aist", s, vlist, work) for s in tune_seqs], n_proc).get("aist", {})
+    grid = {}
+    for e in EPS:
+        k = vkey("p4", tau, e)
+        grid[str(e)] = dict(traj=float(np.mean(list(col(tr, k, "traj_rmse").values()))),
+                            slide_diff=ev.paired(col(tr, "p0@None", "foot_slide"), col(tr, k, "foot_slide"))["mean"])
+    ok = [e for e in EPS if grid[str(e)]["slide_diff"] <= 0.5]
+    if ok:
+        best = min(grid[str(e)]["traj"] for e in ok)
+        eps = min(e for e in ok if grid[str(e)]["traj"] <= best + 0.1)        # 0.1cm 안이면 작은 ε (덜 미끄러짐)
+    else:
+        eps = min(EPS, key=lambda e: grid[str(e)]["slide_diff"])
+    chosen = {"p0": "p0@None", "p4": vkey("p4", tau, eps)}
+    out = dict(tau=tau, eps=eps, tune=dict(n=len(tune_seqs), grid=grid, summary=summarize(tr, chosen)))
+    print("조정 ε", eps, grid, flush=True)
+    vlist = [("p0", None), ("p4", tau, eps)]
+    jr = run_eval([(st, s, vlist, work) for st in ("aist_new", "aist_jump") for s in seqs_of(st)[0]], n_proc)
+    long7 = {s.replace("_c01_", "_cAll_") for st in ("aist_new", "aist_jump") for s in LONG[st]}
+    groups = {"long7": {s: jr[st][s] for st in ("aist_new", "aist_jump") for s in jr.get(st, {}) if s in long7},
+              "aist_new": jr.get("aist_new", {}), "aist_jump": jr.get("aist_jump", {})}
+    jobs = []
+    for nm in MADS_NAMES:
+        gx = (Path(gemx_taichi) if nm.startswith("Taichi") else DATA_DIR / "gemx_out" / "mads" / "C0") / f"{nm}_C0.npz"
+        jobs.append((nm, gx, Path(work) / "bg" / "mads" / f"{nm}_C0.npz", vlist))
+    with ProcessPoolExecutor(n_proc) as ex:
+        groups["mads"] = dict(ex.map(_mads_job, jobs))
+    out["judge"] = dict(summary={g: summarize(rows, chosen) for g, rows in groups.items()},
+                        per_seq={g: {s: {v: {k: r[vk].get(k) for k in KEYS + ["path_used", "path_static_ratio"]} for v, vk in chosen.items()}
+                                     for s, r in rows.items()} for g, rows in groups.items()},
+                        curves={s: {v: r[vk]["drift_curve"] for v, vk in chosen.items()} for s, r in groups["long7"].items()})
+    res["p4"] = out
+    res["p4"]["verdict"] = verdict({"judge": out["judge"]}, variants=("p4",))["p4"]
+    json.dump(res, open(dst, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    print(json.dumps(res["p4"]["verdict"], ensure_ascii=False, indent=1))
+    return out
+
+
+def verdict(res, variants=("p1", "p2", "p3")):
     J = res["judge"]["summary"]
     out = {}
-    for v in ("p1", "p2", "p3"):
+    for v in variants:
         c = {}
         for g in ("long7", "mads"):
             if g in J:
@@ -379,7 +433,7 @@ def verdict(res):
         ok &= all(c[k] <= 1.0 for k in c if k.endswith("_slide_upper")) and all(c[k] <= 0.2 for k in c if k.endswith("_height_upper"))
         ok &= all(abs(c[k]) < 0.01 for k in c if k.endswith("_mpjpe_mean"))
         out[v] = dict(conditions=c, passed=bool(ok and "mads" in J), long7_traj=J["long7"]["means"][v]["traj_rmse"])
-    passed = [v for v in ("p1", "p2", "p3") if out[v]["passed"]]
+    passed = [v for v in variants if out[v]["passed"]]
     out["chosen"] = min(passed, key=lambda v: out[v]["long7_traj"]) if passed else None
     out["mads_included"] = "mads" in J
     res["verdict"] = out
@@ -496,6 +550,10 @@ def main():
     p.add_argument("--gemx-taichi", required=True)
     p.add_argument("--proc", type=int, default=6)
     sub.add_parser("verdict")
+    p = sub.add_parser("p4")
+    p.add_argument("--work", default="C:/3DMoCap/cam_work")
+    p.add_argument("--gemx-taichi", required=True)
+    p.add_argument("--proc", type=int, default=8)
     p = sub.add_parser("gate")
     p.add_argument("--work", default="C:/3DMoCap/cam_work")
     p = sub.add_parser("figure")
@@ -507,6 +565,8 @@ def main():
         tune_and_judge(a.work, a.proc)
     elif a.cmd == "mads":
         judge_mads(a.work, a.gemx_taichi, a.proc)
+    elif a.cmd == "p4":
+        p4_tune_and_judge(a.work, a.gemx_taichi, a.proc)
     elif a.cmd == "verdict":
         dst = RESULTS_DIR / "capture" / "mocap_drift.json"
         res = json.load(open(dst, encoding="utf-8"))

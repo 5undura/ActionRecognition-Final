@@ -452,6 +452,50 @@ def test_camera_path_removes_drift():
         pp.PATH_GATE_THR = old
 
 
+def test_p4_spread_correction():
+    """P4 (docs/mocap_drift.md 9절): ε=0 이면 디딘 프레임(앞뒤 넓힌 것 포함)에서 보정이 안 움직이고, ε=1 이면 저역 보정 그대로다.
+    어느 ε 든 긴 흐름은 거의 다 없앤다. solve 의 p4 는 몸 전체 이동만 한다"""
+    from scipy.ndimage import binary_dilation, gaussian_filter1d
+    fps, tau, T = 30.0, 2.0, 600
+    t = np.arange(T)
+    F = np.stack([t * 0.01, t * 0.004], 1)                                       # F1 뒤 경로: 프레임마다 1cm, 0.4cm 흐름
+    target = np.zeros((T, 2))
+    contact = np.zeros((T, 2), bool)
+    for a in range(0, T, 30):                                                     # 1초에 0.6초 디딤
+        contact[a:a + 18, a // 30 % 2] = True
+    planted = binary_dilation(contact.any(1), iterations=pp.PATH_P4_DILATE)
+    c0 = pp.spread_correction(F, target, contact, tau, 0.0, fps)
+    v0 = np.linalg.norm(np.diff(c0, axis=0), axis=1)
+    both = planted[1:] & planted[:-1]
+    assert v0[both[:]].max() < 1e-12 if both.any() else True, "ε=0 인데 디딘 프레임에서 보정이 움직임"
+    c1 = pp.spread_correction(F, target, contact, tau, 1.0, fps)
+    g = gaussian_filter1d(target - F, tau / (2 * np.pi) * fps, axis=0, mode="nearest")
+    assert np.abs(c1 - g).max() < 1e-9, "ε=1 은 저역 보정과 같아야 함"
+    mid = slice(T // 4, 3 * T // 4)
+    for eps in (0.0, 0.25, 1.0):
+        c = pp.spread_correction(F, target, contact, tau, eps, fps)
+        r = F + c
+        r -= r[mid].mean(0)                                                   # ε=0 은 디딘 0.73초 동안 못 고쳐 톱니(±11cm)가 남는다
+        assert np.abs(r[mid]).max() < 0.15, f"ε={eps}: 가운데 구간에 흐름이 남음 ({np.abs(r[mid]).max():.3f}m, 흐름 없애기 전 {np.ptp(F[mid], 0).max():.1f}m)"
+    class Npz(dict):
+        files = property(lambda self: list(self))
+    z0 = Npz(load_npz(GEMX))
+    n = len(z0["src_frames"])
+    bg = dict(bg_H=np.repeat(np.eye(3)[None], n, 0), bg_shift_pct=np.zeros(n), bg_ok=np.ones(n, bool), src_frames=z0["src_frames"])
+    old = pp.PATH_GATE_THR
+    pp.PATH_GATE_THR = 3.0
+    try:
+        s = pp.solve(z0, None, bg=bg, path="p4", path_tau=2.0, path_eps=0.25)
+        assert s["path"] == "p4"
+        try:
+            pp.solve(z0, None, bg=bg, path="p4", path_tau=2.0)
+            assert pp.PATH_EPS is not None, "ε 없이 p4 가 돌면 안 됨"
+        except ValueError:
+            pass
+    finally:
+        pp.PATH_GATE_THR = old
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_") and callable(f):

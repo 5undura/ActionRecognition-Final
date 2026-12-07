@@ -37,6 +37,8 @@ CAM_CONTACT = "m0"                      # 움직이는 카메라 디딤 판정 (
 CAM_THR = dict(m1=30.0, m3=30.0)        # M1·M3 배경 이동 문턱 [%/초], 조정 세트에서 고른 값 (results/capture/mocap_cam_contact.json tune.chosen_thr)
 PATH_MODE = "p0"                        # 골반 수평 경로 (docs/mocap_drift.md). p0 = 지금 그대로
 PATH_TAU = 2.0                          # P2 차단 주기 τ [초], 조정 세트에서 고른 값 (results/capture/mocap_drift.md). 기본 p0 에서는 안 쓴다
+PATH_EPS = None                         # P4 디딘 프레임 몫 ε (docs/mocap_drift.md 9절), 조정 세트에서 고를 값
+PATH_P4_DILATE = 2                      # P4: 디딤 판정 앞뒤로 이만큼 프레임을 디딘 것으로 넓힌다 (놓친 디딤 보호, 미리 정한 값)
 PATH_MIN_STATIC = 0.9                   # 배경 움직임 고정 판정 비율이 이보다 낮으면 P0
 PATH_GATE_THR = 6.42                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap_drift.md 7.1)
 
@@ -89,6 +91,25 @@ def camera_path(W, C, R, mode, tau, fps):
     return lp(p1) + (w - lp(w))
 
 
+def spread_correction(F, target, contact, tau, eps, fps, dilate=PATH_P4_DILATE):
+    """P4 (docs/mocap_drift.md 9절): F1 뒤 경로 F (T,2)를 목표 경로 target (T,2, P2 경로) 쪽으로 천천히 옮기되,
+    옮기는 속도를 디딘 프레임에는 ε 배만 주고 나머지를 안 디딘 프레임에 몰아 준다.
+    g = 저역(target − F, τ), 프레임 증가분 dg 에 가중치 w = ε + (1−ε)·(안 디딤) 을 곱하고, 길이 τ 창 평균 w 로 나눠 창 안 총량을 지킨다.
+    ε = 1 이면 F1 뒤에 저역 보정을 그대로 더한 것, ε = 0 이면 디딘 프레임에서 발이 전혀 안 밀린다. 반환: 보정 (T,2)"""
+    from scipy.ndimage import binary_dilation, gaussian_filter1d, uniform_filter1d
+    sig = tau / (2 * np.pi) * fps
+    g = gaussian_filter1d(target - F, sig, axis=0, mode="nearest")
+    planted = np.asarray(contact, bool).any(1)
+    if dilate > 0:
+        planted = binary_dilation(planted, iterations=dilate)
+    w = eps + (1.0 - eps) * (~planted).astype(np.float64)
+    win = max(1, int(round(tau * fps)))
+    wm = uniform_filter1d(w, win, mode="nearest")
+    dg = np.diff(g, axis=0)
+    v = dg * (w[1:] / np.maximum(wm[1:], 1e-6))[:, None]
+    return np.vstack([g[:1], g[:1] + np.cumsum(v, axis=0)])
+
+
 def align_bg(bg, src_frames):
     """s83 배경 npz(dict 또는 np.load)를 GEM-X 프레임에 맞춘다 → H (T,3,3), shift (T,), ok (T,).
     GEM-X 앞 프레임과 이 프레임이 배경 파일에서도 바로 이웃이면 그 H, 아니면 단위 행렬·ok False"""
@@ -124,10 +145,11 @@ def contact_prob(z):
     return 1.0 / (1.0 + np.exp(-z["static_conf_logits"].astype(np.float64)))
 
 
-def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None, cam_thr=None, path=None, path_tau=None):
+def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None, cam_thr=None, path=None, path_tau=None, path_eps=None):
     """GEM-X npz (np.load 결과) → 최종 세계 좌표와 중간값 dict. 파일을 쓰지 않는다 (시험용).
     bg: s83 배경 npz (없으면 M1~M3를 못 쓰고 M0), cam_contact: m0~m3 (기본 CAM_CONTACT), cam_thr: M1·M3 문턱 (기본 CAM_THR)
-    path: p0~p3 골반 수평 경로 (기본 PATH_MODE), path_tau: P2 τ (기본 PATH_TAU). bg로 고정 카메라가 확인될 때만 P1~P3, 아니면 P0"""
+    path: p0~p4 골반 수평 경로 (기본 PATH_MODE), path_tau: P2·P4 τ (기본 PATH_TAU), path_eps: P4 ε (기본 PATH_EPS).
+    bg로 고정 카메라가 확인될 때만 P1~P4, 아니면 P0"""
     import s22_hybrid as hy
     import s36_foot_slide as s36
     import s70_foot_contact as fc
@@ -144,9 +166,9 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
     h, ground, _ = height_with_rule(hy.to_npz_frame(W, R), img, fps, height_rule or HEIGHT_RULE, W)
     static = fc.static_frames(R)
     pmode, pused, path_static = path or PATH_MODE, path or PATH_MODE, None
-    if pmode not in ("p0", "p1", "p2", "p3"):
+    if pmode not in ("p0", "p1", "p2", "p3", "p4"):
         raise ValueError(f"모르는 경로 방법: {pmode}")
-    Wp = W
+    Wp, p4_target = W, None
     if pmode != "p0":
         gthr = PATH_GATE_THR
         if bg is None or gthr is None:
@@ -158,11 +180,17 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
                 pused = "p0"
         if pused != "p0":
             tau = path_tau if path_tau is not None else PATH_TAU
-            if pmode == "p2" and tau is None:
-                raise ValueError("p2 에는 τ 가 필요하다 (path_tau)")
-            pxz = camera_path(W, C, R, pmode, tau, fps)
-            Wp = W.copy()
-            Wp[:, :, [0, 2]] += (pxz - W[:, list(HIPS)].mean(1)[:, [0, 2]])[:, None]
+            if pmode in ("p2", "p4") and tau is None:
+                raise ValueError(f"{pmode} 에는 τ 가 필요하다 (path_tau)")
+            if pmode == "p4":                                      # P4: 경로는 F1 뒤에 고친다 (아래)
+                p4_target = camera_path(W, C, R, "p2", tau, fps)
+                p4_eps = path_eps if path_eps is not None else PATH_EPS
+                if p4_eps is None:
+                    raise ValueError("p4 에는 ε 가 필요하다 (path_eps)")
+            else:
+                pxz = camera_path(W, C, R, pmode, tau, fps)
+                Wp = W.copy()
+                Wp[:, :, [0, 2]] += (pxz - W[:, list(HIPS)].mean(1)[:, [0, 2]])[:, None]
     base = hy.set_pelvis_height(Wp, h)
     prob = contact_prob(z)
     mode = cam_contact or CAM_CONTACT
@@ -195,6 +223,12 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
     else:
         raise ValueError(f"모르는 판정: {contact}")
     final = anchor_contacts(base, c)[0] if pused == "p3" else s36.fix_trajectory(base, c)[0]
+    if p4_target is not None and pused == "p4":
+        Fh = final[:, list(HIPS)].mean(1)[:, [0, 2]]
+        target = p4_target - p4_target.mean(0) + Fh.mean(0)         # 목표는 모양만 쓰고 위치는 F1 뒤 경로 평균에 맞춘다
+        corr = spread_correction(Fh, target, c, tau, p4_eps, fps)
+        final = final.copy()
+        final[:, :, [0, 2]] += corr[:, None]
     shift_root = (final - W)[:, list(HIPS)].mean(1)                # 몸 전체를 옮긴 양 (모든 관절이 같다)
     assert np.allclose(final - W, shift_root[:, None], atol=1e-6), "후처리가 몸 전체 이동이 아님"
     return dict(world=final, base=base, raw=W, shift=shift_root, contact=c, air=~np.asarray(ground, bool), static=cue_static, static_rot=static,
