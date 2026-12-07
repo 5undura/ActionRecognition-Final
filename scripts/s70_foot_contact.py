@@ -169,6 +169,11 @@ def gemx_contact(prob, fps, p):
     return np.stack([drop_short(left, n), drop_short(right, n)], 1)
 
 
+def contact_c3(c1, prob, fps, p):
+    """C3 (docs/mocap_contact_recall.md): C1 판정 (T,2) 에 GEM-X 접촉 확률이 p 를 넘는 프레임(gemx_contact, 짧은 구간 지움)을 더한다"""
+    return np.asarray(c1, bool) | gemx_contact(prob, fps, p)
+
+
 def counts(pred, gt, mask):
     """정밀도·재현율 계산용 개수 (발·프레임 단위). mask: (T,) 평가 프레임"""
     m = mask[:, None] & np.ones_like(pred, bool)

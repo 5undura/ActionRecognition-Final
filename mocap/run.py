@@ -17,7 +17,8 @@
   후처리만 (GEM-X 결과가 이미 있을 때, GPU 없이):
     python mocap/run.py --from-gemx data/gemx_out/aist/x.npz --mediapipe data/aist_keypoints/fps30/y.npz --out 결과폴더
 옵션
-  --contact c1|c2  디딤 판정. c1(기본) = 3D + MediaPipe 2D 발 속도, c2 = GEM-X 접촉 확률 (보고서 6.7에서 c1을 골랐다)
+  --contact c1|c2|c3  디딤 판정. c1(기본) = 3D + MediaPipe 2D 발 속도, c2 = GEM-X 접촉 확률 (보고서 6.7에서 c1을 골랐다),
+                   c3 = c1 ∪ GEM-X 접촉 확률 > postprocess.C3_P (docs/mocap_contact_recall.md)
   --no-select      사람 고르기를 건너뛰고 GEM-X 기본 검출·고르기를 쓴다 (한 사람만 나오는 영상)
   --fingers        BVH에 손가락 관절도 넣는다 (기본은 뺀다. GEM-X 몸 모델의 손가락은 거의 움직이지 않는다)
   --stages         일부 단계만, 예: --stages mediapipe track
@@ -147,7 +148,7 @@ def main():
     ap.add_argument("--track-providers", default="cuda", help="s60 검출기 provider: cuda (기본) 또는 cpu")
     ap.add_argument("--detector", default=None, help="사람 검출 YOLOX ONNX (COCO 학습본 권장, --no-select 면 필요 없음)")
     ap.add_argument("--no-select", action="store_true")
-    ap.add_argument("--contact", choices=["c1", "c2"], default="c1")
+    ap.add_argument("--contact", choices=["c1", "c2", "c3"], default="c1")
     ap.add_argument("--cam-contact", choices=["m0", "m1", "m2", "m3"], default=None, help="움직이는 카메라 디딤 판정 (기본 postprocess.CAM_CONTACT)")
     ap.add_argument("--bg", default=None, help="--from-gemx 와 같이 쓸 배경 움직임 npz (s83)")
     ap.add_argument("--path", choices=["p0", "p1", "p2", "p3", "p4"], default=None, help="골반 수평 경로 (기본 postprocess.PATH_MODE)")

@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "colab"))
 
 CONTACT_NAMES = ("left_ankle", "left_foot", "right_ankle", "right_foot", "left_wrist", "right_wrist")
-SETS = {"aist": "aist_gt", "aist_new": "aist_gt_new"}
+SETS = {"aist": "aist_gt", "aist_new": "aist_gt_new", "aist_jump": "aist_gt_jump"}
 
 
 def contact_logits_of(result):

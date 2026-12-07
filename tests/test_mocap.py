@@ -496,6 +496,32 @@ def test_p4_spread_correction():
         pp.PATH_GATE_THR = old
 
 
+def test_c3_union():
+    """C3 (docs/mocap_contact_recall.md): C1 판정에 GEM-X 접촉 확률 > p 프레임을 더한다. C1 디딤은 그대로 남고, 접촉 값이 없거나 p 가 없으면 멈춘다"""
+    class Npz(dict):
+        files = property(lambda self: list(self))
+    z0 = Npz(load_npz(GEMX))
+    z0.pop("static_conf_logits", None)
+    T = len(z0["src_frames"])
+    try:
+        pp.solve(z0, None, "c3", c3_p=0.5)
+        raise AssertionError("접촉 값 없이 c3 가 돌면 안 됨")
+    except ValueError:
+        pass
+    logit = np.full((T, 6), -10.0)
+    logit[T // 3: T // 3 + 20, 0] = 10.0                                         # 왼발목 20프레임만 확실히 디딤
+    z1 = Npz(z0, static_conf_logits=logit)
+    c1 = pp.solve(z1, None, "c1")["contact"]
+    s3 = pp.solve(z1, None, "c3", c3_p=0.5)
+    assert (s3["contact"] >= c1).all(), "C3 가 C1 디딤을 지움"
+    assert s3["contact"][T // 3: T // 3 + 20, 0].all(), "GEM-X 디딤이 더해지지 않음"
+    only = s3["contact"] & ~c1
+    assert not only[:, 1].any() and only[:, 0].sum() <= 20, "GEM-X 가 디딘 곳 말고도 더해짐"
+    fc = sys.modules["s70_foot_contact"]
+    a = np.zeros((10, 2), bool)
+    assert (fc.contact_c3(a, np.zeros((10, 6)), 30.0, 0.5) == a).all()
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_") and callable(f):

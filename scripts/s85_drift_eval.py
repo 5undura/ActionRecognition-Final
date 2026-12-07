@@ -21,6 +21,7 @@ import numpy as np
 
 import s17_gt_eval as ev
 import s22_hybrid as hy
+import s70_foot_contact as fc
 from common import DATA_DIR, RESULTS_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "mocap"))
@@ -113,8 +114,27 @@ TAUS = [0.5, 1, 2, 3, 5, 10, 20]
 EPS = [0.0, 0.1, 0.25, 0.5, 1.0]                 # P4 ε 후보 (docs/mocap_drift.md 9절)
 
 
-def vkey(p, tau, eps=None):
-    return f"{p}@{tau}" if eps is None else f"{p}@{tau}@{eps}"
+def vkey(p, tau, eps=None, contact="c1", c3p=None):
+    k = f"{p}@{tau}" if eps is None else f"{p}@{tau}@{eps}"
+    return k if contact == "c1" else f"{k}#{contact}@{c3p}"
+
+
+class NpzDict(dict):
+    """np.load 결과처럼 .files 가 있는 dict"""
+    files = property(lambda self: list(self))
+
+
+def with_contact(zz, set_name, name):
+    """GEM-X npz 에 접촉 로짓이 없으면 data/gemx_contact/<세트>/<이름>.npz (s70_gemx_contact) 에서 src_frames 가 같을 때만 붙인다"""
+    if "static_conf_logits" in zz.files:
+        return zz
+    cp = DATA_DIR / "gemx_contact" / set_name / f"{name}.npz"
+    if not cp.exists():
+        return zz
+    c = np.load(cp, allow_pickle=True)
+    if not np.array_equal(np.asarray(c["src_frames"]), np.asarray(zz["src_frames"])):
+        return zz
+    return NpzDict({k: zz[k] for k in zz.files}, static_conf_logits=c["static_conf_logits"])
 BG_DIR = {"aist": "tune_static", "aist_new": "judge_static", "aist_jump": "jump_static"}
 KEYS = ["traj_rmse", "depth_rmse", "lateral_rmse", "drift_10s", "drift_20s", "drift_30s", "drift_end", "foot_slide", "height_rmse", "mpjpe"]
 
@@ -125,7 +145,7 @@ def eval_seq(set_name, seq, variants, work):
     kp, gt, src = dirs(set_name)
     s81.KP_DIR, s81.GT_DIR = kp, gt
     name = seq.replace("_cAll_", "_c01_")
-    zz = np.load(src / f"{name}.npz", allow_pickle=True)
+    zz = with_contact(np.load(src / f"{name}.npz", allow_pickle=True), set_name, name)
     z = dict(zz)
     z["_seq"] = seq
     bgp = Path(work) / "bg" / BG_DIR[set_name] / f"{name}.npz"
@@ -143,8 +163,8 @@ def eval_seq(set_name, seq, variants, work):
     g_cam = ev.centered((d["gt"][gi[keep]] @ d["R"].T + d["t"]) * np.array([1.0, -1.0, 1.0]) / 100.0)
     out = dict(has_bg=bg is not None)
     for v in variants:
-        p, tau, eps = (tuple(v) + (None,))[:3]
-        s = postprocess.solve(zz, mp, "c1", bg=bg, path=p, path_tau=tau, path_eps=eps)
+        p, tau, eps, cm, c3p = tuple(v) + (None, None, None, "c1", None)[len(v):]       # (경로, τ, ε, 디딤 판정, C3 문턱)
+        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p)
         Wk = s["world"][pos][keep]
         est = Wk[:, list(hy.HIPS)].mean(1)[:, [0, 2]]
         r = path_metrics(est, gt_path, det, time, depth)
@@ -154,8 +174,9 @@ def eval_seq(set_name, seq, variants, work):
         R = hy.world_to_cam_rot(s["world"][pos][keep], C)
         pq = ev.centered(hy.to_npz_frame(Wk, R)[:, ev.COCO2MP])
         r["mpjpe"] = float(np.linalg.norm(pq[:, ev.BODY] - g_cam[:, ev.BODY], axis=2).mean(1)[det].mean() * 1000)
-        r.update(path_used=s["path"], path_static_ratio=s["path_static_ratio"], contact_ratio=float(s["contact"].mean()))
-        out[vkey(p, tau, eps)] = r
+        r.update(path_used=s["path"], path_static_ratio=s["path_static_ratio"], contact_ratio=float(s["contact"].mean()),
+                 cnt=fc.counts(s["contact"][pos][keep], gt_c, det))
+        out[vkey(p, tau, eps, cm, c3p)] = r
     return out
 
 
@@ -320,8 +341,8 @@ def mads_seq(name, gemx_npz, bg_npz, variants):
     out = dict(has_bg=bg is not None, chunks=int(len(zz["chunk_starts"])) if "chunk_starts" in zz.files else 0)
     pt = np.where(pos[t] >= 0, pos[t], 0)
     for v in variants:
-        p, tau, eps = (tuple(v) + (None,))[:3]
-        s = postprocess.solve(zz, mp, "c1", bg=bg, path=p, path_tau=tau, path_eps=eps)
+        p, tau, eps, cm, c3p = tuple(v) + (None, None, None, "c1", None)[len(v):]       # (경로, τ, ε, 디딤 판정, C3 문턱)
+        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p)
         Wk = s["world"][pt]
         est = Wk[:, list(hy.HIPS)].mean(1)[:, [0, 2]]
         r = path_metrics(est, gt_path, m, t / fps, R0[2, [0, 2]])
@@ -330,8 +351,8 @@ def mads_seq(name, gemx_npz, bg_npz, variants):
         R = hy.world_to_cam_rot(Wk, Call[pt])
         pq = ev.centered(hy.to_npz_frame(Wk, R)[:, ev.COCO2MP])
         r["mpjpe"] = float(np.linalg.norm(pq[:, ev.BODY] - g_cam[:, ev.BODY], axis=2).mean(1)[m].mean() * 1000)
-        r.update(path_used=s["path"], path_static_ratio=s["path_static_ratio"])
-        out[vkey(p, tau, eps)] = r
+        r.update(path_used=s["path"], path_static_ratio=s["path_static_ratio"], cnt=fc.counts(s["contact"][pt], gt_c, m))
+        out[vkey(p, tau, eps, cm, c3p)] = r
     return out
 
 

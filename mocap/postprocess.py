@@ -31,6 +31,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 C1 = dict(h=0.12, v=0.5, k=0.5)          # results/capture/foot_slide2_tune.json 의 c1 (AIST++ 처음 30 시퀀스에서 고름)
 C2_THRESHOLD = 0.25                     # docs/mocap_foot_slide2.md 사후 비교 C2
+C3_P = None                             # C3 = C1 ∪ GEM-X 접촉(확률 > p) 의 p (docs/mocap_contact_recall.md), 조정 세트에서 고를 값
 HEIGHT_RULE = "ce"                      # s26.height_with_rule. 보고서 표 13·14와 s72 C1F1은 c (ce와 공중 프레임 높이만 다름)
 HIPS = (23, 24)
 CAM_CONTACT = "m0"                      # 움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md). m0 = 지금 그대로
@@ -145,7 +146,7 @@ def contact_prob(z):
     return 1.0 / (1.0 + np.exp(-z["static_conf_logits"].astype(np.float64)))
 
 
-def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None, cam_thr=None, path=None, path_tau=None, path_eps=None):
+def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None, cam_thr=None, path=None, path_tau=None, path_eps=None, c3_p=None):
     """GEM-X npz (np.load 결과) → 최종 세계 좌표와 중간값 dict. 파일을 쓰지 않는다 (시험용).
     bg: s83 배경 npz (없으면 M1~M3를 못 쓰고 M0), cam_contact: m0~m3 (기본 CAM_CONTACT), cam_thr: M1·M3 문턱 (기본 CAM_THR)
     path: p0~p4 골반 수평 경로 (기본 PATH_MODE), path_tau: P2·P4 τ (기본 PATH_TAU), path_eps: P4 ε (기본 PATH_EPS).
@@ -220,6 +221,14 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
         if prob is None:
             raise ValueError("--contact c2 에는 GEM-X 접촉 값이 필요하다 (gemx_batch.py --save-contact 로 다시 돌리기)")
         c = fc.gemx_contact(prob, fps, C2_THRESHOLD)
+    elif contact == "c3":                                          # C1 에 GEM-X 접촉 확률을 더한다 (docs/mocap_contact_recall.md)
+        if prob is None:
+            raise ValueError("--contact c3 에는 GEM-X 접촉 값이 필요하다 (gemx_batch.py --save-contact 로 다시 돌리기)")
+        p3 = c3_p if c3_p is not None else C3_P
+        if p3 is None:
+            raise ValueError("c3 문턱이 정해지지 않았다 (c3_p)")
+        c1 = fc.contact_c1(base, fps, C1["h"], C1["v"], C1["k"] if mp is not None else None, static=cue_static, v2d=v2d, **(mp or {}))
+        c = fc.contact_c3(c1, prob, fps, p3)
     else:
         raise ValueError(f"모르는 판정: {contact}")
     final = anchor_contacts(base, c)[0] if pused == "p3" else s36.fix_trajectory(base, c)[0]
@@ -289,7 +298,7 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
         warnings.append(f"골반 경로를 {path or PATH_MODE} 대신 p0(GEM-X 세계 좌표)로 했다: "
                         + ("배경 움직임 파일이 없어 고정 카메라인지 모른다" if bg is None else
                            f"배경 움직임으로 본 고정 카메라 프레임 비율 {s['path_static_ratio']:.2f} < {PATH_MIN_STATIC}"))
-    if mp is None and contact == "c1":
+    if mp is None and contact in ("c1", "c3"):
         warnings.append("MediaPipe 2D가 없어 C1을 3D 높이·속도만으로 판정했다 (k 없음)")
     if spread > 5 and "chunk_starts" not in z.files:
         warnings.append(f"뼈 길이가 프레임마다 {spread:.1f}mm까지 달라 BVH 오프셋(평균)과 차이가 있다")
