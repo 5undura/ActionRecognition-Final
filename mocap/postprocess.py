@@ -31,7 +31,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 C1 = dict(h=0.12, v=0.5, k=0.5)          # results/capture/foot_slide2_tune.json 의 c1 (AIST++ 처음 30 시퀀스에서 고름)
 C2_THRESHOLD = 0.25                     # docs/mocap_foot_slide2.md 사후 비교 C2
-C3_P = None                             # C3 = C1 ∪ GEM-X 접촉(확률 > p) 의 p (docs/mocap_contact_recall.md), 조정 세트에서 고를 값
+C3_P = 0.4                              # C3 = C1 ∪ GEM-X 접촉(확률 > p) 의 p (docs/mocap_contact_recall.md), 조정 세트에서 고른 값 (results/capture/mocap_contact_recall.md)
 HEIGHT_RULE = "ce"                      # s26.height_with_rule. 보고서 표 13·14와 s72 C1F1은 c (ce와 공중 프레임 높이만 다름)
 HIPS = (23, 24)
 CAM_CONTACT = "m0"                      # 움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md). m0 = 지금 그대로

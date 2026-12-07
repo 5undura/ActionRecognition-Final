@@ -56,3 +56,12 @@ C3 가 통과하든 못하든, 경로 P4(τ 2초, ε 0, mocap_drift.json p4 값)
 
 - results/capture/mocap_contact_recall.json, mocap_contact_recall.md
 - 실행 순서: s70_gemx_contact.py --set aist_jump (접촉 로짓), MADS 12 GEM-X --save-contact, s86 tune → judge → stage2
+
+## 8. 결과
+
+자세한 숫자는 results/capture/mocap_contact_recall.md 에 있다.
+
+- 조정 세트에서 p = 0.4 를 골랐다(정밀도 0.824, 재현율 0.931, 발 미끄러짐 16.43cm/s, C1 28.90).
+- 1단계는 통과하지 못했다. 재현율은 세 세트 모두 올랐고(새 30 +0.094, 점프 20 +0.117, MADS +0.010, 하한 모두 > 0) AIST++ 두 세트의 발 미끄러짐은 7~8cm/s 줄었지만, 골반 경로 (가) 구간 상한이 새 30 +1.95, 점프 20 +2.56 으로 +1 을 넘었고 MADS 발 미끄러짐 상한이 +0.004 로 0 보다 컸다.
+- 5절대로 C3_P 만 0.4 로 채우고 run.py 기본은 c1 으로 두었다. c3 는 --contact c3 옵션이다. p 를 바꿔 다시 판정하지 않았다.
+- 2단계(P4 + C3 − P0 + C3)도 통과하지 못했다. 긴 7 (가)는 −30.8cm 줄었지만 긴 7·새 30·점프 20 발 미끄러짐 상한이 +1.34, +1.94, +1.70 이었고, 점프 20 (가) 상한이 +2.19, MADS 는 P4 가 보정을 놓을 안 디딘 프레임이 없어 아무것도 바뀌지 않았다. PATH_MODE 는 바꾸지 않았다.
