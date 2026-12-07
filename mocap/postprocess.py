@@ -38,7 +38,7 @@ CAM_THR = dict(m1=30.0, m3=30.0)        # M1·M3 배경 이동 문턱 [%/초], �
 PATH_MODE = "p0"                        # 골반 수평 경로 (docs/mocap_drift.md). p0 = 지금 그대로
 PATH_TAU = None                         # P2 차단 주기 τ [초], 조정 세트에서 고른 값 (results/capture/mocap_drift.json)
 PATH_MIN_STATIC = 0.9                   # 배경 움직임 고정 판정 비율이 이보다 낮으면 P0
-PATH_GATE_THR = None                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap_drift.md 7.1)
+PATH_GATE_THR = 6.42                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap_drift.md 7.1)
 
 
 def anchor_contacts(W, contact):

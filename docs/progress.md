@@ -96,3 +96,4 @@
 - 12-06 높이 복원 공중 경계 단차(사후): 원인은 공중 프레임만 영상 전체 2D-3D 차이 하나를 쓰는 것. 규칙 ce(구간 앞뒤 잇기)로 바꿈, GEM-X 골반 높이 새 30 2.37 → 2.26, 점프 20 3.50 → 2.81cm. 보고서 6.4 끝
 - 12-07 GEM-X 움직이는 카메라 모드(background) 확인: 고정 카메라 영향 없음(MPJPE -0.003mm), 잘라 만든 팬 영상에서 경로 오차 -1.05cm지만 발 미끄러짐 기준 불통과, 줌도 불통과. 기본은 static 유지, gemx_batch --camera-mode, run.py --camera 추가. results/capture/mocap_camera.md
 - 12-07 움직이는 카메라 디딤 판정(배경 호모그래피, s83): M2(배경 움직임 빼기)가 팬 발 미끄러짐 −8.0, 줌 −4.5cm/s지만 고정 원본에서 +0.53 [+0.10, +1.06]cm/s로 기준 불통과. 기본 m0 유지, run.py --cam-contact 옵션 추가. results/capture/mocap_cam_contact.md
+- 12-07 긴 영상 골반 경로 흐름(카메라 좌표 섞기 P1~P3): P2(τ 2초)가 긴 7 경로 오차 78.4 → 41.6cm, 끝 흐름 209 → 90cm지만 발 미끄러짐 구간 상한 +5.4cm/s로 불통과, P3는 경로 29.3cm지만 발 미끄러짐 +39cm/s. 기본 p0 유지, run.py --path 옵션. results/capture/mocap_drift.md
