@@ -30,9 +30,10 @@
   --track-providers cpu  s60 검출을 예전처럼 CPU로 (onnxruntime-gpu가 없을 때. 약 10배 느리다)
   --cam-contact m0|m1|m2|m3  움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md). m0 = 예전 그대로, m1 배경 움직임으로 고정 카메라 판정,
                    m2 2D 발 속도에서 배경 움직임 빼기, m3 = m1 + m2. 기본은 mocap/postprocess.CAM_CONTACT
-  --path p0|p1|p2|p3|p4  골반 수평 경로 (docs/mocap_drift.md). p0 = GEM-X 세계 좌표 그대로, p1 카메라 좌표 골반, p2 느린 성분만 카메라 좌표,
+  --path p0|p1|p2|p3|p4|p5  골반 수평 경로 (docs/mocap_drift.md). p0 = GEM-X 세계 좌표 그대로, p1 카메라 좌표 골반, p2 느린 성분만 카메라 좌표,
                    p3 = p1 위에서 디딤 고정, p4 = F1 뒤에 P2 경로 쪽으로 옮기되 디딘 프레임에는 ε 배만 (ε는 postprocess.PATH_EPS).
-                   배경 움직임으로 고정 카메라가 확인될 때만 p1~p4, 아니면 p0. 기본은 mocap/postprocess.PATH_MODE
+                   p5 = P4(ε=1) 처럼 몸을 옮기되 디딘 발은 제자리에 두고 다리 IK 로 흡수 (docs/mocap_drift.md 10절).
+                   배경 움직임으로 고정 카메라가 확인될 때만 p1~p5, 아니면 p0. 기본은 mocap/postprocess.PATH_MODE
   --camera static|background  GEM-X camera.mode (기본 static = 전과 같음). background는 배경 특징점으로 카메라 회전을 추정한다
                    (docs/mocap_camera.md, results/capture/mocap_camera.md). static이 아니면 GEM-X 결과를 work/gemx_<모드>에 따로 둔다
 결과: <out>/<이름>.bvh, <이름>_mixamo.bvh, <이름>_joints.npz, <이름>_report.json, <이름>_preview.mp4 (mocap/postprocess.py 설명 참고)
@@ -151,7 +152,7 @@ def main():
     ap.add_argument("--contact", choices=["c1", "c2", "c3"], default="c1")
     ap.add_argument("--cam-contact", choices=["m0", "m1", "m2", "m3"], default=None, help="움직이는 카메라 디딤 판정 (기본 postprocess.CAM_CONTACT)")
     ap.add_argument("--bg", default=None, help="--from-gemx 와 같이 쓸 배경 움직임 npz (s83)")
-    ap.add_argument("--path", choices=["p0", "p1", "p2", "p3", "p4"], default=None, help="골반 수평 경로 (기본 postprocess.PATH_MODE)")
+    ap.add_argument("--path", choices=["p0", "p1", "p2", "p3", "p4", "p5"], default=None, help="골반 수평 경로 (기본 postprocess.PATH_MODE)")
     ap.add_argument("--camera", choices=["static", "background"], default="static", help="GEM-X camera.mode (기본 static)")
     ap.add_argument("--fingers", action="store_true")
     ap.add_argument("--skeletons", nargs="*", default=["mixamo"], choices=["mixamo"], help="SOMA BVH와 같이 낼 뼈대 (기본 mixamo, 빈 값이면 SOMA만)")

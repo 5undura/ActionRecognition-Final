@@ -10,6 +10,7 @@ stage0: 지금 파이프라인(mocap/postprocess.solve, 규칙 ce, C1F1)의 골�
     depth_rmse, lateral_rmse  (가)의 남은 오차를 정답 카메라 광축의 수평 방향(깊이)과 그에 수직인 방향(옆)으로 나눈 RMSE [cm]
 출력: results/capture/mocap_drift.json (stage0 항목)
 사용: python s85_drift_eval.py stage0
+p5: P5 (10절) τ·blend 조정과 판정. python s85_drift_eval.py p5 --work C:/3DMoCap/cam_work --gemx-taichi <태극권 GEM-X 폴더>
 p4: P4 (9절) ε 조정과 판정. python s85_drift_eval.py p4 --work C:/3DMoCap/cam_work --gemx-taichi <태극권 GEM-X 폴더>
 """
 import argparse
@@ -114,8 +115,9 @@ TAUS = [0.5, 1, 2, 3, 5, 10, 20]
 EPS = [0.0, 0.1, 0.25, 0.5, 1.0]                 # P4 ε 후보 (docs/mocap_drift.md 9절)
 
 
-def vkey(p, tau, eps=None, contact="c1", c3p=None):
+def vkey(p, tau, eps=None, contact="c1", c3p=None, blend=None):
     k = f"{p}@{tau}" if eps is None else f"{p}@{tau}@{eps}"
+    k = k if blend is None else f"{k}~{blend}"
     return k if contact == "c1" else f"{k}#{contact}@{c3p}"
 
 
@@ -163,8 +165,8 @@ def eval_seq(set_name, seq, variants, work):
     g_cam = ev.centered((d["gt"][gi[keep]] @ d["R"].T + d["t"]) * np.array([1.0, -1.0, 1.0]) / 100.0)
     out = dict(has_bg=bg is not None)
     for v in variants:
-        p, tau, eps, cm, c3p = tuple(v) + (None, None, None, "c1", None)[len(v):]       # (경로, τ, ε, 디딤 판정, C3 문턱)
-        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p)
+        p, tau, eps, cm, c3p, blend = tuple(v) + (None, None, None, "c1", None, None)[len(v):]   # (경로, τ, ε, 디딤 판정, C3 문턱, P5 blend)
+        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p, path_blend=blend)
         Wk = s["world"][pos][keep]
         est = Wk[:, list(hy.HIPS)].mean(1)[:, [0, 2]]
         r = path_metrics(est, gt_path, det, time, depth)
@@ -176,7 +178,10 @@ def eval_seq(set_name, seq, variants, work):
         r["mpjpe"] = float(np.linalg.norm(pq[:, ev.BODY] - g_cam[:, ev.BODY], axis=2).mean(1)[det].mean() * 1000)
         r.update(path_used=s["path"], path_static_ratio=s["path_static_ratio"], contact_ratio=float(s["contact"].mean()),
                  cnt=fc.counts(s["contact"][pos][keep], gt_c, det))
-        out[vkey(p, tau, eps, cm, c3p)] = r
+        if s.get("ik_resid") is not None:
+            mo = np.abs(s["leg_offset"]).sum(2) > 0
+            r["ik_miss_p99_cm"] = float(np.percentile(s["ik_resid"][mo], 99) * 100) if mo.any() else 0.0
+        out[vkey(p, tau, eps, cm, c3p, blend)] = r
     return out
 
 
@@ -213,7 +218,7 @@ def summarize(rows, chosen):
         for k in KEYS:
             vals = [x for x in col(rows, vk, k).values() if x is not None]
             o["means"][v][k] = float(np.mean(vals)) if vals else None
-        o["path_used"][v] = {u: sum(1 for r in rows.values() if r[vk]["path_used"] == u) for u in ("p0", "p1", "p2", "p3", "p4")}
+        o["path_used"][v] = {u: sum(1 for r in rows.values() if r[vk]["path_used"] == u) for u in ("p0", "p1", "p2", "p3", "p4", "p5")}
         if v != "p0":
             o["minus_p0"][v] = {k: ev.paired(col(rows, chosen["p0"], k), col(rows, vk, k)) for k in KEYS}
     return o
@@ -341,8 +346,8 @@ def mads_seq(name, gemx_npz, bg_npz, variants):
     out = dict(has_bg=bg is not None, chunks=int(len(zz["chunk_starts"])) if "chunk_starts" in zz.files else 0)
     pt = np.where(pos[t] >= 0, pos[t], 0)
     for v in variants:
-        p, tau, eps, cm, c3p = tuple(v) + (None, None, None, "c1", None)[len(v):]       # (경로, τ, ε, 디딤 판정, C3 문턱)
-        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p)
+        p, tau, eps, cm, c3p, blend = tuple(v) + (None, None, None, "c1", None, None)[len(v):]   # (경로, τ, ε, 디딤 판정, C3 문턱, P5 blend)
+        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p, path_blend=blend)
         Wk = s["world"][pt]
         est = Wk[:, list(hy.HIPS)].mean(1)[:, [0, 2]]
         r = path_metrics(est, gt_path, m, t / fps, R0[2, [0, 2]])
@@ -352,7 +357,10 @@ def mads_seq(name, gemx_npz, bg_npz, variants):
         pq = ev.centered(hy.to_npz_frame(Wk, R)[:, ev.COCO2MP])
         r["mpjpe"] = float(np.linalg.norm(pq[:, ev.BODY] - g_cam[:, ev.BODY], axis=2).mean(1)[m].mean() * 1000)
         r.update(path_used=s["path"], path_static_ratio=s["path_static_ratio"], cnt=fc.counts(s["contact"][pt], gt_c, m))
-        out[vkey(p, tau, eps, cm, c3p)] = r
+        if s.get("ik_resid") is not None:
+            mo = np.abs(s["leg_offset"]).sum(2) > 0
+            r["ik_miss_p99_cm"] = float(np.percentile(s["ik_resid"][mo], 99) * 100) if mo.any() else 0.0
+        out[vkey(p, tau, eps, cm, c3p, blend)] = r
     return out
 
 
@@ -433,6 +441,76 @@ def p4_tune_and_judge(work, gemx_taichi, n_proc):
     json.dump(res, open(dst, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(json.dumps(res["p4"]["verdict"], ensure_ascii=False, indent=1))
     return out
+
+
+P5_TAUS, P5_BLENDS = [1.0, 2.0, 5.0], [0.1, 0.2, 0.4]
+
+
+def p5_tune_and_judge(work, gemx_taichi, n_proc):
+    """P5 (docs/mocap_drift.md 10절): τ·blend 를 조정 세트에서 고르고 판정 세트(긴 7, 새 30, 점프 20, MADS 12)에서 P0 와 비교.
+    결과는 mocap_drift.json 의 p5 항목 (다른 항목은 건드리지 않는다)"""
+    from concurrent.futures import ProcessPoolExecutor
+    dst = RESULTS_DIR / "capture" / "mocap_drift.json"
+    res = json.load(open(dst, encoding="utf-8"))
+    tune_seqs = [s for s in seqs_of("aist")[0] if s.replace("_cAll_", "_c01_") not in LONG["aist"]]
+    cands = [(t, b) for t in P5_TAUS for b in P5_BLENDS]
+    vlist = [("p0", None)] + [("p5", t, None, "c1", None, b) for t, b in cands]
+    tr = run_eval([("aist", s, vlist, work) for s in tune_seqs], n_proc).get("aist", {})
+    grid = {}
+    for t, b in cands:
+        k = vkey("p5", t, None, "c1", None, b)
+        grid[f"{t}~{b}"] = dict(tau=t, blend=b, traj=float(np.mean(list(col(tr, k, "traj_rmse").values()))),
+                                slide_diff=ev.paired(col(tr, "p0@None", "foot_slide"), col(tr, k, "foot_slide"))["mean"],
+                                mpjpe_diff=ev.paired(col(tr, "p0@None", "mpjpe"), col(tr, k, "mpjpe"))["mean"])
+    ok = [g for g in grid.values() if g["slide_diff"] <= 0.5 and g["mpjpe_diff"] <= 2.0]
+    if ok:
+        best = min(g["traj"] for g in ok)
+        near = [g for g in ok if g["traj"] <= best + 0.1]
+        pick = sorted(near, key=lambda g: (-g["tau"], g["blend"]))[0]          # 0.1cm 안이면 큰 τ, 그다음 작은 blend
+    else:
+        pick = min(grid.values(), key=lambda g: (g["slide_diff"], g["mpjpe_diff"]))
+    tau, blend = pick["tau"], pick["blend"]
+    chosen = {"p0": "p0@None", "p5": vkey("p5", tau, None, "c1", None, blend)}
+    out = dict(tau=tau, blend=blend, tune=dict(n=len(tune_seqs), grid=grid, summary=summarize(tr, chosen)))
+    print("조정 τ, blend", tau, blend, json.dumps(grid, ensure_ascii=False), flush=True)
+    vlist = [("p0", None), ("p5", tau, None, "c1", None, blend)]
+    jr = run_eval([(st, s, vlist, work) for st in ("aist_new", "aist_jump") for s in seqs_of(st)[0]], n_proc)
+    long7 = {s.replace("_c01_", "_cAll_") for st in ("aist_new", "aist_jump") for s in LONG[st]}
+    groups = {"long7": {s: jr[st][s] for st in ("aist_new", "aist_jump") for s in jr.get(st, {}) if s in long7},
+              "aist_new": jr.get("aist_new", {}), "aist_jump": jr.get("aist_jump", {})}
+    jobs = []
+    for nm in MADS_NAMES:
+        gx = (Path(gemx_taichi) if nm.startswith("Taichi") else DATA_DIR / "gemx_out" / "mads" / "C0") / f"{nm}_C0.npz"
+        jobs.append((nm, gx, Path(work) / "bg" / "mads" / f"{nm}_C0.npz", vlist))
+    with ProcessPoolExecutor(n_proc) as ex:
+        groups["mads"] = dict(ex.map(_mads_job, jobs))
+    keys = KEYS + ["path_used", "path_static_ratio", "ik_miss_p99_cm"]
+    out["judge"] = dict(summary={g: summarize(rows, chosen) for g, rows in groups.items()},
+                        per_seq={g: {s: {v: {k: r[vk].get(k) for k in keys} for v, vk in chosen.items()} for s, r in rows.items()}
+                                 for g, rows in groups.items()},
+                        curves={s: {v: r[vk]["drift_curve"] for v, vk in chosen.items()} for s, r in groups["long7"].items()},
+                        ik_miss_p99_cm={g: float(np.mean([r[chosen["p5"]].get("ik_miss_p99_cm") or 0.0 for r in rows.values()]))
+                                        for g, rows in groups.items()})
+    out["verdict"] = verdict_p5(out["judge"]["summary"])
+    res["p5"] = out
+    json.dump(res, open(dst, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    print(json.dumps(out["verdict"], ensure_ascii=False, indent=1))
+    return out
+
+
+def verdict_p5(J):
+    """10.4절: 5절 기준과 같되 MPJPE 는 다리를 바꾸므로 '같음' 대신 구간 상한 ≤ +2mm"""
+    c = {}
+    for g in ("long7", "mads", "aist_new", "aist_jump"):
+        d = J[g]["minus_p0"]["p5"]
+        c[f"{g}_traj_upper"] = d["traj_rmse"]["ci"][1]
+        c[f"{g}_slide_upper"] = d["foot_slide"]["ci"][1]
+        c[f"{g}_height_upper"] = d["height_rmse"]["ci"][1]
+        c[f"{g}_mpjpe_upper"] = d["mpjpe"]["ci"][1]
+    ok = c["long7_traj_upper"] < 0 and c["mads_traj_upper"] < 0 and c["aist_new_traj_upper"] <= 1.0 and c["aist_jump_traj_upper"] <= 1.0
+    ok &= all(c[k] <= 1.0 for k in c if k.endswith("_slide_upper")) and all(c[k] <= 0.2 for k in c if k.endswith("_height_upper"))
+    ok &= all(c[k] <= 2.0 for k in c if k.endswith("_mpjpe_upper"))
+    return dict(conditions=c, passed=bool(ok))
 
 
 def verdict(res, variants=("p1", "p2", "p3")):
@@ -571,6 +649,10 @@ def main():
     p.add_argument("--gemx-taichi", required=True)
     p.add_argument("--proc", type=int, default=6)
     sub.add_parser("verdict")
+    p = sub.add_parser("p5")
+    p.add_argument("--work", default="C:/3DMoCap/cam_work")
+    p.add_argument("--gemx-taichi", required=True)
+    p.add_argument("--proc", type=int, default=8)
     p = sub.add_parser("p4")
     p.add_argument("--work", default="C:/3DMoCap/cam_work")
     p.add_argument("--gemx-taichi", required=True)
@@ -586,6 +668,8 @@ def main():
         tune_and_judge(a.work, a.proc)
     elif a.cmd == "mads":
         judge_mads(a.work, a.gemx_taichi, a.proc)
+    elif a.cmd == "p5":
+        p5_tune_and_judge(a.work, a.gemx_taichi, a.proc)
     elif a.cmd == "p4":
         p4_tune_and_judge(a.work, a.gemx_taichi, a.proc)
     elif a.cmd == "verdict":

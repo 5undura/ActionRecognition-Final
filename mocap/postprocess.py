@@ -40,6 +40,7 @@ PATH_MODE = "p0"                        # 골반 수평 경로 (docs/mocap_drift
 PATH_TAU = 2.0                          # P2 차단 주기 τ [초], 조정 세트에서 고른 값 (results/capture/mocap_drift.md). 기본 p0 에서는 안 쓴다
 PATH_EPS = 0.0                          # P4 디딘 프레임 몫 ε (docs/mocap_drift.md 9절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P4)
 PATH_P4_DILATE = 2                      # P4: 디딤 판정 앞뒤로 이만큼 프레임을 디딘 것으로 넓힌다 (놓친 디딤 보호, 미리 정한 값)
+PATH_P5_BLEND = None                    # P5 디딤이 끝난 뒤 다리 보정을 0 으로 돌리는 시간 [초] (docs/mocap_drift.md 10절), 조정 세트에서 고를 값
 PATH_MIN_STATIC = 0.9                   # 배경 움직임 고정 판정 비율이 이보다 낮으면 P0
 PATH_GATE_THR = 6.42                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap_drift.md 7.1)
 
@@ -111,6 +112,78 @@ def spread_correction(F, target, contact, tau, eps, fps, dilate=PATH_P4_DILATE):
     return np.vstack([g[:1], g[:1] + np.cumsum(v, axis=0)])
 
 
+def rot_between(a, b):
+    """(T,3) 벡터 a 를 b 방향으로 돌리는 가장 작은 회전 (T,3,3), 열 벡터 기준 R @ a ∥ b"""
+    a = a / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-12)
+    b = b / np.maximum(np.linalg.norm(b, axis=1, keepdims=True), 1e-12)
+    v, c = np.cross(a, b), np.clip((a * b).sum(1), -1.0, 1.0)
+    K = np.zeros((len(a), 3, 3))
+    K[:, 0, 1], K[:, 0, 2], K[:, 1, 2] = -v[:, 2], v[:, 1], -v[:, 0]
+    K[:, 1, 0], K[:, 2, 0], K[:, 2, 1] = v[:, 2], -v[:, 1], v[:, 0]
+    f = 1.0 / np.maximum(1.0 + c, 1e-9)
+    return np.eye(3)[None] + K + (K @ K) * f[:, None, None]
+
+
+def two_bone_ik(H, K, A, target):
+    """엉덩이 H, 무릎 K, 발목 A (T,3)와 발목 목표 → 새 무릎, 새 발목, 못 닿은 거리 [m]. 뼈 길이와 무릎이 굽는 쪽은 그대로 둔다"""
+    L1, L2 = np.linalg.norm(K - H, axis=1), np.linalg.norm(A - K, axis=1)
+    v = target - H
+    dist = np.linalg.norm(v, axis=1)
+    dc = np.clip(dist, np.abs(L1 - L2) + 1e-4, L1 + L2 - 1e-4)
+    u = v / np.maximum(dist, 1e-9)[:, None]
+    ca = np.clip((L1 ** 2 + dc ** 2 - L2 ** 2) / (2 * L1 * dc), -1.0, 1.0)
+    w = (K - H) - ((K - H) * u).sum(1)[:, None] * u
+    wn = np.linalg.norm(w, axis=1)
+    fb = np.cross(u, np.array([0.0, 1.0, 0.0]))
+    fb /= np.maximum(np.linalg.norm(fb, axis=1), 1e-9)[:, None]
+    w = np.where(wn[:, None] > 1e-6, w / np.maximum(wn, 1e-9)[:, None], fb)
+    K2 = H + L1[:, None] * (ca[:, None] * u + np.sqrt(1.0 - ca ** 2)[:, None] * w)
+    A2 = H + dc[:, None] * u
+    return K2, A2, np.linalg.norm(A2 - target, axis=1)
+
+
+def leg_offsets(d, contact, fps, blend_sec):
+    """P5 (docs/mocap_drift.md 10절): 몸을 d (T,2) 만큼 옮길 때 디딘 발목을 되돌릴 양 (T,2발,2).
+    디딤 구간 안에서는 구간 시작부터 쌓인 d, 구간이 끝나면 blend_sec 동안 직선으로 0 까지 줄인다"""
+    from scipy.ndimage import label
+    T = len(d)
+    o = np.zeros((T, 2, 2))
+    nb = max(1, int(round(blend_sec * fps)))
+    for f in (0, 1):
+        lab, n = label(np.asarray(contact[:, f], bool))
+        for i in range(1, n + 1):
+            idx = np.where(lab == i)[0]
+            s0, e0 = idx[0], idx[-1]
+            o[idx, f] = d[idx] - d[s0]
+            for j in range(1, nb + 1):
+                if e0 + j >= T or contact[e0 + j, f]:
+                    break
+                o[e0 + j, f] = o[e0, f] * (1.0 - j / (nb + 1))
+    return o
+
+
+MP_LEGS = ((23, 25, 27, (29, 31)), (24, 26, 28, (30, 32)))     # MediaPipe 33: 엉덩이, 무릎, 발목, (뒤꿈치, 발끝)
+
+
+def apply_leg_ik_mp33(W, o):
+    """MediaPipe 33 세계 좌표 W 에서 발목을 (발목 − o) 로 옮기도록 다리 IK. 반환: 새 W, 못 닿은 거리 (T,2)"""
+    W = W.copy()
+    resid = np.zeros((len(W), 2))
+    for f, (h, k, a, feet) in enumerate(MP_LEGS):
+        m = np.abs(o[:, f]).sum(1) > 0
+        if not m.any():
+            continue
+        tgt = W[:, a].copy()
+        tgt[:, [0, 2]] -= o[:, f]
+        K2, A2, r = two_bone_ik(W[m, h], W[m, k], W[m, a], tgt[m])
+        dA = A2 - W[m, a]
+        W[m, k], W[m, a] = K2, A2
+        for q in feet:
+            W[m, q] += dA
+        resid[m, f] = r
+    return W, resid
+
+
 def align_bg(bg, src_frames):
     """s83 배경 npz(dict 또는 np.load)를 GEM-X 프레임에 맞춘다 → H (T,3,3), shift (T,), ok (T,).
     GEM-X 앞 프레임과 이 프레임이 배경 파일에서도 바로 이웃이면 그 H, 아니면 단위 행렬·ok False"""
@@ -146,7 +219,8 @@ def contact_prob(z):
     return 1.0 / (1.0 + np.exp(-z["static_conf_logits"].astype(np.float64)))
 
 
-def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None, cam_thr=None, path=None, path_tau=None, path_eps=None, c3_p=None):
+def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None, cam_thr=None, path=None, path_tau=None, path_eps=None, c3_p=None,
+          path_blend=None):
     """GEM-X npz (np.load 결과) → 최종 세계 좌표와 중간값 dict. 파일을 쓰지 않는다 (시험용).
     bg: s83 배경 npz (없으면 M1~M3를 못 쓰고 M0), cam_contact: m0~m3 (기본 CAM_CONTACT), cam_thr: M1·M3 문턱 (기본 CAM_THR)
     path: p0~p4 골반 수평 경로 (기본 PATH_MODE), path_tau: P2·P4 τ (기본 PATH_TAU), path_eps: P4 ε (기본 PATH_EPS).
@@ -167,7 +241,7 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
     h, ground, _ = height_with_rule(hy.to_npz_frame(W, R), img, fps, height_rule or HEIGHT_RULE, W)
     static = fc.static_frames(R)
     pmode, pused, path_static = path or PATH_MODE, path or PATH_MODE, None
-    if pmode not in ("p0", "p1", "p2", "p3", "p4"):
+    if pmode not in ("p0", "p1", "p2", "p3", "p4", "p5"):
         raise ValueError(f"모르는 경로 방법: {pmode}")
     Wp, p4_target = W, None
     if pmode != "p0":
@@ -181,13 +255,16 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
                 pused = "p0"
         if pused != "p0":
             tau = path_tau if path_tau is not None else PATH_TAU
-            if pmode in ("p2", "p4") and tau is None:
+            if pmode in ("p2", "p4", "p5") and tau is None:
                 raise ValueError(f"{pmode} 에는 τ 가 필요하다 (path_tau)")
-            if pmode == "p4":                                      # P4: 경로는 F1 뒤에 고친다 (아래)
+            if pmode in ("p4", "p5"):                              # P4·P5: 경로는 F1 뒤에 고친다 (아래)
                 p4_target = camera_path(W, C, R, "p2", tau, fps)
-                p4_eps = path_eps if path_eps is not None else PATH_EPS
+                p4_eps = 1.0 if pmode == "p5" else (path_eps if path_eps is not None else PATH_EPS)
                 if p4_eps is None:
                     raise ValueError("p4 에는 ε 가 필요하다 (path_eps)")
+                p5_blend = path_blend if path_blend is not None else PATH_P5_BLEND
+                if pmode == "p5" and p5_blend is None:
+                    raise ValueError("p5 에는 blend 가 필요하다 (path_blend)")
             else:
                 pxz = camera_path(W, C, R, pmode, tau, fps)
                 Wp = W.copy()
@@ -232,17 +309,62 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
     else:
         raise ValueError(f"모르는 판정: {contact}")
     final = anchor_contacts(base, c)[0] if pused == "p3" else s36.fix_trajectory(base, c)[0]
-    if p4_target is not None and pused == "p4":
+    leg_o, ik_resid = None, None
+    if p4_target is not None and pused in ("p4", "p5"):
         Fh = final[:, list(HIPS)].mean(1)[:, [0, 2]]
         target = p4_target - p4_target.mean(0) + Fh.mean(0)         # 목표는 모양만 쓰고 위치는 F1 뒤 경로 평균에 맞춘다
         corr = spread_correction(Fh, target, c, tau, p4_eps, fps)
         final = final.copy()
         final[:, :, [0, 2]] += corr[:, None]
+        if pused == "p5":                                          # 디딘 발은 그 자리에 두고 다리 IK 로 흡수 (10절)
+            leg_o = leg_offsets(corr, c, fps, p5_blend)
     shift_root = (final - W)[:, list(HIPS)].mean(1)                # 몸 전체를 옮긴 양 (모든 관절이 같다)
     assert np.allclose(final - W, shift_root[:, None], atol=1e-6), "후처리가 몸 전체 이동이 아님"
-    return dict(world=final, base=base, raw=W, shift=shift_root, contact=c, air=~np.asarray(ground, bool), static=cue_static, static_rot=static,
+    if leg_o is not None:
+        final, ik_resid = apply_leg_ik_mp33(final, leg_o)
+    return dict(world=final, leg_offset=leg_o, ik_resid=ik_resid, base=base, raw=W, shift=shift_root, contact=c, air=~np.asarray(ground, bool), static=cue_static, static_rot=static,
                 fps=fps, prob=prob, cam_contact=used, bg_shift=shift, static_bg_ratio=static_bg_ratio,
                 path=pused, path_static_ratio=path_static)
+
+
+SOMA_LEGS = (("LeftLeg", "LeftShin", "LeftFoot"), ("RightLeg", "RightShin", "RightFoot"))
+
+
+def soma_leg_ik(names, par, Rl, offsets, Jw, o):
+    """P5: SOMA 뼈대(부모 기준 회전 Rl (T,J,3,3), 열 벡터 기준)에서 발목(Foot 관절)을 (발목 − o) 로 옮기도록 허벅지·정강이 회전을 바꾸고,
+    발은 세계 방향을 그대로 둔다. Jw: 지금 세계 관절 (T,J,3). 반환: 새 Rl, 새 세계 관절 (FK)"""
+    J = len(names)
+    idx = {n: i for i, n in enumerate(names)}
+    G = [None] * J
+    for j in range(J):
+        G[j] = Rl[:, j] if par[j] < 0 else G[par[j]] @ Rl[:, j]
+    Rl = Rl.copy()
+    for f, (hn, kn, an) in enumerate(SOMA_LEGS):
+        m = np.abs(o[:, f]).sum(1) > 0
+        if not m.any():
+            continue
+        h, k, a = idx[hn], idx[kn], idx[an]
+        H, K, A = Jw[m, h], Jw[m, k], Jw[m, a]
+        tgt = A.copy()
+        tgt[:, [0, 2]] -= o[m, f]
+        K2, A2, _ = two_bone_ik(H, K, A, tgt)
+        Rth = rot_between(K - H, K2 - H)
+        Gh = Rth @ G[h][m]
+        Rsh = rot_between(np.einsum("tij,tj->ti", Rth, A - K), A2 - K2)
+        Gk = Rsh @ Rth @ G[k][m]
+        Gp = G[par[h]][m] if par[h] >= 0 else np.repeat(np.eye(3)[None], m.sum(), 0)
+        Rl[m, h] = np.swapaxes(Gp, -1, -2) @ Gh
+        Rl[m, k] = np.swapaxes(Gh, -1, -2) @ Gk
+        Rl[m, a] = np.swapaxes(Gk, -1, -2) @ G[a][m]                   # 발의 세계 회전은 그대로
+    G = [None] * J
+    P = np.zeros_like(Jw)
+    for j in range(J):
+        if par[j] < 0:
+            G[j], P[:, j] = Rl[:, j], Jw[:, j]
+        else:
+            G[j] = G[par[j]] @ Rl[:, j]
+            P[:, j] = P[:, par[j]] + np.einsum("tij,j->ti", G[par[j]], offsets[j])
+    return Rl, P
 
 
 def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=None, skeletons=("mixamo",), bg_npz=None, cam_contact=None,
@@ -261,6 +383,9 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
     s = solve(z, mp, contact, bg=bg, cam_contact=cam_contact, path=path)
     names, par, Rl, offsets, root, spread, Jg = skeleton(z, fingers=fingers)
     shift = s["shift"]
+    if s.get("leg_offset") is not None:                                # P5: SOMA 다리 회전도 같은 발목 목표로 바꾼다
+        Rl, Jg = soma_leg_ik(names, par, Rl, offsets, Jg + shift[:, None], s["leg_offset"])
+        Jg = Jg - shift[:, None]
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     bvh = out_dir / f"{name}.bvh"
@@ -307,6 +432,8 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
                contact_ratio_left=float(s["contact"][:, 0].mean()), contact_ratio_right=float(s["contact"][:, 1].mean()),
                air_frames=int(s["air"].sum()), static_camera_ratio=float(s["static_rot"].mean()), cam_contact=s["cam_contact"], path=s["path"],
                path_static_ratio=s["path_static_ratio"],
+               ik_reach_miss_p99_cm=(float(np.percentile(s["ik_resid"][np.abs(s["leg_offset"]).sum(2) > 0], 99) * 100)
+                                     if s.get("ik_resid") is not None and (np.abs(s["leg_offset"]).sum(2) > 0).any() else None),
                static_camera_ratio_bg=s["static_bg_ratio"], static_cue_ratio=float(s["static"].mean()),
                bg_shift_pct_median=(float(np.nanmedian(s["bg_shift"])) if s["bg_shift"] is not None and np.isfinite(s["bg_shift"]).any() else None),
                height_shift_cm=[float(shift[:, 1].min() * 100), float(shift[:, 1].max() * 100)],

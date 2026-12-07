@@ -522,6 +522,56 @@ def test_c3_union():
     assert (fc.contact_c3(a, np.zeros((10, 6)), 30.0, 0.5) == a).all()
 
 
+def test_p5_leg_ik():
+    """P5 (docs/mocap_drift.md 10절): 몸은 P4(ε=1)만큼 옮기고, 디딘 발목은 P0 처럼 움직이지 않으며, 다리 뼈 길이는 그대로다.
+    process 의 BVH 를 다시 읽은 관절이 저장한 관절과 같다"""
+    class Npz(dict):
+        files = property(lambda self: list(self))
+    z0 = Npz(load_npz(GEMX))
+    T = len(z0["src_frames"])
+    drift = np.zeros((T, 1, 3), np.float32)
+    drift[:, 0, 0] = np.arange(T) * 0.01
+    z1 = Npz(z0, joints_global=z0["joints_global"] + drift)
+    bg = dict(bg_H=np.repeat(np.eye(3)[None], T, 0), bg_shift_pct=np.zeros(T), bg_ok=np.ones(T, bool), src_frames=z0["src_frames"])
+    old = pp.PATH_GATE_THR
+    pp.PATH_GATE_THR = 3.0
+    try:
+        a = pp.solve(z1, None, bg=bg)
+        b = pp.solve(z1, None, bg=bg, path="p5", path_tau=2.0, path_blend=0.2)
+        p4 = pp.solve(z1, None, bg=bg, path="p4", path_tau=2.0, path_eps=1.0)
+        assert b["path"] == "p5" and b["leg_offset"] is not None
+        hip = lambda s: s["world"][:, [23, 24]].mean(1)                              # noqa: E731
+        assert np.abs(hip(b) - hip(p4)).max() < 1e-9, "P5 골반이 P4(ε=1)와 다름"
+        c = b["contact"]
+        for f, ank in ((0, 27), (1, 28)):
+            both = c[1:, f] & c[:-1, f]
+            va = np.linalg.norm(np.diff(a["world"][:, ank][:, [0, 2]], axis=0), axis=1)[both]
+            vb = np.linalg.norm(np.diff(b["world"][:, ank][:, [0, 2]], axis=0), axis=1)[both]
+            ok = (b["ik_resid"][1:, f] < 1e-6)[both] & (b["ik_resid"][:-1, f] < 1e-6)[both]    # 다리가 다 펴져 못 닿은 프레임은 빼고 본다
+            assert np.abs(vb - va)[ok].max() < 1e-6, "디딘 발목이 P0 와 다르게 움직임"
+        for h, k, an in ((23, 25, 27), (24, 26, 28)):
+            for x, y in ((h, k), (k, an)):
+                la = np.linalg.norm(a["world"][:, x] - a["world"][:, y], axis=1)
+                lb = np.linalg.norm(b["world"][:, x] - b["world"][:, y], axis=1)
+                assert np.abs(la - lb).max() < 1e-6, "다리 뼈 길이가 바뀜"
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            src = tmp / "g.npz"
+            np.savez(src, **z1)
+            T0 = len(z1["src_frames"])
+            np.savez(tmp / "bg.npz", **bg)
+            pp.PATH_P5_BLEND, oldb = 0.2, pp.PATH_P5_BLEND
+            try:
+                rep = pp.process(src, tmp / "out", None, skeletons=(), bg_npz=tmp / "bg.npz", path="p5")
+            finally:
+                pp.PATH_P5_BLEND = oldb
+            assert rep["path"] == "p5" and rep["bvh_roundtrip_err_max_mm"] < 0.1, rep.get("bvh_roundtrip_err_max_mm")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    finally:
+        pp.PATH_GATE_THR = old
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_") and callable(f):
