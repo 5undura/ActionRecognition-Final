@@ -92,7 +92,8 @@ def mp_input(z, crop):
     return dict(img=img, vis=im[..., 3], det=np.isin(idx, np.unique(k["data"][:, 0]).astype(int)))
 
 
-def evaluate(seq, npz, crop, thr_fast):
+def evaluate(seq, npz, crop, thr_fast, solve_kw=None):
+    """solve_kw: postprocess.solve에 더 넘길 인자 (s84: bg, cam_contact, cam_thr). 없으면 예전과 같다"""
     d = ev.load_sequence(seq, KP_DIR, GT_DIR)
     z = dict(np.load(npz, allow_pickle=True))
     z["_seq"] = seq
@@ -111,7 +112,7 @@ def evaluate(seq, npz, crop, thr_fast):
     consecutive[1:] &= det[:-1]
 
     zz = np.load(npz, allow_pickle=True)                                # solve는 np.load 결과를 받는다
-    s = postprocess.solve(zz, mp_input(z, crop), "c1")
+    s = postprocess.solve(zz, mp_input(z, crop), "c1", **(solve_kw or {}))
     names = z["joint_names"]
     C = soma_names_to_mp33(z["joints_incam"], names, y_down=True).astype(np.float64)[pos]
     W = s["raw"][pos]

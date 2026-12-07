@@ -33,6 +33,81 @@ C1 = dict(h=0.12, v=0.5, k=0.5)          # results/capture/foot_slide2_tune.json
 C2_THRESHOLD = 0.25                     # docs/mocap_foot_slide2.md 사후 비교 C2
 HEIGHT_RULE = "ce"                      # s26.height_with_rule. 보고서 표 13·14와 s72 C1F1은 c (ce와 공중 프레임 높이만 다름)
 HIPS = (23, 24)
+CAM_CONTACT = "m0"                      # 움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md). m0 = 지금 그대로
+CAM_THR = dict(m1=30.0, m3=30.0)        # M1·M3 배경 이동 문턱 [%/초], 조정 세트에서 고른 값 (results/capture/mocap_cam_contact.json tune.chosen_thr)
+PATH_MODE = "p0"                        # 골반 수평 경로 (docs/mocap_drift.md). p0 = 지금 그대로
+PATH_TAU = None                         # P2 차단 주기 τ [초], 조정 세트에서 고른 값 (results/capture/mocap_drift.json)
+PATH_MIN_STATIC = 0.9                   # 배경 움직임 고정 판정 비율이 이보다 낮으면 P0
+PATH_GATE_THR = None                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap_drift.md 7.1)
+
+
+def anchor_contacts(W, contact):
+    """P3 (docs/mocap_drift.md 3절): 디딤 구간마다 발목을 그 구간 평균 위치에 고정하고, 구간 사이 보정은 직선으로 잇는다.
+    보정이 쌓이지 않는다 (F1 = s36.fix_trajectory 와 다른 점). 반환: 고친 세계 좌표, 옮긴 양 (T,3)"""
+    import s36_foot_slide as s36
+    T = len(W)
+    ank = W[:, [s36.pp.L_ANKLE, s36.pp.R_ANKLE]][:, :, [0, 2]]
+    acc, cnt = np.zeros((T, 2)), np.zeros(T)
+    for f in range(2):
+        m = np.asarray(contact[:, f], bool)
+        t = 0
+        while t < T:
+            if m[t]:
+                e = t
+                while e + 1 < T and m[e + 1]:
+                    e += 1
+                A = ank[t:e + 1, f].mean(0)
+                acc[t:e + 1] += A - ank[t:e + 1, f]
+                cnt[t:e + 1] += 1
+                t = e + 1
+            else:
+                t += 1
+    has = cnt > 0
+    delta = np.zeros((T, 2))
+    if has.any():
+        delta[has] = acc[has] / cnt[has, None]
+        idx = np.arange(T)
+        for c in range(2):
+            delta[:, c] = np.interp(idx, idx[has], delta[has, c])
+    shift = np.zeros((T, 3))
+    shift[:, [0, 2]] = delta
+    return W + shift[:, None], shift
+
+
+def camera_path(W, C, R, mode, tau, fps):
+    """P1·P2·P3의 골반 수평 경로 (T,2): 카메라 좌표 골반을 평균 회전 하나로 세계 방향으로 돌린 것 (P2는 느린 성분만)"""
+    import s70_foot_contact as fc
+    from scipy.ndimage import gaussian_filter1d
+    Rb = fc.mean_rotation(R)
+    q = C[:, list(HIPS)].mean(1) @ Rb.T                            # w @ R = c 이므로 c @ Rᵀ = w
+    w = W[:, list(HIPS)].mean(1)[:, [0, 2]]
+    p1 = q[:, [0, 2]] - q[:, [0, 2]].mean(0) + w.mean(0)
+    if mode != "p2":
+        return p1
+    sig = tau / (2 * np.pi) * fps
+    lp = lambda x: gaussian_filter1d(x, sig, axis=0, mode="nearest")  # noqa: E731
+    return lp(p1) + (w - lp(w))
+
+
+def align_bg(bg, src_frames):
+    """s83 배경 npz(dict 또는 np.load)를 GEM-X 프레임에 맞춘다 → H (T,3,3), shift (T,), ok (T,).
+    GEM-X 앞 프레임과 이 프레임이 배경 파일에서도 바로 이웃이면 그 H, 아니면 단위 행렬·ok False"""
+    bs = np.asarray(bg["src_frames"], int)
+    src_frames = np.asarray(src_frames, int)
+    pos = np.clip(np.searchsorted(bs, src_frames), 0, len(bs) - 1)
+    hit = bs[pos] == src_frames
+    T = len(src_frames)
+    H = np.repeat(np.eye(3)[None], T, 0)
+    shift, ok = np.full(T, np.nan), np.zeros(T, bool)
+    adj = hit.copy()
+    adj[1:] &= hit[:-1] & (pos[1:] == pos[:-1] + 1)
+    adj[0] = hit[0]
+    bH, bshift, bok = np.asarray(bg["bg_H"], np.float64), np.asarray(bg["bg_shift_pct"], np.float64), np.asarray(bg["bg_ok"], bool)
+    H[adj] = bH[pos[adj]]
+    ok[adj] = bok[pos[adj]]
+    shift[adj] = bshift[pos[adj]]
+    H[~ok] = np.eye(3)
+    return H, shift, ok
 
 
 def load_mediapipe(z, kp_path):
@@ -49,8 +124,10 @@ def contact_prob(z):
     return 1.0 / (1.0 + np.exp(-z["static_conf_logits"].astype(np.float64)))
 
 
-def solve(z, mp=None, contact="c1", height_rule=None):
-    """GEM-X npz (np.load 결과) → 최종 세계 좌표와 중간값 dict. 파일을 쓰지 않는다 (시험용)."""
+def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None, cam_thr=None, path=None, path_tau=None):
+    """GEM-X npz (np.load 결과) → 최종 세계 좌표와 중간값 dict. 파일을 쓰지 않는다 (시험용).
+    bg: s83 배경 npz (없으면 M1~M3를 못 쓰고 M0), cam_contact: m0~m3 (기본 CAM_CONTACT), cam_thr: M1·M3 문턱 (기본 CAM_THR)
+    path: p0~p3 골반 수평 경로 (기본 PATH_MODE), path_tau: P2 τ (기본 PATH_TAU). bg로 고정 카메라가 확인될 때만 P1~P3, 아니면 P0"""
     import s22_hybrid as hy
     import s36_foot_slide as s36
     import s70_foot_contact as fc
@@ -65,24 +142,68 @@ def solve(z, mp=None, contact="c1", height_rule=None):
     R = hy.world_to_cam_rot(W, C)
     img = project(C, z["K"])[..., :2].astype(np.float64)
     h, ground, _ = height_with_rule(hy.to_npz_frame(W, R), img, fps, height_rule or HEIGHT_RULE, W)
-    base = hy.set_pelvis_height(W, h)
     static = fc.static_frames(R)
+    pmode, pused, path_static = path or PATH_MODE, path or PATH_MODE, None
+    if pmode not in ("p0", "p1", "p2", "p3"):
+        raise ValueError(f"모르는 경로 방법: {pmode}")
+    Wp = W
+    if pmode != "p0":
+        gthr = PATH_GATE_THR
+        if bg is None or gthr is None:
+            pused = "p0"                                           # 고정 카메라인지 모르면 지금 그대로
+        else:
+            Hg, sg, og = align_bg(bg, z["src_frames"])
+            path_static = float(fc.static_from_bg(sg, og, static, gthr).mean())
+            if path_static < PATH_MIN_STATIC:
+                pused = "p0"
+        if pused != "p0":
+            tau = path_tau if path_tau is not None else PATH_TAU
+            if pmode == "p2" and tau is None:
+                raise ValueError("p2 에는 τ 가 필요하다 (path_tau)")
+            pxz = camera_path(W, C, R, pmode, tau, fps)
+            Wp = W.copy()
+            Wp[:, :, [0, 2]] += (pxz - W[:, list(HIPS)].mean(1)[:, [0, 2]])[:, None]
+    base = hy.set_pelvis_height(Wp, h)
     prob = contact_prob(z)
+    mode = cam_contact or CAM_CONTACT
+    if mode not in ("m0", "m1", "m2", "m3"):
+        raise ValueError(f"모르는 카메라 디딤 방법: {mode}")
+    used, static_bg, shift, v2d = mode, None, None, None
+    if bg is not None:
+        Hb, shift, okb = align_bg(bg, z["src_frames"])
+        thr = cam_thr if cam_thr is not None else CAM_THR.get(mode)
+        if mode in ("m1", "m3"):
+            if thr is None:
+                raise ValueError(f"{mode} 문턱이 정해지지 않았다 (cam_thr)")
+            static_bg = fc.static_from_bg(shift, okb, static, thr)
+        if mode in ("m2", "m3") and mp is not None:
+            v2d = fc.foot_speed_2d_comp(mp["img"], mp["vis"], mp["det"], fps, Hb)
+    elif mode != "m0":
+        used = "m0"                                                # 배경 파일이 없으면 지금 그대로
+    cue_static = static_bg if static_bg is not None else static
+    static_bg_ratio = None                                         # 보고용: 배경 움직임 고정 판정 비율 (M1 문턱, 없으면 M3 문턱)
+    if bg is not None:
+        rthr = cam_thr if (cam_thr is not None and mode in ("m1", "m3")) else (CAM_THR.get(mode) if mode in ("m1", "m3") else (CAM_THR["m1"] or CAM_THR["m3"]))
+        if rthr is not None:
+            static_bg_ratio = float(fc.static_from_bg(shift, okb, static, rthr).mean())
     if contact == "c1":
-        c = fc.contact_c1(base, fps, C1["h"], C1["v"], C1["k"] if mp is not None else None, static=static, **(mp or {}))
+        c = fc.contact_c1(base, fps, C1["h"], C1["v"], C1["k"] if mp is not None else None, static=cue_static, v2d=v2d, **(mp or {}))
     elif contact == "c2":
         if prob is None:
             raise ValueError("--contact c2 에는 GEM-X 접촉 값이 필요하다 (gemx_batch.py --save-contact 로 다시 돌리기)")
         c = fc.gemx_contact(prob, fps, C2_THRESHOLD)
     else:
         raise ValueError(f"모르는 판정: {contact}")
-    final = s36.fix_trajectory(base, c)[0]
-    shift = (final - W)[:, list(HIPS)].mean(1)                     # 몸 전체를 옮긴 양 (모든 관절이 같다)
-    assert np.allclose(final - W, shift[:, None], atol=1e-6), "후처리가 몸 전체 이동이 아님"
-    return dict(world=final, base=base, raw=W, shift=shift, contact=c, air=~np.asarray(ground, bool), static=static, fps=fps, prob=prob)
+    final = anchor_contacts(base, c)[0] if pused == "p3" else s36.fix_trajectory(base, c)[0]
+    shift_root = (final - W)[:, list(HIPS)].mean(1)                # 몸 전체를 옮긴 양 (모든 관절이 같다)
+    assert np.allclose(final - W, shift_root[:, None], atol=1e-6), "후처리가 몸 전체 이동이 아님"
+    return dict(world=final, base=base, raw=W, shift=shift_root, contact=c, air=~np.asarray(ground, bool), static=cue_static, static_rot=static,
+                fps=fps, prob=prob, cam_contact=used, bg_shift=shift, static_bg_ratio=static_bg_ratio,
+                path=pused, path_static_ratio=path_static)
 
 
-def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=None, skeletons=("mixamo",)):
+def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=None, skeletons=("mixamo",), bg_npz=None, cam_contact=None,
+            path=None):
     """GEM-X npz 파일 → BVH, 관절 npz, 보고 json. 반환: 보고 dict"""
     from s35_export_bvh_gemx import fk_from_bvh, skeleton, write_bvh
 
@@ -93,7 +214,8 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
         raise ValueError(f"{gemx_npz.name}: 관절 회전(global_body_pose, global_global_orient)이 없어 BVH를 쓸 수 없다. "
                          "관절 위치만 저장한 예전 결과이니 colab/gemx_batch.py 로 다시 돌린다")
     mp = load_mediapipe(z, mp_npz)
-    s = solve(z, mp, contact)
+    bg = dict(np.load(bg_npz, allow_pickle=True)) if bg_npz is not None and Path(bg_npz).exists() else None
+    s = solve(z, mp, contact, bg=bg, cam_contact=cam_contact, path=path)
     names, par, Rl, offsets, root, spread, Jg = skeleton(z, fingers=fingers)
     shift = s["shift"]
     out_dir = Path(out_dir)
@@ -127,6 +249,12 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
         else:
             warnings.append(f"60초 넘는 영상이라 GEM-X를 조각 {len(z['chunk_starts'])}개로 나눠 돌렸다. 조각 경계에서 세계 좌표가 튈 수 있고, "
                             f"조각마다 몸 크기를 따로 추정해 BVH 뼈 길이(평균)와 최대 {spread:.1f}mm, 관절 위치는 최대 {err.max():.1f}mm 다를 수 있다")
+    if s["cam_contact"] != (cam_contact or CAM_CONTACT):
+        warnings.append(f"배경 움직임 파일이 없어 디딤 판정을 {cam_contact or CAM_CONTACT} 대신 m0(지금 그대로)로 했다")
+    if s["path"] != (path or PATH_MODE):
+        warnings.append(f"골반 경로를 {path or PATH_MODE} 대신 p0(GEM-X 세계 좌표)로 했다: "
+                        + ("배경 움직임 파일이 없어 고정 카메라인지 모른다" if bg is None else
+                           f"배경 움직임으로 본 고정 카메라 프레임 비율 {s['path_static_ratio']:.2f} < {PATH_MIN_STATIC}"))
     if mp is None and contact == "c1":
         warnings.append("MediaPipe 2D가 없어 C1을 3D 높이·속도만으로 판정했다 (k 없음)")
     if spread > 5 and "chunk_starts" not in z.files:
@@ -134,7 +262,10 @@ def process(gemx_npz, out_dir, mp_npz=None, contact="c1", fingers=False, name=No
     rep = dict(name=name, gemx=str(gemx_npz), mediapipe=str(mp_npz) if mp_npz else None, frames=int(len(root)), fps=s["fps"],
                joints=len(names), fingers=fingers, contact_mode=contact, height_rule=HEIGHT_RULE,
                contact_ratio_left=float(s["contact"][:, 0].mean()), contact_ratio_right=float(s["contact"][:, 1].mean()),
-               air_frames=int(s["air"].sum()), static_camera_ratio=float(s["static"].mean()),
+               air_frames=int(s["air"].sum()), static_camera_ratio=float(s["static_rot"].mean()), cam_contact=s["cam_contact"], path=s["path"],
+               path_static_ratio=s["path_static_ratio"],
+               static_camera_ratio_bg=s["static_bg_ratio"], static_cue_ratio=float(s["static"].mean()),
+               bg_shift_pct_median=(float(np.nanmedian(s["bg_shift"])) if s["bg_shift"] is not None and np.isfinite(s["bg_shift"]).any() else None),
                height_shift_cm=[float(shift[:, 1].min() * 100), float(shift[:, 1].max() * 100)],
                horizontal_shift_max_cm=float(hor.max() * 100), offset_spread_mm=float(spread),
                bvh=bvh.name, bvh_kb=round(bvh.stat().st_size / 1024, 1),

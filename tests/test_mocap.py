@@ -7,6 +7,9 @@
   5. 높이 규칙 ce: 공중 판정·닿은 프레임 높이는 c와 같고 공중 경계의 골반 단차가 작은지 (회오리 GEM-X 결과 하나)
   6. run.py --camera: 기본은 static이고 work/gemx를 쓰며, background면 work/gemx_background를 쓰고 report.json에 모드와 회전 크기를 적는지
   7. gemx_batch --camera-mode: 주지 않으면 static이고, GEM-X 결과에 카메라 회전이 있어도 저장 항목은 camera_mode 하나만 늘어나는지
+  8. 움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md): 가짜 배경 이동을 준 2D 발 궤적에서 M2가 이동을 빼는지, 배경 고정 판정,
+     postprocess의 bg·cam_contact 인자, run.py bg 단계가 가짜 팬 영상의 이동을 맞게 재는지
+  9. 골반 경로 (docs/mocap_drift.md): 가짜 흐르는 세계 좌표에서 P1·P2가 흐름을 없애는지, 움직이는 카메라·배경 파일 없음이면 P0, P3 디딤 고정
 사용: python tests/test_mocap.py   (pytest가 있으면 python -m pytest tests 로도 된다)
 """
 import json
@@ -326,6 +329,121 @@ def test_gemx_camera_default():
     assert list(gb.camera_fields("background", {}, T, "x")) == ["camera_mode"]            # 조각으로 돌린 영상
     bg = gb.camera_fields("background", r, T, "x")
     assert bg["camera_R_w2c"].shape == (T, 3, 3) and bg["camera_skipped_frames"] == 1 and bg["camera_max_gap"] == 3
+
+
+def fake_pan(T=90, fps=30.0, speed=12.0):
+    """땅에 붙은 발(세계에서 정지)을 카메라가 가로로 speed px/프레임 따라가며 찍은 가짜 2D (배경 호모그래피 = 평행 이동)"""
+    rng = np.random.default_rng(1)
+    img = np.zeros((T, 33, 2))
+    img[:, :, 0] = rng.uniform(400, 600, 33)                              # 몸 관절은 화면 안 아무 데나 (몸 크기만 쓰임)
+    img[:, :, 1] = rng.uniform(200, 600, 33)
+    img[:, [11, 12], 1], img[:, [23, 24], 1] = 300.0, 500.0               # 몸 크기 200px
+    img[:, [11, 12, 23, 24], 0] = 500.0
+    img[:, 29], img[:, 31] = [500.0, 650.0], [530.0, 652.0]               # 왼발 뒤꿈치·발끝: 세계에서 정지
+    img[:, 30] = [600.0, 650.0] + np.c_[np.arange(T) * 8.0, np.zeros(T)]  # 오른발: 세계에서 8px/프레임 움직임
+    img[:, 32] = img[:, 30] + [30.0, 2.0]
+    cam = -speed * np.arange(T)                                           # 카메라가 오른쪽으로 → 화면에서는 모두 왼쪽으로
+    img[:, :, 0] += cam[:, None]
+    H = np.repeat(np.eye(3)[None], T, 0)
+    H[1:, 0, 2] = -speed                                                  # 앞 프레임 → 이 프레임: x − speed
+    return img, np.ones((T, 33)), np.ones(T, bool), fps, H
+
+
+def test_bg_compensated_foot_speed():
+    """M2: 배경 이동을 빼면 땅에 붙은 발의 2D 속도가 0, 움직이는 발은 세계 속도 그대로. H가 모두 단위 행렬이면 M0와 같다"""
+    import s70_foot_contact as fc
+    img, vis, det, fps, H = fake_pan()
+    raw = fc.foot_speed_2d(img, vis, det, fps)
+    comp = fc.foot_speed_2d_comp(img, vis, det, fps, H)
+    assert raw[:, 0].min() > 1.0, "가짜 영상에서 정지 발이 화면에서 움직이지 않음"
+    assert np.abs(comp[:, 0]).max() < 1e-6, "카메라 움직임을 빼지 못함"
+    assert np.allclose(comp[:, 1], 8.0 * fps / 200.0), "움직이는 발 속도가 세계 속도와 다름"
+    same = fc.foot_speed_2d_comp(img, vis, det, fps, np.repeat(np.eye(3)[None], len(img), 0))
+    assert np.array_equal(same, raw), "H가 단위 행렬인데 M0와 다름"
+    shift = np.full(len(img), 5.0)
+    shift[40:50] = 50.0
+    st = fc.static_from_bg(shift, np.ones(len(img), bool), np.ones(len(img), bool), 10.0)
+    assert st[:38].all() and not st[42:48].any(), "배경 이동 고정 판정이 틀림"
+    fb = fc.static_from_bg(shift, np.zeros(len(img), bool), np.zeros(len(img), bool), 10.0)
+    assert not fb.any(), "배경을 못 잰 프레임은 static_frames 값을 써야 함"
+
+
+def test_post_bg_option():
+    """postprocess: bg가 없으면 m0로 돌고, 단위 행렬 bg와 m2는 m0와 같은 결과, m1·m3는 배경 이동 문턱으로 고정 판정"""
+    z = np.load(GEMX, allow_pickle=True)
+    from postprocess import load_mediapipe
+    mp = load_mediapipe(z, MP)
+    s0 = pp.solve(z, mp)
+    T = len(z["src_frames"])
+    bg = dict(bg_H=np.repeat(np.eye(3)[None], T, 0), bg_shift_pct=np.zeros(T), bg_ok=np.ones(T, bool), src_frames=z["src_frames"])
+    s2 = pp.solve(z, mp, bg=bg, cam_contact="m2")
+    assert np.array_equal(s0["contact"], s2["contact"]) and np.allclose(s0["world"], s2["world"])
+    s1 = pp.solve(z, mp, bg=bg, cam_contact="m1", cam_thr=3.0)
+    assert s1["static"].all() and s1["cam_contact"] == "m1"
+    assert pp.solve(z, mp, cam_contact="m1", cam_thr=3.0)["cam_contact"] == "m0"
+    moving = dict(bg, bg_shift_pct=np.full(T, 100.0))
+    assert not pp.solve(z, mp, bg=moving, cam_contact="m3")["static"].any(), "m3 기본 문턱(CAM_THR)을 쓰지 않음"
+
+
+def test_run_bg_stage():
+    """run.py bg 단계 (s83): 무늬 배경을 4px/프레임씩 가로로 훑는 가짜 영상에서 평행 이동과 %/초를 맞게 재는지"""
+    import cv2
+    rng = np.random.default_rng(0)
+    big = cv2.GaussianBlur((rng.uniform(0, 255, (300, 600)) ).astype(np.uint8), (0, 0), 2)
+    big = cv2.cvtColor(cv2.equalizeHist(big), cv2.COLOR_GRAY2BGR)
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        video = d / "pan.mp4"
+        wr = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"mp4v"), 30, (320, 240))
+        for i in range(30):
+            wr.write(np.ascontiguousarray(big[20:260, 10 + 4 * i:330 + 4 * i]))
+        wr.release()
+        gx = d / "gx.npz"
+        np.savez(gx, src_frames=np.arange(30))
+        info = run.run_bg(video, d / "bg.npz", None, gx, d / "none.npz")
+        z = load_npz(d / "bg.npz")
+        assert info["boxes"] == "mediapipe" and z["bg_ok"][1:].all()
+        assert np.allclose(z["bg_H"][1:, 0, 2], -4.0, atol=0.3), z["bg_H"][1:, 0, 2]
+        assert abs(np.median(z["bg_shift_pct"]) - 4 / 320 * 100 * 30) < 3.0
+
+
+def test_camera_path_removes_drift():
+    """P1·P2 (docs/mocap_drift.md): 세계 좌표에만 흐름(프레임마다 일정하게 밀림)을 넣으면, 카메라 좌표에서 온 경로는 흐름이 없어지고
+    P0는 흐름이 그대로 남는다. 배경 움직임으로 고정 카메라가 아니면 P0로 돌아간다"""
+    class Npz(dict):                                                               # np.load 결과처럼 .files 가 있는 dict
+        files = property(lambda self: list(self))
+    z0 = Npz(load_npz(GEMX))
+    T = len(z0["src_frames"])
+    drift = np.zeros((T, 1, 3), np.float32)
+    drift[:, 0, 0], drift[:, 0, 2] = np.arange(T) * 0.01, np.arange(T) * 0.005     # 프레임마다 1cm, 0.5cm
+    z1 = Npz(z0, joints_global=z0["joints_global"] + drift)
+    bg = dict(bg_H=np.repeat(np.eye(3)[None], T, 0), bg_shift_pct=np.zeros(T), bg_ok=np.ones(T, bool), src_frames=z0["src_frames"])
+    old = pp.PATH_GATE_THR
+    pp.PATH_GATE_THR = 3.0
+    try:
+        hip = lambda s: s["base"][:, [23, 24]].mean(1)[:, [0, 2]]                      # noqa: E731 (F1 앞 경로)
+        for path, tau in (("p0", None), ("p1", None), ("p2", 2.0)):
+            a, b = pp.solve(z0, None, bg=bg, path=path, path_tau=tau), pp.solve(z1, None, bg=bg, path=path, path_tau=tau)
+            d = hip(b) - hip(a)
+            d -= d.mean(0)
+            end = np.linalg.norm(d[-1] - d[0])
+            if path == "p0":
+                assert end > 0.9 * np.linalg.norm(drift[-1, 0, [0, 2]]), "P0에 흐름이 남아 있어야 함"
+            elif path == "p1":
+                assert np.abs(d).max() < 1e-6 and b["path"] == "p1", "P1이 흐름을 없애지 못함"
+            else:
+                mid = slice(T // 4, 3 * T // 4)
+                assert np.abs(d[mid]).max() < 0.02 and b["path"] == "p2", "P2 가운데 구간에 흐름이 남음"
+        moving = dict(bg, bg_shift_pct=np.full(T, 50.0))
+        assert pp.solve(z1, None, bg=moving, path="p1")["path"] == "p0", "움직이는 카메라에서는 P0"
+        assert pp.solve(z1, None, path="p1")["path"] == "p0", "배경 파일이 없으면 P0"
+        c = np.zeros((T, 2), bool)
+        c[10:40, 0] = True
+        W, sh = pp.anchor_contacts(pp.solve(z1, None, bg=bg, path="p1")["base"], c)
+        ank = W[10:40, 27][:, [0, 2]]
+        assert np.abs(ank - ank.mean(0)).max() < 1e-9, "P3 디딤 구간에서 발목이 고정되지 않음"
+    finally:
+        pp.PATH_GATE_THR = old
 
 
 if __name__ == "__main__":

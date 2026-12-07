@@ -11,6 +11,10 @@
 고정 카메라 구간: 프레임별 세계→카메라 회전이 시퀀스 평균 회전과 STATIC_DEG(15도) 안.
 k=None 이면 화면 단서를 쓰지 않는다 (3D 규칙만).
 
+움직이는 카메라용 (docs/mocap_cam_contact.md, 기존 함수의 기본 동작은 그대로):
+  static_from_bg     배경 움직임(s83_bg_motion.py의 bg_shift_pct)으로 고정 카메라 판정 (M1, M3)
+  foot_speed_2d_comp 앞뒤 프레임 발 위치를 배경 호모그래피로 이 프레임 화면에 옮긴 뒤 잰 2D 발 속도 (M2, M3)
+
 사후 C2 (gemx_contact): GEM-X 접촉 확률(s70_gemx_contact.py)에서 발마다 발목·발 중 큰 값 > p.
 
 MediaPipe 33관절 번호: 엉덩이 23/24, 발목 27/28, 뒤꿈치 29/30, 발끝 31/32, 어깨 11/12.
@@ -85,10 +89,65 @@ def foot_speed_2d(img, vis, det, fps):
     return out
 
 
-def contact_c1(W, fps, h, v, k=None, img=None, vis=None, det=None, static=None):
-    """디딤 판정 (T,2) = 왼발, 오른발. W: (T,33,3) 세계 좌표 (y 위, 바닥 y=0)"""
+def warp(H, p):
+    """호모그래피 H (T,3,3)로 점 p (T,N,2)를 옮긴다"""
+    q = np.concatenate([p, np.ones(p.shape[:-1] + (1,))], -1) @ np.transpose(H, (0, 2, 1))
+    return q[..., :2] / q[..., 2:3]
+
+
+def foot_speed_2d_comp(img, vis, det, fps, H):
+    """M2 (docs/mocap_cam_contact.md 2.2): foot_speed_2d와 같되 카메라 움직임을 뺀 속도.
+    H: (T,3,3) 앞 프레임 → 이 프레임 배경 호모그래피 (첫 프레임은 무시). 이웃 프레임 발 위치를 이 프레임 화면으로 옮긴 뒤
+    가운데 차분 v_t = (H_{t+1}^-1 p_{t+1} − H_t p_{t-1}) / 2. 모든 H가 단위 행렬이면 foot_speed_2d와 같다."""
+    body = body_size_px(img, det)
+    T = len(img)
+    out = np.full((T, 2), np.inf)
+    H = np.asarray(H, np.float64)
+    Hinv = np.linalg.inv(H)
+    for f, (_, pts) in enumerate(FEET):
+        p = img[:, list(pts)].astype(np.float64)
+        p = np.where(det[:, None, None], p, np.nan)
+        idx = np.arange(T)
+        for j in range(2):
+            for c in range(2):
+                v = p[:, j, c]
+                ok = np.isfinite(v)
+                if ok.sum() >= 2:
+                    p[:, j, c] = np.interp(idx, idx[ok], v[ok])
+        p = median_filter(p, size=(5, 1, 1), mode="nearest")
+        d = np.zeros_like(p)
+        if T >= 2:
+            nxt = warp(Hinv[1:], p[1:])                                       # t+1 → t 화면 (t = 0..T-2)
+            prv = warp(H[1:], p[:-1])                                         # t-1 → t 화면 (t = 1..T-1)
+            d[1:-1] = (nxt[1:] - prv[:-1]) / 2
+            d[0] = nxt[0] - p[0]
+            d[-1] = p[-1] - prv[-1]
+        sp = np.linalg.norm(d, axis=2).max(1) * fps / body
+        good = det & (vis[:, list(pts)].min(1) >= VIS_MIN)
+        out[good, f] = sp[good]
+    return out
+
+
+def static_from_bg(shift, ok, fallback, thr):
+    """M1·M3 고정 카메라 판정: 배경 이동 [%/초]의 5프레임 중앙값 < thr. 배경을 못 잰 프레임(ok False)은 fallback (static_frames)"""
+    s = np.where(ok, shift, np.nan).astype(np.float64)
+    idx = np.arange(len(s))
+    good = np.isfinite(s)
+    if good.sum() >= 1:
+        s = np.interp(idx, idx[good], s[good])                                # 필터 전에 빈 값 보간 (아래에서 fallback으로 덮음)
+        s = median_filter(s, size=5, mode="nearest")
+        st = s < thr
+    else:
+        st = np.zeros(len(s), bool)
+    return np.where(good, st, np.asarray(fallback, bool))
+
+
+def contact_c1(W, fps, h, v, k=None, img=None, vis=None, det=None, static=None, v2d=None):
+    """디딤 판정 (T,2) = 왼발, 오른발. W: (T,33,3) 세계 좌표 (y 위, 바닥 y=0).
+    v2d: 미리 잰 2D 발 속도 (T,2) [몸/초] (M2·M3의 foot_speed_2d_comp). 없으면 foot_speed_2d (지금과 같음)"""
     T = len(W)
-    v2d = foot_speed_2d(img, vis, det, fps) if k is not None else None
+    if k is not None and v2d is None:
+        v2d = foot_speed_2d(img, vis, det, fps)
     out = []
     for f, (ank, pts) in enumerate(FEET):
         low = W[:, list(pts), 1].min(1)

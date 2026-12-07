@@ -10,7 +10,8 @@
          0.25초 가우시안으로 다시 다듬고 다시 자른다.
   zoom : 창 가로 w(t) = w_lo + (1920 − w_lo)(0.5 + 0.5 s2(t)), s2 = 주기 3~8초 사인 3개, w_lo = max(1152, 상자 높이 최대 × 1.1 × 16/9),
          세로 = w × 9/16. 창 가운데는 1초로 다듬은 상자 가운데, 화면 안으로 자른다. 잘라낸 창을 1280×720으로 줄인다(INTER_AREA).
-  시드: numpy default_rng([시퀀스 번호, 종류(pan 0, zoom 1)])
+  시드: numpy default_rng([--seed-base + 시퀀스 번호, 종류(pan 0, zoom 1)]). --seed-base 기본 0 (docs/mocap_camera.md 세트 B와 같음),
+        docs/mocap_cam_contact.md 판정 세트(AIST++ 새 30, --gt-dir data/aist_gt_new)는 100
 출력: <out>/<종류>/<c01 이름>.mp4 (영상, 저장소에 안 올림), <out>/<종류>/<c01 이름>_crop.npz
       (x0, y0, w, h: 원본 프레임마다 실제로 자른 창 [px], inside: 상자가 창 안에 다 든 프레임, K, dist, src_fps, seed)
 사용 (OpenCV, SciPy, imageio-ffmpeg가 있는 환경, 예: gemx_env):
@@ -90,15 +91,15 @@ def zoom_path(box, fps, rng, W, H):
     return x0, y0, w, h
 
 
-def make(video, kind, seq_index, out_dir):
+def make(video, kind, seq_index, out_dir, gt_dir=GT_DIR, seed_base=0):
     import imageio_ffmpeg
     seq = video.stem.replace("_c01_", "_cAll_")
-    g = np.load(GT_DIR / f"{seq}.npz")
+    g = np.load(Path(gt_dir) / f"{seq}.npz")
     cap = cv2.VideoCapture(str(video))
     fps = cap.get(cv2.CAP_PROP_FPS)
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    seed = [seq_index, KINDS[kind]]
+    seed = [seed_base + seq_index, KINDS[kind]]
     rng = np.random.default_rng(seed)
     box = person_boxes(g, n, fps)
     x0, y0, w, h = (pan_path if kind == "pan" else zoom_path)(box, fps, rng, W, H)
@@ -141,15 +142,17 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--kinds", nargs="+", default=list(KINDS), choices=list(KINDS))
     ap.add_argument("--only", default=None)
+    ap.add_argument("--gt-dir", default=str(GT_DIR), help="정답 폴더 (subset.txt와 시퀀스 npz)")
+    ap.add_argument("--seed-base", type=int, default=0)
     a = ap.parse_args()
-    seqs = (GT_DIR / "subset.txt").read_text().split()
+    seqs = (Path(a.gt_dir) / "subset.txt").read_text().split()
     rows = []
     for kind in a.kinds:
         for i, seq in enumerate(seqs):
             video = Path(a.videos) / (seq.replace("_cAll_", "_c01_") + ".mp4")
             if a.only and a.only not in video.name:
                 continue
-            r = make(video, kind, i, Path(a.out) / kind)
+            r = make(video, kind, i, Path(a.out) / kind, a.gt_dir, a.seed_base)
             rows.append(r)
             print(f"[{kind}] {video.name}: 상자가 창 안 {r['inside']:.1%}, 창 가로 이동 {r['x_range_px']:.0f}px, "
                   f"배율 {r['zoom_range'][0]:.2f}~{r['zoom_range'][1]:.2f}", flush=True)
