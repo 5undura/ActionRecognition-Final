@@ -1,0 +1,32 @@
+합성 윈도우 1260개 추가: front_kick 420, roundhouse_kick 420, tornado_kick 420
+[Z7b_sj] folds 0 seed 45: bal_acc 0.376 | kick 0.431 | video 0.556 | front 0.27 round 0.29 torna 0.57
+[Z7b_sj] folds 0 seed 46: bal_acc 0.351 | kick 0.426 | video 0.500 | front 0.24 round 0.36 torna 0.45
+[Z7b_sj] folds 0 seed 47: bal_acc 0.406 | kick 0.464 | video 0.556 | front 0.30 round 0.35 torna 0.57
+[Z7b_sj] folds 0 seed 48: bal_acc 0.370 | kick 0.481 | video 0.500 | front 0.29 round 0.34 torna 0.48
+[Z7b_sj] folds 0 seed 49: bal_acc 0.403 | kick 0.447 | video 0.556 | front 0.31 round 0.38 torna 0.52
+[Z7b_sj] folds 0 seed 50: bal_acc 0.405 | kick 0.472 | video 0.500 | front 0.27 round 0.43 torna 0.51
+[Z7b_sj] folds 0 seed 51: bal_acc 0.382 | kick 0.461 | video 0.556 | front 0.25 round 0.35 torna 0.55
+[Z7b_sj] folds 0 seed 52: bal_acc 0.414 | kick 0.509 | video 0.556 | front 0.26 round 0.47 torna 0.52
+[Z7b_sj] folds 0 seed 53: bal_acc 0.385 | kick 0.438 | video 0.556 | front 0.26 round 0.39 torna 0.50
+[Z7b_sj] folds 0 seed 54: bal_acc 0.392 | kick 0.505 | video 0.556 | front 0.27 round 0.36 torna 0.55
+[Z7b_sj] folds 1 seed 45: bal_acc 0.420 | kick 0.551 | video 0.611 | front 0.27 round 0.43 torna 0.56
+[Z7b_sj] folds 1 seed 46: bal_acc 0.418 | kick 0.526 | video 0.556 | front 0.32 round 0.40 torna 0.53
+[Z7b_sj] folds 1 seed 47: bal_acc 0.419 | kick 0.531 | video 0.611 | front 0.23 round 0.43 torna 0.59
+[Z7b_sj] folds 1 seed 48: bal_acc 0.414 | kick 0.546 | video 0.556 | front 0.29 round 0.40 torna 0.56
+[Z7b_sj] folds 1 seed 49: bal_acc 0.398 | kick 0.501 | video 0.556 | front 0.23 round 0.44 torna 0.53
+[Z7b_sj] folds 1 seed 50: bal_acc 0.411 | kick 0.533 | video 0.611 | front 0.25 round 0.44 torna 0.54
+[Z7b_sj] folds 1 seed 51: bal_acc 0.402 | kick 0.509 | video 0.556 | front 0.22 round 0.46 torna 0.53
+[Z7b_sj] folds 1 seed 52: bal_acc 0.423 | kick 0.536 | video 0.556 | front 0.29 round 0.45 torna 0.54
+[Z7b_sj] folds 1 seed 53: bal_acc 0.430 | kick 0.521 | video 0.611 | front 0.24 round 0.44 torna 0.61
+[Z7b_sj] folds 1 seed 54: bal_acc 0.396 | kick 0.439 | video 0.556 | front 0.20 round 0.38 torna 0.61
+[Z7b_sj] folds 2 seed 45: bal_acc 0.380 | kick 0.434 | video 0.389 | front 0.29 round 0.36 torna 0.48
+[Z7b_sj] folds 2 seed 46: bal_acc 0.413 | kick 0.506 | video 0.500 | front 0.28 round 0.35 torna 0.61
+[Z7b_sj] folds 2 seed 47: bal_acc 0.419 | kick 0.532 | video 0.556 | front 0.29 round 0.38 torna 0.59
+[Z7b_sj] folds 2 seed 48: bal_acc 0.410 | kick 0.498 | video 0.500 | front 0.27 round 0.42 torna 0.54
+[Z7b_sj] folds 2 seed 49: bal_acc 0.380 | kick 0.482 | video 0.444 | front 0.23 round 0.41 torna 0.50
+[Z7b_sj] folds 2 seed 50: bal_acc 0.399 | kick 0.477 | video 0.500 | front 0.29 round 0.36 torna 0.54
+[Z7b_sj] folds 2 seed 51: bal_acc 0.405 | kick 0.512 | video 0.556 | front 0.29 round 0.40 torna 0.53
+[Z7b_sj] folds 2 seed 52: bal_acc 0.362 | kick 0.413 | video 0.389 | front 0.17 round 0.38 torna 0.54
+[Z7b_sj] folds 2 seed 53: bal_acc 0.444 | kick 0.546 | video 0.500 | front 0.33 round 0.40 torna 0.61
+[Z7b_sj] folds 2 seed 54: bal_acc 0.414 | kick 0.482 | video 0.500 | front 0.22 round 0.48 torna 0.55
+→ Z7b_sj: bal_acc 0.401 ± 0.021, kick 0.490 ± 0.040, video 0.533
