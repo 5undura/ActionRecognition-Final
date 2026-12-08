@@ -771,6 +771,65 @@ def figure_p5(res, seq=None):
     return seq
 
 
+def figure_p6(res, seq=None):
+    """P6 그림 (mocap_drift_p6.png): fresh 30 중 P0 + C1 (가)가 가운데인 시퀀스를 위에서 본 골반 경로(정답, P0 + C1, P6 + C3)와
+    fresh 30 평균 흐름. 다시 계산해서 그린다"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import s81_camera_eval as s81
+    plt.rcParams["font.family"] = "Malgun Gothic"
+    plt.rcParams["axes.unicode_minus"] = False
+    P6 = res["p6"]
+    J, tau, blend, c3p, omax = P6["judge"], P6["tau"], P6["blend"], P6["c3_p"], P6["omax"]
+    rows = J["per_seq"]
+    if seq is None:
+        seq = sorted(rows, key=lambda s: rows[s]["p0c1"]["traj_rmse"])[len(rows) // 2]   # P0 + C1 (가)가 가운데인 것
+    st = "aist_fresh"
+    kp, gt, src = dirs(st)
+    s81.KP_DIR, s81.GT_DIR = kp, gt
+    name = seq.replace("_cAll_", "_c01_")
+    zz = with_contact(np.load(src / f"{name}.npz", allow_pickle=True), st, name)
+    z = dict(zz)
+    z["_seq"] = seq
+    bg = dict(np.load(Path(FIG_WORK) / "bg" / BG_DIR[st] / f"{name}.npz", allow_pickle=True))
+    d, gi, keep, pos, det, time = frames_of(seq, st, z)
+    mp = s81.mp_input(z, None)
+    g = d["gt"][gi[keep]] / 100.0
+    gt_path = g[:, [ev.L_HIP, ev.R_HIP]].mean(1)[:, [0, 2]]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5.5))
+    ax = axes[0]
+    ax.plot(gt_path[det, 0] * 100, gt_path[det, 1] * 100, color="k", lw=1.6, label="정답")
+    for v, c, lab0 in (("p0c1", "#d62728", "P0 + C1"), ("p6c3", "#2ca02c", f"P6 + C3 omax={omax}")):
+        if v == "p0c1":
+            s = postprocess.solve(zz, mp, "c1", bg=bg, path="p0")
+        else:
+            s = postprocess.solve(zz, mp, "c3", bg=bg, path="p6", path_tau=tau, c3_p=c3p, path_blend=blend, path_omax=omax)
+        est = s["world"][pos][keep][:, list(hy.HIPS)].mean(1)[:, [0, 2]]
+        P, Q = est[det], gt_path[det]
+        Rm, t = rigid2d_fit(P, Q)
+        A = P @ Rm + t
+        ax.plot(A[:, 0] * 100, A[:, 1] * 100, color=c, lw=1.0, label=f"{lab0} (가) {rows[seq][v]['traj_rmse']:.1f}cm")
+    ax.set_aspect("equal")
+    ax.set_xlabel("x [cm]")
+    ax.set_ylabel("z [cm]")
+    ax.set_title(f"위에서 본 골반 경로 (전체를 회전·이동으로 맞춤)\n{seq}")
+    ax.legend(fontsize=8)
+    ax = axes[1]
+    for v, c, lab0 in (("p0c1", "#d62728", "P0 + C1"), ("p6c3", "#2ca02c", "P6 + C3")):
+        m = [J["means"][v][k] for k in ("drift_10s", "drift_20s", "drift_30s", "drift_end")]
+        ax.plot(range(4), m, marker="o", color=c, label=lab0)
+    ax.set_xticks(range(4), ["10초", "20초", "30초", "끝"])
+    ax.set_ylabel("처음 5초로 맞춘 뒤 오차 [cm]")
+    ax.set_title("fresh 30 평균 흐름 (나)")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    dst = RESULTS_DIR / "figures" / "mocap_drift_p6.png"
+    fig.savefig(dst, dpi=130)
+    print("그림", dst, seq)
+    return seq
+
+
 FIG_WORK = "C:/3DMoCap/cam_work"
 
 
@@ -804,6 +863,8 @@ def main():
     p.add_argument("--seq", default=None)
     p = sub.add_parser("figure-p5")
     p.add_argument("--seq", default=None)
+    p = sub.add_parser("figure-p6")
+    p.add_argument("--seq", default=None)
     a = ap.parse_args()
     if a.cmd == "stage0":
         stage0()
@@ -835,6 +896,9 @@ def main():
     elif a.cmd == "figure-p5":
         res = json.load(open(RESULTS_DIR / "capture" / "mocap_drift.json", encoding="utf-8"))
         figure_p5(res, a.seq)
+    elif a.cmd == "figure-p6":
+        res = json.load(open(RESULTS_DIR / "capture" / "mocap_drift.json", encoding="utf-8"))
+        figure_p6(res, a.seq)
 
 
 if __name__ == "__main__":
