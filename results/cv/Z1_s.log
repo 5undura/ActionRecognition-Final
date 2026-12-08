@@ -8,3 +8,4 @@
 [Z1_s] folds 2 seed 42: bal_acc 0.449 | kick 0.515 | video 0.611 | front 0.32 round 0.47 torna 0.55
 [Z1_s] folds 2 seed 43: bal_acc 0.466 | kick 0.551 | video 0.667 | front 0.25 round 0.55 torna 0.59
 [Z1_s] folds 2 seed 44: bal_acc 0.443 | kick 0.550 | video 0.722 | front 0.32 round 0.48 torna 0.54
+→ Z1_s: bal_acc 0.456 ± 0.015, kick 0.542 ± 0.026, video 0.586
