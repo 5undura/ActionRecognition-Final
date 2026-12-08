@@ -95,11 +95,24 @@ def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device, return_model=False):
     opt = torch.optim.Adam(model.parameters(), lr=a.lr, weight_decay=a.weight_decay)
     dl = DataLoader(TensorDataset(torch.from_numpy(Xtr), torch.from_numpy(ytr)), batch_size=16, shuffle=True,
                     generator=torch.Generator().manual_seed(seed))
+    mix, crop = getattr(a, "mixup", 0.0), getattr(a, "crop_aug", False)
     for _ in range(a.epochs):
         model.train()
         for xb, yb in dl:
             xb, yb = xb.to(device), yb.to(device)
-            loss = crit(model(xb), yb)
+            if crop and np.random.rand() < 0.5:   # Z6: 시간축 자르기·늘리기 (배치 전체에 같은 구간)
+                T = xb.shape[1]
+                L = np.random.randint(20, T)
+                s0 = np.random.randint(0, T - L + 1)
+                xb = torch.nn.functional.interpolate(xb[:, s0:s0 + L].transpose(1, 2), size=T, mode="linear",
+                                                     align_corners=True).transpose(1, 2).contiguous()
+            if mix > 0:   # Z5: 두 윈도우를 lam : 1-lam 으로 섞고, 손실도 같은 비율로 섞음
+                lam = float(np.random.beta(mix, mix))
+                perm = torch.randperm(len(xb), generator=torch.Generator().manual_seed(int(np.random.randint(1 << 30))))
+                out_ = model(lam * xb + (1 - lam) * xb[perm])
+                loss = lam * crit(out_, yb) + (1 - lam) * crit(out_, yb[perm])
+            else:
+                loss = crit(model(xb), yb)
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -163,6 +176,14 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS,
                     help="S: 시드 목록 (기본 42 43 44). 시드 확장 검증에서 42~51처럼 늘릴 때")
     ap.add_argument("--device", default="cpu", help="S: cpu(기본) 또는 cuda")
+    # Z 실험 (docs/plan_accuracy_z.md). 기본값이면 예전과 똑같이 동작
+    ap.add_argument("--input", choices=["world", "xy", "img", "world_img", "bone", "vel"], default="world",
+                    help="Z1 xy=깊이 빼기, Z2 img=화면 2D+visibility, Z3 world_img=둘 다, Z7 bone·vel=뼈 벡터·속도")
+    ap.add_argument("--img-dataset", default="dataset_img", help="--input img/world_img 일 때 실제 영상의 2D 윈도우 (z0_build_img.py)")
+    ap.add_argument("--mixup", type=float, default=0.0, help="Z5: mixup 알파 (0이면 끔)")
+    ap.add_argument("--crop-aug", action="store_true", help="Z6: 배치마다 50%% 확률로 20~29프레임을 잘라 30프레임으로 늘림")
+    ap.add_argument("--save-run-preds", action="store_true", help="Z7·Z8: 실행마다 확률을 따로 저장 (<tag>_runs.npz)")
+    ap.add_argument("--random-split", action="store_true", help="ZR: 채널 대신 윈도우 단위 무작위 5겹 (보고서용 비교)")
     ap.add_argument("--deterministic", action="store_true",
                     help="S: torch.use_deterministic_algorithms(True). GPU면 CUBLAS_WORKSPACE_CONFIG=:4096:8도 켬")
     a = ap.parse_args()
@@ -240,6 +261,23 @@ def main():
         X[left] = mirror(X[left])
     if a.normalize:
         X = normalize_windows(X)
+    if a.input != "world":
+        from common import bone_input, pseudo_2d, velocity_input
+        if a.input in ("img", "world_img"):
+            ri = Path(a.data_dir) / a.img_dataset
+            Xi = np.concatenate([np.load(ri / f"X_{sp}.npy") for sp in ("train", "val")])
+            gi = np.concatenate([np.load(ri / f"g_{sp}.npy") for sp in ("train", "val")])
+            if len(Xi) != n_real or not (gi == g[:n_real]).all():
+                raise SystemExit("2D 데이터셋과 윈도우가 맞지 않음 (z0_build_img.py 다시 실행)")
+            I = np.concatenate([Xi, pseudo_2d(X[n_real:])]) if len(X) > n_real else Xi
+            X = I if a.input == "img" else np.concatenate([X, I], -1)
+        elif a.input == "xy":
+            X = np.ascontiguousarray(X.reshape(len(X), X.shape[1], 33, 3)[..., :2].reshape(len(X), X.shape[1], 66))
+        elif a.input == "bone":
+            X = bone_input(X)
+        elif a.input == "vel":
+            X = velocity_input(X)
+        X = X.astype(np.float32)
     if a.features != "coords":
         F = angle_features(X)
         X = F if a.features == "angles" else np.concatenate([X, F], -1)
@@ -263,6 +301,9 @@ def main():
     runs, P_all = [], []
     for rep_i, fold in enumerate(fold_sets):
       fvec = np.array([fold.get(int(v), -1) for v in g])
+      if a.random_split:   # ZR: 같은 영상의 이웃 윈도우가 학습과 평가로 갈라짐 (합성은 항상 학습)
+          rr = np.random.default_rng(2000 + rep_i).integers(0, 5, len(X))
+          fvec = np.where(g >= 0, rr, -1)
       for seed in a.seeds:
         P = np.zeros((len(X), n_cls), np.float32)
         for f in sorted(set(fold.values())):
@@ -312,6 +353,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     if a.save_preds:
         np.savez_compressed(out / f"{a.tag}_preds.npz", P=np.mean(P_all, 0), y=y, g=g, kick=kick, ev=ev, names=np.array(names))
+    if a.save_run_preds:
+        np.savez_compressed(out / f"{a.tag}_runs.npz", P=np.array(P_all, np.float16), y=y, g=g, kick=kick, ev=ev,
+                            names=np.array(names), keys=np.array([(r["fold_rep"], r["seed"]) for r in runs]))
     env = dict(torch=torch.__version__, device=str(device), seconds=round(time.time() - t_start, 1),
                gpu=torch.cuda.get_device_name(0) if device.type == "cuda" else None,
                cublas_workspace=os.environ.get("CUBLAS_WORKSPACE_CONFIG"))

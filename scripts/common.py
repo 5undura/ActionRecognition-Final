@@ -179,3 +179,64 @@ def speed_windows(npz_path, factor):
         w = (t - i0)[:, None, None]
         out.append(make_windows(((1 - w) * seg[i0] + w * seg[i1]).astype(np.float32)))
     return np.concatenate(out) if out else np.zeros((0, SEQ_LENGTH, N_JOINTS * 3), np.float32)
+
+
+# ---------------------------------------------------------------------------
+# Z 실험 (docs/plan_accuracy_z.md): 입력을 바꾸는 함수들. 기존 함수는 건드리지 않음
+# ---------------------------------------------------------------------------
+def _norm_2d(W):
+    """(N, T, 33, 3) [x, y(위쪽 +), visibility] → 프레임마다 엉덩이 중심을 빼고, 윈도우 평균 몸통 길이(2D)로 나눔"""
+    W = W.astype(np.float64).copy()
+    hip = W[:, :, [23, 24], :2].mean(2, keepdims=True)
+    W[..., :2] -= hip
+    torso = np.linalg.norm(W[:, :, [11, 12], :2].mean(2), axis=-1).mean(1)   # 엉덩이 중심이 원점이므로 어깨 중심까지 거리
+    W[..., :2] /= np.maximum(torso, 1e-6)[:, None, None, None]
+    return W.astype(np.float32)
+
+
+def image_windows(npz_path, seq_length=SEQ_LENGTH, stride=STRIDE):
+    """[Z2] video_to_windows와 '같은 프레임·같은 윈도우'를 화면 2D 좌표로 만든다.
+    npz의 image는 프레임 번호로 인덱싱된 (전체 프레임, 33, [x px, y px, z, visibility]).
+    world 좌표로 고른 프레임(frames)을 그대로 써서, 빈 곳 채우기와 윈도우 자르기도 world와 똑같이 한다.
+    출력 (N, T, 99) = 관절마다 [x, y(위쪽 +), visibility], 2D는 엉덩이 중심·몸통 길이로 정규화"""
+    z = np.load(npz_path, allow_pickle=True)
+    frames, _ = load_keypoints(npz_path)
+    img = z["image"]
+    if len(frames) == 0 or not np.abs(img).any():
+        return None                                                  # 합성 데이터처럼 화면 좌표가 없음
+    m = np.stack([img[frames, :, 0], -img[frames, :, 1], img[frames, :, 3]], -1).astype(np.float32)
+    segments = fill_gaps(frames, m)
+    windows = [make_windows(s, seq_length, stride) for s in segments]
+    windows = np.concatenate(windows) if windows else np.zeros((0, seq_length, N_JOINTS * 3), np.float32)
+    return _norm_2d(windows.reshape(len(windows), seq_length, N_JOINTS, 3)).reshape(windows.shape)
+
+
+def pseudo_2d(X):
+    """[Z2] 화면 좌표가 없는 윈도우(합성)용: world x, y를 그대로 화면 좌표처럼 쓰고 visibility는 1"""
+    W = X.reshape(len(X), X.shape[1], N_JOINTS, 3).copy()
+    W[..., 2] = 1.0
+    return _norm_2d(W).reshape(X.shape)
+
+
+# 뼈 벡터용 부모 관절 (엉덩이 두 점은 엉덩이 중심=원점이 부모라서 좌표 그대로)
+_PARENT = {0: None, 1: 0, 2: 1, 3: 2, 4: 0, 5: 4, 6: 5, 7: 3, 8: 6, 9: 0, 10: 0,
+           11: 23, 12: 24, 13: 11, 14: 12, 15: 13, 16: 14, 17: 15, 18: 16, 19: 15, 20: 16, 21: 15, 22: 16,
+           23: None, 24: None, 25: 23, 26: 24, 27: 25, 28: 26, 29: 27, 30: 28, 31: 27, 32: 28}
+
+
+def bone_input(X):
+    """[Z7] 관절 좌표 → 뼈 벡터 (관절 - 부모 관절). 코의 부모는 어깨 중심"""
+    W = X.reshape(len(X), X.shape[1], N_JOINTS, 3)
+    B = W.copy()
+    for j, p in _PARENT.items():
+        if p is not None:
+            B[:, :, j] = W[:, :, j] - W[:, :, p]
+    B[:, :, 0] = W[:, :, 0] - W[:, :, [11, 12]].mean(2)
+    return B.reshape(X.shape).astype(np.float32)
+
+
+def velocity_input(X):
+    """[Z7] 관절 좌표 → 프레임 간 변화량 (첫 프레임은 0)"""
+    V = np.zeros_like(X)
+    V[:, 1:] = X[:, 1:] - X[:, :-1]
+    return V.astype(np.float32)
