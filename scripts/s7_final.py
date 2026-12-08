@@ -18,6 +18,11 @@
 checkpoints/<tag>_s<seed>.pth  학습된 모델 (제출물)
 
 사용: python s7_final.py --tag final_cnn_idle --model cnn --dataset dataset_ours --idle-class -0.4
+
+앙상블 (--inputs 를 여러 개 주면, Z 실험의 합친 설정)
+  입력 종류마다 모델을 따로 학습하고(같은 시드), 세 모델의 확률을 평균한 것을 그 시드의 예측으로 쓴다.
+  예: --inputs xy bone_xy vel_xy  → 깊이(z)를 뺀 관절·뼈·속도 앙상블
+  체크포인트는 checkpoints/<tag>_<입력>_s<seed>.pth, 입력 목록은 checkpoints/<tag>.json 에 저장한다.
 """
 import argparse
 import csv
@@ -27,7 +32,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from common import CHECKPOINT_DIR, DATA_DIR, MAX_GAP, N_JOINTS, RESULTS_DIR, SEQ_LENGTH, STRIDE, load_keypoints
+from common import (CHECKPOINT_DIR, DATA_DIR, MAX_GAP, MODEL_INPUTS, N_JOINTS, RESULTS_DIR, SEQ_LENGTH, STRIDE,
+                    load_keypoints, model_input)
 from s3_train import mirror, predict_probs
 from s6_cv import SEEDS, kick_score, train_eval
 
@@ -82,6 +88,8 @@ def main():
     ap.add_argument("--kick-from", default=None, help="H: test 발차기 윈도우 판정을 이 데이터셋의 좌표로 (s6_cv.py --kick-from과 같음)")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--inputs", nargs="+", choices=MODEL_INPUTS, default=["world"],
+                    help="모델 입력 종류. 여러 개면 입력마다 모델을 학습해 확률을 평균 (앙상블)")
     a = ap.parse_args()
     # s6의 train_eval이 쓰는 나머지 옵션 (최종 설정에서는 모두 끔)
     a.mirror, a.class_weight, a.dropout, a.weight_decay, a.standardize = False, False, 0.0, 0.0, False
@@ -140,11 +148,22 @@ def main():
     CHECKPOINT_DIR.mkdir(exist_ok=True)
     km = kte > KICK
     runs, Pall, Tl = [], [], {k: [] for k in tl_inputs}
+    ens = a.inputs != ["world"]
+    if ens:
+        json.dump(dict(inputs=a.inputs, seeds=list(SEEDS)), open(CHECKPOINT_DIR / f"{a.tag}.json", "w"))
     for seed in SEEDS:
-        P, model, _ = train_eval(Xtr, ytr_fit, Xte, n_out, a, seed, device, return_model=True)
-        torch.save(dict(model=a.model, num_classes=n_out, labels=labels, idle=a.idle_class is not None,
-                        leg_norm=a.leg_norm, dataset=a.dataset, state_dict=model.state_dict()),
-                   CHECKPOINT_DIR / f"{a.tag}_s{seed}.pth")
+        Ps, Tseed = [], {k: [] for k in tl_inputs}
+        for inp in a.inputs:
+            P1, model, _ = train_eval(model_input(Xtr, inp), ytr_fit, model_input(Xte, inp), n_out, a, seed, device,
+                                      return_model=True)
+            name = f"{a.tag}_{inp}_s{seed}.pth" if ens else f"{a.tag}_s{seed}.pth"
+            torch.save(dict(model=a.model, num_classes=n_out, labels=labels, idle=a.idle_class is not None,
+                            leg_norm=a.leg_norm, dataset=a.dataset, input=inp, state_dict=model.state_dict()),
+                       CHECKPOINT_DIR / name)
+            Ps.append(P1)
+            for k, (Xv, _) in tl_inputs.items():
+                Tseed[k].append(predict_probs(model, model_input(Xv, inp), device))
+        P = np.mean(Ps, 0)          # 입력이 하나면 그대로, 여러 개면 앙상블
         Pall.append(P)
         Pk = P[:, :n_cls] / P[:, :n_cls].sum(1, keepdims=True)
         pred = Pk.argmax(1)
@@ -159,8 +178,8 @@ def main():
         runs.append(dict(seed=seed, bal_acc=float(np.mean(rec)), kbal_acc=float(np.mean(krec)),
                          video_acc=float(np.mean(np.array(vt) == np.array(vp))),
                          **{f"krecall_{names[c]}": krec[c] for c in range(n_cls)}))
-        for k, (Xv, _) in tl_inputs.items():
-            Tl[k].append(predict_probs(model, Xv, device))
+        for k in tl_inputs:
+            Tl[k].append(np.mean(Tseed[k], 0))
         print(f"[{a.tag}] seed {seed}: test kick BA {runs[-1]['kbal_acc']:.3f} | all BA {runs[-1]['bal_acc']:.3f} | "
               f"video {runs[-1]['video_acc']:.3f}")
 

@@ -240,3 +240,24 @@ def velocity_input(X):
     V = np.zeros_like(X)
     V[:, 1:] = X[:, 1:] - X[:, :-1]
     return V.astype(np.float32)
+
+
+MODEL_INPUTS = ("world", "xy", "bone_xy", "vel_xy")
+
+
+def _drop_z(X):
+    return np.ascontiguousarray(X.reshape(len(X), X.shape[1], N_JOINTS, 3)[..., :2].reshape(len(X), X.shape[1], N_JOINTS * 2))
+
+
+def model_input(X, kind):
+    """[최종 앙상블] 원본 윈도우 (N, 30, 99) → 모델 입력. s6_cv.py 의 Zcj·Zcb·Zcv 와 같은 변환
+    world: 그대로 / xy: 깊이(z) 빼기 / bone_xy: 뼈 벡터에서 z 빼기 / vel_xy: 프레임 간 변화량에서 z 빼기"""
+    if kind == "world":
+        return X
+    if kind == "xy":
+        return _drop_z(X).astype(np.float32)
+    if kind == "bone_xy":
+        return _drop_z(bone_input(X))
+    if kind == "vel_xy":
+        return _drop_z(velocity_input(X))
+    raise ValueError(kind)

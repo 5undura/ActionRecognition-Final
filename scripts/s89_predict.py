@@ -8,6 +8,7 @@
 하는 일 (s7_final.py 의 test 평가·타임라인과 같은 계산)
   1. 30프레임 윈도우, 간격 15로 자른다.
   2. checkpoints/<tag>_s42·s43·s44.pth 세 모델의 확률을 평균한다.
+     앙상블 모델(checkpoints/<tag>.json 이 있으면)은 입력 종류 3개 × 시드 3개 = 9개 모델의 확률을 평균한다.
   3. 발차기 윈도우(발목이 엉덩이 아래 0.4m보다 높이 올라간 윈도우)만 평균해 영상 판정을 낸다.
   4. 프레임마다 예측을 results/predict/<tag>/timeline/<이름>.json 에 저장한다.
      s8_demo_overlay.py --timeline-dir 로 이 타임라인을 영상 위에 그릴 수 있다.
@@ -24,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from common import CHECKPOINT_DIR, RESULTS_DIR, SEQ_LENGTH
+from common import CHECKPOINT_DIR, RESULTS_DIR, SEQ_LENGTH, model_input
 from models import build_model
 from s3_train import predict_probs
 from s6_cv import SEEDS, kick_score
@@ -51,13 +52,20 @@ def to_npz(path):
 
 
 def load_models(tag):
+    """(모델, 입력 종류) 목록. 앙상블이면 checkpoints/<tag>.json 의 입력마다 시드 3개씩"""
+    man = CHECKPOINT_DIR / f"{tag}.json"
+    inputs = json.load(open(man))["inputs"] if man.exists() else [None]
     models, names = [], None
     for seed in SEEDS:
-        ck = torch.load(CHECKPOINT_DIR / f"{tag}_s{seed}.pth", map_location="cpu")
-        names = sorted(ck["labels"], key=ck["labels"].get)
-        m = build_model(ck["model"], ck["num_classes"])
-        m.load_state_dict(ck["state_dict"])
-        models.append(m)
+        for inp in inputs:
+            ck = torch.load(CHECKPOINT_DIR / (f"{tag}_{inp}_s{seed}.pth" if inp else f"{tag}_s{seed}.pth"),
+                            map_location="cpu")
+            names = sorted(ck["labels"], key=ck["labels"].get)
+            kind = ck.get("input", "world")
+            X0 = model_input(np.zeros((1, SEQ_LENGTH, 99), np.float32), kind)
+            m = build_model(ck["model"], ck["num_classes"], frame_dim=X0.shape[2], seq_len=SEQ_LENGTH)
+            m.load_state_dict(ck["state_dict"])
+            models.append((m, kind))
     return models, names
 
 
@@ -79,7 +87,7 @@ def main():
         if len(X) == 0:
             print(f"{p.name}: 사람이 잡힌 30프레임 구간이 없어 예측하지 못함")
             continue
-        P = np.mean([predict_probs(m, X, torch.device("cpu")) for m in models], 0)[:, :n_cls]
+        P = np.mean([predict_probs(m, model_input(X, k), torch.device("cpu")) for m, k in models], 0)[:, :n_cls]
         P = P / P.sum(1, keepdims=True)
         kick = kick_score(X) > KICK
         v = P[kick if kick.any() else slice(None)].mean(0)
