@@ -116,6 +116,13 @@ def main():
             js["Z8"][k] = dict(screen=s, judge=j)
             jt = f"{j['diff']:+.3f} [{j['lo']:+.3f}, {j['hi']:+.3f}]" if j else "-"
             md.append(f"| {k} | {s['new']:.3f} | {s['diff']:+.3f} ({s['up']}/{s['n']}) | {jt} |")
+    if all((CV / f"{t}{sfx}_runs.npz").exists() for t in ("Zc0", "Zcj", "Zcb", "Zcv")):
+        c = paired(runs(f"Zc0{sfx}"), ensemble_runs([f"Zcj{sfx}", f"Zcb{sfx}", f"Zcv{sfx}"]), range(55, 65))
+        c["adopt"] = c["diff"] >= 0.05 and c["lo"] > 0
+        js["Zc"] = c
+        md += ["", "## 합친 설정 (깊이 뺀 관절·뼈·속도 앙상블, 시드 55~64, 30쌍)", "",
+               f"기준 {c['base']:.3f} → {c['new']:.3f}, 차이 {c['diff']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}] ({c['up']}/{c['n']}), "
+               + ("채택" if c["adopt"] else "미채택")]
     zr = runs(f"ZR{sfx}")
     if zr:
         s = paired(base, zr, SCREEN)

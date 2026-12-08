@@ -31,6 +31,14 @@ python z_run_all.py
 - 설정마다 `results/cv/<이름>_g.json`, `<이름>_g_runs.npz`, `<이름>_g.log` 가 생긴다. 중간에 끊겨도 다시 실행하면 끝난 것은 건너뛴다.
 - 다 끝나면 `python z_compare.py --suffix _g` 로 표(`results/cv/Z_compare_g.md`)를 만든다.
 
+## 3-1. 합친 설정 (조건부)
+`Z_compare_g.md` 에서 Z1과 Z7이 둘 다 "채택"이면, 먼저 `git pull` 한 뒤:
+```
+python z_run_all.py --combo
+python z_compare.py --suffix _g
+```
+시드 55~64로 깊이를 뺀 관절·뼈·속도 앙상블을 한 번만 판정한다. 하나라도 채택이 아니면 돌리지 않는다.
+
 ## 4. (선택) Z9 MotionBERT
 인터넷에서 받은 코드를 실행하는 것이라 직접 확인하고 정한다. 과제 조건("PyTorch 분류기")에 맞는지는 교수님 확인이 필요할 수 있다.
 ```
