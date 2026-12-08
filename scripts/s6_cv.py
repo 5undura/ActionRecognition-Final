@@ -177,7 +177,7 @@ def main():
                     help="S: 시드 목록 (기본 42 43 44). 시드 확장 검증에서 42~51처럼 늘릴 때")
     ap.add_argument("--device", default="cpu", help="S: cpu(기본) 또는 cuda")
     # Z 실험 (docs/plan_accuracy_z.md). 기본값이면 예전과 똑같이 동작
-    ap.add_argument("--input", choices=["world", "xy", "img", "world_img", "bone", "vel"], default="world",
+    ap.add_argument("--input", choices=["world", "xy", "img", "world_img", "bone", "vel", "motionbert"], default="world",
                     help="Z1 xy=깊이 빼기, Z2 img=화면 2D+visibility, Z3 world_img=둘 다, Z7 bone·vel=뼈 벡터·속도")
     ap.add_argument("--img-dataset", default="dataset_img", help="--input img/world_img 일 때 실제 영상의 2D 윈도우 (z0_build_img.py)")
     ap.add_argument("--mixup", type=float, default=0.0, help="Z5: mixup 알파 (0이면 끔)")
@@ -263,14 +263,18 @@ def main():
         X = normalize_windows(X)
     if a.input != "world":
         from common import bone_input, pseudo_2d, velocity_input
-        if a.input in ("img", "world_img"):
+        if a.input in ("img", "world_img", "motionbert"):
             ri = Path(a.data_dir) / a.img_dataset
             Xi = np.concatenate([np.load(ri / f"X_{sp}.npy") for sp in ("train", "val")])
             gi = np.concatenate([np.load(ri / f"g_{sp}.npy") for sp in ("train", "val")])
             if len(Xi) != n_real or not (gi == g[:n_real]).all():
                 raise SystemExit("2D 데이터셋과 윈도우가 맞지 않음 (z0_build_img.py 다시 실행)")
             I = np.concatenate([Xi, pseudo_2d(X[n_real:])]) if len(X) > n_real else Xi
-            X = I if a.input == "img" else np.concatenate([X, I], -1)
+            if a.input == "motionbert":   # Z9: 고정 인코더 특징 (N, 1, 1024). --model mlp 와 같이 씀
+                from z9_motionbert import cached_features
+                X = cached_features(I, f"{a.dataset}_{a.synth}", a.device)
+            else:
+                X = I if a.input == "img" else np.concatenate([X, I], -1)
         elif a.input == "xy":
             X = np.ascontiguousarray(X.reshape(len(X), X.shape[1], 33, 3)[..., :2].reshape(len(X), X.shape[1], 66))
         elif a.input == "bone":
