@@ -62,7 +62,7 @@ def make_folds(videos, n_folds=5, rng=None):
     tie = {c: (rng.random() if rng is not None else 0.0) for c in by_ch}
     order = sorted(by_ch, key=lambda c: (-len(by_ch[c]), tie[c], c))
     # 겹마다 클래스별 채널 수를 세서, 이 채널의 클래스가 가장 적게 들어간 겹에 넣는다
-    # (처음 버전은 클래스 '종류'만 봐서, 회오리 채널 7개가 3·1·1·1·1로 한 겹에 몰렸음 → 2·2·1·1·1로 고침)
+    # (처음 버전은 클래스 '종류'만 봐서, 돌개차기 채널 7개가 3·1·1·1·1로 한 겹에 몰렸음 → 2·2·1·1·1로 고침)
     fold_of, cnt = {}, [dict() for _ in range(n_folds)]
     for c in order:
         f = min(range(n_folds), key=lambda k: (max(cnt[k].get(x, 0) for x in by_ch[c]), sum(cnt[k].values()), k))

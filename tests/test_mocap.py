@@ -4,7 +4,7 @@
   2. --contact c2: GEM-X 접촉 값이 있으면 그것으로 판정하고, 없으면 멈추는지
   3. 프레임 고르기가 gemx_batch.rewrite_video와 같은지
   4. run.py 배관: 가짜 영상으로 MediaPipe 단계 → 미리 둔 GEM-X 결과로 후처리 단계 (사람이 없는 영상이라 MediaPipe 검출은 0)
-  5. 높이 규칙 ce: 공중 판정·닿은 프레임 높이는 c와 같고 공중 경계의 골반 단차가 작은지 (회오리 GEM-X 결과 하나)
+  5. 높이 규칙 ce: 공중 판정·닿은 프레임 높이는 c와 같고 공중 경계의 골반 단차가 작은지 (돌개차기 GEM-X 결과 하나)
   6. run.py --camera: 기본은 static이고 work/gemx를 쓰며, background면 work/gemx_background를 쓰고 report.json에 모드와 회전 크기를 적는지
   7. gemx_batch --camera-mode: 주지 않으면 static이고, GEM-X 결과에 카메라 회전이 있어도 저장 항목은 camera_mode 하나만 늘어나는지
   8. 움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md): 가짜 배경 이동을 준 2D 발 궤적에서 M2가 이동을 빼는지, 배경 고정 판정,
@@ -198,7 +198,7 @@ def load_gemx_batch():
 
 
 def test_height_rule_ce():
-    """높이 규칙 ce: 공중 판정과 닿은 프레임 높이는 c와 같고, 공중으로 들어가고 나오는 프레임의 골반 단차가 작다 (회오리 영상 하나)"""
+    """높이 규칙 ce: 공중 판정과 닿은 프레임 높이는 c와 같고, 공중으로 들어가고 나오는 프레임의 골반 단차가 작다 (돌개차기 영상 하나)"""
     z = load_npz(REPO / "data" / "gemx_out" / "train" / "tornado_kick" / "dJcLrZRc1Bc_115-150.0.npz")
 
     class Z(dict):

@@ -1,6 +1,6 @@
 # 파이널 프로젝트: 영상 기반 사람 동작 인식 (태권도 발차기 3종)
 
-유튜브 영상에서 MediaPipe로 3D 관절 33개를 뽑고, 30프레임 윈도우로 잘라 PyTorch 분류기(1D-CNN)로 앞차기·돌려차기·회오리 발차기를 구분한다. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더했다.
+유튜브 영상에서 MediaPipe로 3D 관절 33개를 뽑고, 30프레임 윈도우로 잘라 PyTorch 분류기(1D-CNN)로 앞차기·돌려차기·돌개차기를 구분한다. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더했다.
 
 ## 문서 안내
 1. 보고서: [`docs/report_draft.md`](docs/report_draft.md) (먼저 읽을 것. 1~5장 분류, 6장 캡처 추가 연구)
@@ -63,7 +63,7 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원�
 | 1D-CNN | 0.447 ± 0.026 | 0.557 | 3 / 8 |
 | 최종: 1D-CNN + Kimodo 합성 | 0.504 ± 0.034 | 0.566 | 4 / 8 |
 
-가장 많이 틀리는 것은 돌려차기다. test의 돌려차기 3영상을 모두 회오리로 판정했다(발차기 윈도우 44개 중 27개가 회오리). 혼동 행렬은 `results/confusion_matrix_all.png`(베이스라인·최종 × 교차검증·test).
+가장 많이 틀리는 것은 돌려차기다. test의 돌려차기 3영상을 모두 돌개차기로 판정했다(발차기 윈도우 44개 중 27개가 돌개차기). 혼동 행렬은 `results/confusion_matrix_all.png`(베이스라인·최종 × 교차검증·test).
 
 추가 연구 (보고서 6장, 분류기 입력과 최종 모델은 그대로):
 - 정답이 있는 AIST++ 30시퀀스에서 관절 위치 오차(MPJPE)는 MediaPipe 126.0mm, GVHMR 85.1mm, GEM-X 62.6mm였다. 겹치지 않는 새 30시퀀스에서도 같은 순서였다.

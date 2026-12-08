@@ -236,7 +236,7 @@ def write_md(res, path):
         L.append(f"| {r} | {x['height_rmse']:.2f} | {ds} | {x['mpjpe']:.1f} | {x['pa']:.1f} | {x['jump_mae_cm']:.1f} | {x['jump_bias_cm']:+.1f} | "
                  f"{x['air_recall']:.2f} ({x['air_gt_frames']}프레임 중) | {x['air_pred_frames']} | {x['air_false_frames']} |")
     L += ["", "## 3. 정답 없는 발차기 영상 34개", "",
-          "| 규칙 | 앞차기·돌려차기 중 위로 30cm 넘게 옮긴 영상 | 회오리 9개 중 공중 구간이 있는 영상 | 회오리 공중 구간 수 | 전체 공중 프레임 |", "|---|---|---|---|---|"]
+          "| 규칙 | 앞차기·돌려차기 중 위로 30cm 넘게 옮긴 영상 | 돌개차기 9개 중 공중 구간이 있는 영상 | 돌개차기 공중 구간 수 | 전체 공중 프레임 |", "|---|---|---|---|---|"]
     for r in RULES:
         rows = v[r]
         nt = [x for x in rows if x["cls"] != "tornado_kick"]

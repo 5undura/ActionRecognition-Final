@@ -20,7 +20,7 @@ from models import build_model
 from s3_train import predict_probs
 from s6_cv import SEEDS, kick_score
 
-SHORT = {"front_kick": "앞차기", "roundhouse_kick": "돌려차기", "tornado_kick": "회오리"}
+SHORT = {"front_kick": "앞차기", "roundhouse_kick": "돌려차기", "tornado_kick": "돌개차기"}
 
 
 def load(tag, seed):
@@ -44,7 +44,7 @@ def main():
     out = {"videos": [dict(name=v["name"], cls=v["cls"], windows=len(v["X"]), kick_windows=int(v["kick"].sum())) for v in vids]}
     lines = ["# test2 평가 (한 번만, 모델 확정 후)", "",
              "| 모델 | 발차기 윈도우 정답률 (클래스별) | 맞힌 영상 (3모델 평균 판정) |", "|---|---|---|"]
-    detail = ["", "| 모델 | 영상 | 정답 | 판정 | 확률 (앞차기/돌려차기/회오리) |", "|---|---|---|---|---|"]
+    detail = ["", "| 모델 | 영상 | 정답 | 판정 | 확률 (앞차기/돌려차기/돌개차기) |", "|---|---|---|---|---|"]
     for tag in tags:
         ms = [load(tag, s) for s in SEEDS]
         names = ms[0][1]

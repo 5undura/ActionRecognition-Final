@@ -55,7 +55,7 @@
   "kick_window_recall": {
    "앞차기": 0.077,
    "돌려차기": 0.714,
-   "회오리": null
+   "돌개차기": null
   },
   "correct": 1,
   "total": 3
@@ -96,7 +96,7 @@
   "kick_window_recall": {
    "앞차기": 0.09,
    "돌려차기": 0.627,
-   "회오리": null
+   "돌개차기": null
   },
   "correct": 1,
   "total": 3
@@ -137,7 +137,7 @@
   "kick_window_recall": {
    "앞차기": 0.936,
    "돌려차기": 0.603,
-   "회오리": null
+   "돌개차기": null
   },
   "correct": 2,
   "total": 3

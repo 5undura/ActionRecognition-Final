@@ -353,7 +353,7 @@ def detect_contact(img, min_flight=None, tol_ratio=0.04, window_s="cfg", fps=Non
             contact[s:e + 1] = True
         elif window_s is not None:
             # 실제 영상 모드: 발이 다리 길이의 25%(약 20cm)도 안 떴으면 점프가 아니라 스텝·피벗으로 봄
-            # (실제 회오리 발차기 4번은 53~159%, 오검출된 스텝은 17%)
+            # (실제 돌개차기 4번은 53~159%, 오검출된 스텝은 17%)
             lift = (ground_seq[s:e + 1] - foot_y[s:e + 1]) / leg_tol[s:e + 1]
             if lift.max() < 0.25:
                 contact[s:e + 1] = True

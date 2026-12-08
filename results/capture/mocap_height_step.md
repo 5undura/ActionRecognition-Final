@@ -1,6 +1,6 @@
 # 공중 판정이 바뀌는 프레임의 높이 복원 단차와 규칙 ce (2026-12-06)
 
-조각 이어 맞추기 확인(mocap_chunk_align.md)에서 회오리 영상의 BVH 루트가 공중 판정이 바뀌는 프레임에 세로로 37~41cm 한 번에 움직이는 것을 봤다. 원인을 찾고, 고치는 방법 하나를 AIST++ 정답으로 비교한 뒤 후처리에 넣었다(아래 '후처리에 넣음'). 숫자는 `mocap_height_step.json`에 있다. 비교에 쓴 측정 스크립트는 저장소에 넣지 않았다(저장소의 GEM-X 결과와 s32, s71의 평가 함수를 그대로 불렀다).
+조각 이어 맞추기 확인(mocap_chunk_align.md)에서 돌개차기 영상의 BVH 루트가 공중 판정이 바뀌는 프레임에 세로로 37~41cm 한 번에 움직이는 것을 봤다. 원인을 찾고, 고치는 방법 하나를 AIST++ 정답으로 비교한 뒤 후처리에 넣었다(아래 '후처리에 넣음'). 숫자는 `mocap_height_step.json`에 있다. 비교에 쓴 측정 스크립트는 저장소에 넣지 않았다(저장소의 GEM-X 결과와 s32, s71의 평가 함수를 그대로 불렀다).
 
 ## 얼마나 흔한가
 
@@ -62,7 +62,7 @@
 ## 후처리에 넣음
 
 - edge1을 s26.height_with_rule의 규칙 ce(규칙 c + 공중 구간 앞뒤 잇기, 함수 edge_bias)로 넣고 mocap/postprocess.py의 기본(HEIGHT_RULE = "ce")으로 바꿨다. motion_post.py는 자매 저장소와 같은 파일이라 고치지 않았다. 규칙 c와 이전 실험 스크립트(s26, s32, s33, s36, s71, s72 등)는 그대로라서 보고서의 기존 표는 다시 돌려도 같다.
-- report.json에 height_rule을 적는다. 시험 tests/test_mocap.py에 test_height_rule_ce를 더했다(회오리 GEM-X 결과 하나에서 공중 판정과 닿은 프레임 높이가 c와 같고, 공중 경계 단차가 c 27.3cm, ce 6.3cm).
+- report.json에 height_rule을 적는다. 시험 tests/test_mocap.py에 test_height_rule_ce를 더했다(돌개차기 GEM-X 결과 하나에서 공중 판정과 닿은 프레임 높이가 c와 같고, 공중 경계 단차가 c 27.3cm, ce 6.3cm).
 - 넣은 뒤 실제 코드로 다시 쟀다. 높이·점프는 위 edge1 숫자와 같았다.
 
 | 세트 | 골반 높이 RMSE c → ce [cm] | 점프 오차 시퀀스 평균: 판정 끔 / c / ce [cm] | 자세 오차 |

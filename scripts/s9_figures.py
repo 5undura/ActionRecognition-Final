@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from common import DATA_DIR, RESULTS_DIR  # noqa: E402
 
-CLS = ["#257de0", "#f47230", "#00b894"]   # 앞차기·돌려차기·회오리 (고정 순서)
+CLS = ["#257de0", "#f47230", "#00b894"]   # 앞차기·돌려차기·돌개차기 (고정 순서)
 INK, INK2, GRID = "#191919", "#666666", "#e7e7e7"
 LABEL = {"R0_mlp_raw": "MLP, raw (baseline)", "R1_mlp_ours": "MLP, post-processed input",
          "R2_mlp_raw_idle": "MLP, raw + idle class", "R3_mlp_ours_idle": "MLP, post-proc. + idle",
