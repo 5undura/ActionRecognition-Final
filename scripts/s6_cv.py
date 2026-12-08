@@ -179,6 +179,7 @@ def main():
     # Z 실험 (docs/plan_accuracy_z.md). 기본값이면 예전과 똑같이 동작
     ap.add_argument("--input", choices=["world", "xy", "img", "world_img", "bone", "vel", "motionbert"], default="world",
                     help="Z1 xy=깊이 빼기, Z2 img=화면 2D+visibility, Z3 world_img=둘 다, Z7 bone·vel=뼈 벡터·속도")
+    ap.add_argument("--drop-z", action="store_true", help="Z1+Z7 합친 설정용: bone·vel 입력에서도 깊이(z)를 뺌")
     ap.add_argument("--img-dataset", default="dataset_img", help="--input img/world_img 일 때 실제 영상의 2D 윈도우 (z0_build_img.py)")
     ap.add_argument("--mixup", type=float, default=0.0, help="Z5: mixup 알파 (0이면 끔)")
     ap.add_argument("--crop-aug", action="store_true", help="Z6: 배치마다 50%% 확률로 20~29프레임을 잘라 30프레임으로 늘림")
@@ -282,6 +283,8 @@ def main():
         elif a.input == "vel":
             X = velocity_input(X)
         X = X.astype(np.float32)
+    if getattr(a, "drop_z", False) and X.shape[2] == 99:
+        X = np.ascontiguousarray(X.reshape(len(X), X.shape[1], 33, 3)[..., :2].reshape(len(X), X.shape[1], 66))
     if a.features != "coords":
         F = angle_features(X)
         X = F if a.features == "angles" else np.concatenate([X, F], -1)
