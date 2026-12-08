@@ -41,6 +41,7 @@ PATH_TAU = 2.0                          # P2 차단 주기 τ [초], 조정 세�
 PATH_EPS = 0.0                          # P4 디딘 프레임 몫 ε (docs/mocap_drift.md 9절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P4)
 PATH_P4_DILATE = 2                      # P4: 디딤 판정 앞뒤로 이만큼 프레임을 디딘 것으로 넓힌다 (놓친 디딤 보호, 미리 정한 값)
 PATH_P5_BLEND = 0.1                     # P5 디딤이 끝난 뒤 다리 보정을 0 으로 돌리는 시간 [초] (docs/mocap_drift.md 10절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P5)
+PATH_P6_OMAX = None                     # P6 디딤 한 번에 다리가 흡수하는 양의 상한 [m] (docs/mocap_drift.md 11절), 고를 값. None = 상한 없음
 PATH_MIN_STATIC = 0.9                   # 배경 움직임 고정 판정 비율이 이보다 낮으면 P0
 PATH_GATE_THR = 6.42                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap_drift.md 7.1)
 
@@ -165,6 +166,42 @@ def leg_offsets(d, contact, fps, blend_sec):
 MP_LEGS = ((23, 25, 27, (29, 31)), (24, 26, 28, (30, 32)))     # MediaPipe 33: 엉덩이, 무릎, 발목, (뒤꿈치, 발끝)
 
 
+def reach_limited(F, d, contact, fps, blend_sec, iters=3, omax=None):
+    """P6 (docs/mocap_drift.md 11절): P5 에서 다리가 다 펴져 디딘 발목이 목표에 못 닿는 프레임은 그만큼 골반을 덜 옮긴다.
+    omax: 디딤 한 번 동안 다리가 흡수하는 양의 상한 [m] (넘는 만큼도 골반을 덜 옮긴다, None 이면 없음).
+    F: 몸 전체를 옮기기 전(C1F1 등 뒤) MediaPipe 33 세계 좌표, d: 옮길 양 (T,2). 반환: 고친 d, 그 d 로 만든 발목 되돌림 양 o"""
+    d = d.copy()
+    for _ in range(iters):
+        X = F.copy()
+        X[:, :, [0, 2]] += d[:, None]
+        o = leg_offsets(d, contact, fps, blend_sec)
+        miss = np.zeros((len(F), 2))
+        cnt = np.zeros(len(F))
+        for f, (h, k, a, _) in enumerate(MP_LEGS):
+            m = np.abs(o[:, f]).sum(1) > 0
+            if not m.any():
+                continue
+            of = o[m, f]
+            excess = np.zeros_like(of)
+            if omax is not None:                                       # 흡수 상한을 넘는 몫
+                n = np.linalg.norm(of, axis=1)
+                big = n > omax
+                excess[big] = of[big] * (1 - omax / n[big])[:, None]
+            tgt = X[m, a].copy()
+            tgt[:, [0, 2]] -= of - excess
+            _, A2, r = two_bone_ik(X[m, h], X[m, k], X[m, a], tgt)
+            gap = (tgt - A2)[:, [0, 2]] - excess                        # 못 닿은 몫 + 상한을 넘는 몫 (발목 목표 쪽 방향)
+            far = np.linalg.norm(gap, axis=1) > 1e-4
+            mi = np.where(m)[0][far]
+            miss[mi] += gap[far]
+            cnt[mi] += 1
+        hit = cnt > 0
+        if not hit.any():
+            break
+        d[hit] += miss[hit] / cnt[hit, None]                      # 발목 목표 쪽으로 모자란 만큼 골반도 따라간다 (= 덜 옮김)
+    return d, leg_offsets(d, contact, fps, blend_sec)
+
+
 def apply_leg_ik_mp33(W, o):
     """MediaPipe 33 세계 좌표 W 에서 발목을 (발목 − o) 로 옮기도록 다리 IK. 반환: 새 W, 못 닿은 거리 (T,2)"""
     W = W.copy()
@@ -220,7 +257,7 @@ def contact_prob(z):
 
 
 def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None, cam_thr=None, path=None, path_tau=None, path_eps=None, c3_p=None,
-          path_blend=None):
+          path_blend=None, path_omax="default"):
     """GEM-X npz (np.load 결과) → 최종 세계 좌표와 중간값 dict. 파일을 쓰지 않는다 (시험용).
     bg: s83 배경 npz (없으면 M1~M3를 못 쓰고 M0), cam_contact: m0~m3 (기본 CAM_CONTACT), cam_thr: M1·M3 문턱 (기본 CAM_THR)
     path: p0~p4 골반 수평 경로 (기본 PATH_MODE), path_tau: P2·P4 τ (기본 PATH_TAU), path_eps: P4 ε (기본 PATH_EPS).
@@ -241,7 +278,7 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
     h, ground, _ = height_with_rule(hy.to_npz_frame(W, R), img, fps, height_rule or HEIGHT_RULE, W)
     static = fc.static_frames(R)
     pmode, pused, path_static = path or PATH_MODE, path or PATH_MODE, None
-    if pmode not in ("p0", "p1", "p2", "p3", "p4", "p5"):
+    if pmode not in ("p0", "p1", "p2", "p3", "p4", "p5", "p6"):
         raise ValueError(f"모르는 경로 방법: {pmode}")
     Wp, p4_target = W, None
     if pmode != "p0":
@@ -255,15 +292,15 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
                 pused = "p0"
         if pused != "p0":
             tau = path_tau if path_tau is not None else PATH_TAU
-            if pmode in ("p2", "p4", "p5") and tau is None:
+            if pmode in ("p2", "p4", "p5", "p6") and tau is None:
                 raise ValueError(f"{pmode} 에는 τ 가 필요하다 (path_tau)")
-            if pmode in ("p4", "p5"):                              # P4·P5: 경로는 F1 뒤에 고친다 (아래)
+            if pmode in ("p4", "p5", "p6"):                        # P4·P5·P6: 경로는 F1 뒤에 고친다 (아래)
                 p4_target = camera_path(W, C, R, "p2", tau, fps)
-                p4_eps = 1.0 if pmode == "p5" else (path_eps if path_eps is not None else PATH_EPS)
+                p4_eps = 1.0 if pmode in ("p5", "p6") else (path_eps if path_eps is not None else PATH_EPS)
                 if p4_eps is None:
                     raise ValueError("p4 에는 ε 가 필요하다 (path_eps)")
                 p5_blend = path_blend if path_blend is not None else PATH_P5_BLEND
-                if pmode == "p5" and p5_blend is None:
+                if pmode in ("p5", "p6") and p5_blend is None:
                     raise ValueError("p5 에는 blend 가 필요하다 (path_blend)")
             else:
                 pxz = camera_path(W, C, R, pmode, tau, fps)
@@ -310,13 +347,15 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
         raise ValueError(f"모르는 판정: {contact}")
     final = anchor_contacts(base, c)[0] if pused == "p3" else s36.fix_trajectory(base, c)[0]
     leg_o, ik_resid = None, None
-    if p4_target is not None and pused in ("p4", "p5"):
+    if p4_target is not None and pused in ("p4", "p5", "p6"):
         Fh = final[:, list(HIPS)].mean(1)[:, [0, 2]]
         target = p4_target - p4_target.mean(0) + Fh.mean(0)         # 목표는 모양만 쓰고 위치는 F1 뒤 경로 평균에 맞춘다
         corr = spread_correction(Fh, target, c, tau, p4_eps, fps)
+        if pused == "p6":
+            corr = reach_limited(final, corr, c, fps, p5_blend, omax=PATH_P6_OMAX if path_omax == "default" else path_omax)[0]
         final = final.copy()
         final[:, :, [0, 2]] += corr[:, None]
-        if pused == "p5":                                          # 디딘 발은 그 자리에 두고 다리 IK 로 흡수 (10절)
+        if pused in ("p5", "p6"):                                  # 디딘 발은 그 자리에 두고 다리 IK 로 흡수 (10절)
             leg_o = leg_offsets(corr, c, fps, p5_blend)
     shift_root = (final - W)[:, list(HIPS)].mean(1)                # 몸 전체를 옮긴 양 (모든 관절이 같다)
     assert np.allclose(final - W, shift_root[:, None], atol=1e-6), "후처리가 몸 전체 이동이 아님"

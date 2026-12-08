@@ -10,6 +10,7 @@ stage0: 지금 파이프라인(mocap/postprocess.solve, 규칙 ce, C1F1)의 골�
     depth_rmse, lateral_rmse  (가)의 남은 오차를 정답 카메라 광축의 수평 방향(깊이)과 그에 수직인 방향(옆)으로 나눈 RMSE [cm]
 출력: results/capture/mocap_drift.json (stage0 항목)
 사용: python s85_drift_eval.py stage0
+p6: P6 (11절) 흡수 상한 조정과 새 AIST++ 30 판정. python s85_drift_eval.py p6 --work C:/3DMoCap/cam_work [--gemx-mads <MADS 폴더>]
 p5: P5 (10절) τ·blend 조정과 판정. python s85_drift_eval.py p5 --work C:/3DMoCap/cam_work --gemx-taichi <태극권 GEM-X 폴더>
 p4: P4 (9절) ε 조정과 판정. python s85_drift_eval.py p4 --work C:/3DMoCap/cam_work --gemx-taichi <태극권 GEM-X 폴더>
 """
@@ -29,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "mocap"))
 import postprocess  # noqa: E402
 
 SETS = dict(aist=("aist_keypoints", "aist_gt", "aist"), aist_new=("aist_keypoints_new", "aist_gt_new", "aist_new"),
-            aist_jump=("aist_keypoints_jump", "aist_gt_jump", "aist_jump"))
+            aist_jump=("aist_keypoints_jump", "aist_gt_jump", "aist_jump"), aist_fresh=("aist_keypoints_fresh", "aist_gt_fresh", "aist_fresh"))
 LONG = {"aist": ["gBR_sFM_c01_d04_mBR0_ch01"],
         "aist_new": ["gBR_sFM_c01_d04_mBR1_ch02", "gBR_sFM_c01_d06_mBR4_ch20", "gHO_sFM_c01_d19_mHO0_ch01", "gKR_sFM_c01_d28_mKR0_ch01"],
         "aist_jump": ["gBR_sFM_c01_d06_mBR4_ch18", "gKR_sFM_c01_d30_mKR4_ch19", "gWA_sFM_c01_d26_mWA4_ch12"]}
@@ -115,9 +116,10 @@ TAUS = [0.5, 1, 2, 3, 5, 10, 20]
 EPS = [0.0, 0.1, 0.25, 0.5, 1.0]                 # P4 ε 후보 (docs/mocap_drift.md 9절)
 
 
-def vkey(p, tau, eps=None, contact="c1", c3p=None, blend=None):
+def vkey(p, tau, eps=None, contact="c1", c3p=None, blend=None, omax="default"):
     k = f"{p}@{tau}" if eps is None else f"{p}@{tau}@{eps}"
     k = k if blend is None else f"{k}~{blend}"
+    k = k if omax == "default" else f"{k}^{omax}"
     return k if contact == "c1" else f"{k}#{contact}@{c3p}"
 
 
@@ -137,7 +139,7 @@ def with_contact(zz, set_name, name):
     if not np.array_equal(np.asarray(c["src_frames"]), np.asarray(zz["src_frames"])):
         return zz
     return NpzDict({k: zz[k] for k in zz.files}, static_conf_logits=c["static_conf_logits"])
-BG_DIR = {"aist": "tune_static", "aist_new": "judge_static", "aist_jump": "jump_static"}
+BG_DIR = {"aist": "tune_static", "aist_new": "judge_static", "aist_jump": "jump_static", "aist_fresh": "fresh_static"}
 KEYS = ["traj_rmse", "depth_rmse", "lateral_rmse", "drift_10s", "drift_20s", "drift_30s", "drift_end", "foot_slide", "height_rmse", "mpjpe"]
 
 
@@ -165,8 +167,8 @@ def eval_seq(set_name, seq, variants, work):
     g_cam = ev.centered((d["gt"][gi[keep]] @ d["R"].T + d["t"]) * np.array([1.0, -1.0, 1.0]) / 100.0)
     out = dict(has_bg=bg is not None)
     for v in variants:
-        p, tau, eps, cm, c3p, blend = tuple(v) + (None, None, None, "c1", None, None)[len(v):]   # (경로, τ, ε, 디딤 판정, C3 문턱, P5 blend)
-        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p, path_blend=blend)
+        p, tau, eps, cm, c3p, blend, omax = tuple(v) + (None, None, None, "c1", None, None, "default")[len(v):]   # (경로, τ, ε, 디딤 판정, C3 문턱, blend, P6 상한)
+        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p, path_blend=blend, path_omax=omax)
         Wk = s["world"][pos][keep]
         est = Wk[:, list(hy.HIPS)].mean(1)[:, [0, 2]]
         r = path_metrics(est, gt_path, det, time, depth)
@@ -181,7 +183,7 @@ def eval_seq(set_name, seq, variants, work):
         if s.get("ik_resid") is not None:
             mo = np.abs(s["leg_offset"]).sum(2) > 0
             r["ik_miss_p99_cm"] = float(np.percentile(s["ik_resid"][mo], 99) * 100) if mo.any() else 0.0
-        out[vkey(p, tau, eps, cm, c3p, blend)] = r
+        out[vkey(p, tau, eps, cm, c3p, blend, omax)] = r
     return out
 
 
@@ -218,7 +220,7 @@ def summarize(rows, chosen):
         for k in KEYS:
             vals = [x for x in col(rows, vk, k).values() if x is not None]
             o["means"][v][k] = float(np.mean(vals)) if vals else None
-        o["path_used"][v] = {u: sum(1 for r in rows.values() if r[vk]["path_used"] == u) for u in ("p0", "p1", "p2", "p3", "p4", "p5")}
+        o["path_used"][v] = {u: sum(1 for r in rows.values() if r[vk]["path_used"] == u) for u in ("p0", "p1", "p2", "p3", "p4", "p5", "p6")}
         if v != "p0":
             o["minus_p0"][v] = {k: ev.paired(col(rows, chosen["p0"], k), col(rows, vk, k)) for k in KEYS}
     return o
@@ -346,8 +348,8 @@ def mads_seq(name, gemx_npz, bg_npz, variants):
     out = dict(has_bg=bg is not None, chunks=int(len(zz["chunk_starts"])) if "chunk_starts" in zz.files else 0)
     pt = np.where(pos[t] >= 0, pos[t], 0)
     for v in variants:
-        p, tau, eps, cm, c3p, blend = tuple(v) + (None, None, None, "c1", None, None)[len(v):]   # (경로, τ, ε, 디딤 판정, C3 문턱, P5 blend)
-        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p, path_blend=blend)
+        p, tau, eps, cm, c3p, blend, omax = tuple(v) + (None, None, None, "c1", None, None, "default")[len(v):]   # (경로, τ, ε, 디딤 판정, C3 문턱, blend, P6 상한)
+        s = postprocess.solve(zz, mp, cm, bg=bg, path=p, path_tau=tau, path_eps=eps, c3_p=c3p, path_blend=blend, path_omax=omax)
         Wk = s["world"][pt]
         est = Wk[:, list(hy.HIPS)].mean(1)[:, [0, 2]]
         r = path_metrics(est, gt_path, m, t / fps, R0[2, [0, 2]])
@@ -360,7 +362,7 @@ def mads_seq(name, gemx_npz, bg_npz, variants):
         if s.get("ik_resid") is not None:
             mo = np.abs(s["leg_offset"]).sum(2) > 0
             r["ik_miss_p99_cm"] = float(np.percentile(s["ik_resid"][mo], 99) * 100) if mo.any() else 0.0
-        out[vkey(p, tau, eps, cm, c3p, blend)] = r
+        out[vkey(p, tau, eps, cm, c3p, blend, omax)] = r
     return out
 
 
@@ -495,6 +497,84 @@ def p5_tune_and_judge(work, gemx_taichi, n_proc):
     res["p5"] = out
     json.dump(res, open(dst, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(json.dumps(out["verdict"], ensure_ascii=False, indent=1))
+    return out
+
+
+P6_OMAX = [0.03, 0.05, 0.1, 0.2, None]
+
+
+def _contact_pooled(rows, vk):
+    c = {q: sum(r[vk]["cnt"][q] for r in rows.values()) for q in ("tp", "n_pred", "n_gt", "n")}
+    return fc.prf(c)
+
+
+def _seq_rate(rows, vk, num, den):
+    return {s: (r[vk]["cnt"][num] / r[vk]["cnt"][den] if r[vk]["cnt"][den] else None) for s, r in rows.items()}
+
+
+def p6_tune_and_judge(work, gemx_mads, n_proc):
+    """P6 (docs/mocap_drift.md 11절): 흡수 상한 omax 를 조정 세트(C3)에서 고르고, 새 AIST++ 30(aist_fresh)에서
+    지금 기본(P0 + C1)과 P6 + C3 를 비교한다. P0 + C3, P6 + C1 은 나눠 보기용, MADS 12 는 참고. 결과는 mocap_drift.json 의 p6 항목"""
+    from concurrent.futures import ProcessPoolExecutor
+    dst = RESULTS_DIR / "capture" / "mocap_drift.json"
+    res = json.load(open(dst, encoding="utf-8"))
+    tau, blend, c3p = res["p5"]["tau"], res["p5"]["blend"], postprocess.C3_P
+    tune_seqs = [s for s in seqs_of("aist")[0] if s.replace("_cAll_", "_c01_") not in LONG["aist"]]
+    base = ("p0", None, None, "c3", c3p)
+    vlist = [base] + [("p6", tau, None, "c3", c3p, blend, o) for o in P6_OMAX]
+    tr = run_eval([("aist", s, vlist, work) for s in tune_seqs], n_proc).get("aist", {})
+    kb = vkey(*base)
+    grid = {}
+    for o in P6_OMAX:
+        k = vkey("p6", tau, None, "c3", c3p, blend, o)
+        grid[str(o)] = dict(omax=o, traj=float(np.mean(list(col(tr, k, "traj_rmse").values()))),
+                            slide_diff=ev.paired(col(tr, kb, "foot_slide"), col(tr, k, "foot_slide"))["mean"],
+                            mpjpe_diff=ev.paired(col(tr, kb, "mpjpe"), col(tr, k, "mpjpe"))["mean"])
+    ok = [g for g in grid.values() if g["slide_diff"] <= 0.5 and g["mpjpe_diff"] <= 1.0]
+    if ok:
+        best = min(g["traj"] for g in ok)
+        near = [g for g in ok if g["traj"] <= best + 0.1]
+        pick = sorted(near, key=lambda g: (float("inf") if g["omax"] is None else g["omax"]))[0]   # 0.1cm 안이면 작은 상한
+    else:
+        pick = min(grid.values(), key=lambda g: g["mpjpe_diff"])
+    omax = pick["omax"]
+    out = dict(tau=tau, blend=blend, c3_p=c3p, omax=omax, tune=dict(n=len(tune_seqs), grid=grid))
+    print("조정 omax", omax, json.dumps(grid, ensure_ascii=False), flush=True)
+    V = {"p0c1": ("p0", None), "p0c3": ("p0", None, None, "c3", c3p),
+         "p6c1": ("p6", tau, None, "c1", None, blend, omax), "p6c3": ("p6", tau, None, "c3", c3p, blend, omax)}
+    seqs, excluded = seqs_of("aist_fresh")
+    jr = run_eval([("aist_fresh", s, list(V.values()), work) for s in seqs], n_proc).get("aist_fresh", {})
+    chosen = {k: vkey(*v) for k, v in V.items()}
+    keys = KEYS + ["path_used", "path_static_ratio", "ik_miss_p99_cm"]
+    J = {}
+    for v in ("p0c3", "p6c1", "p6c3"):
+        J[v] = {k: ev.paired(col(jr, chosen["p0c1"], k), col(jr, chosen[v], k)) for k in KEYS}
+        J[v]["recall"] = ev.paired(_seq_rate(jr, chosen["p0c1"], "tp", "n_gt"), _seq_rate(jr, chosen[v], "tp", "n_gt"))
+    means = {v: {k: float(np.mean([x for x in col(jr, vk, k).values() if x is not None])) for k in KEYS} for v, vk in chosen.items()}
+    pooled = {v: _contact_pooled(jr, vk) for v, vk in chosen.items()}
+    path_used = {v: {u: sum(1 for r in jr.values() if r[vk]["path_used"] == u) for u in ("p0", "p6")} for v, vk in chosen.items()}
+    ik = {v: float(np.mean([r[vk].get("ik_miss_p99_cm") or 0.0 for r in jr.values()])) for v, vk in chosen.items()}
+    d = J["p6c3"]
+    cond = dict(traj_upper=d["traj_rmse"]["ci"][1], drift_end_upper=d["drift_end"]["ci"][1], slide_upper=d["foot_slide"]["ci"][1],
+                mpjpe_upper=d["mpjpe"]["ci"][1], height_upper=d["height_rmse"]["ci"][1], recall_lower=d["recall"]["ci"][0],
+                precision_drop=pooled["p6c3"]["precision"] - pooled["p0c1"]["precision"])
+    passed = (cond["traj_upper"] < 0 and cond["drift_end_upper"] < 0 and cond["slide_upper"] <= 1.0 and cond["mpjpe_upper"] <= 2.0
+              and cond["height_upper"] <= 0.2 and cond["recall_lower"] > 0 and cond["precision_drop"] >= -0.05
+              and path_used["p6c3"]["p6"] == len(jr))
+    out["judge"] = dict(n=len(jr), excluded=excluded, means=means, pooled=pooled, minus_p0c1=J, path_used=path_used, ik_miss_p99_cm=ik,
+                        conditions=cond, passed=bool(passed),
+                        per_seq={s: {v: {k: r[vk].get(k) for k in keys} for v, vk in chosen.items()} for s, r in jr.items()},
+                        curves={s: {v: r[vk]["drift_curve"] for v, vk in chosen.items() if v in ("p0c1", "p6c3")} for s, r in jr.items()})
+    if gemx_mads:
+        jobs = [(nm, Path(gemx_mads) / f"{nm}_C0.npz", Path(work) / "bg" / "mads" / f"{nm}_C0.npz", [V["p0c1"], V["p6c3"]]) for nm in MADS_NAMES]
+        with ProcessPoolExecutor(n_proc) as ex:
+            mr = dict(ex.map(_mads_job, jobs))
+        out["mads_reference"] = {k: ev.paired(col(mr, chosen["p0c1"], k), col(mr, chosen["p6c3"], k)) for k in KEYS}
+        out["mads_reference_means"] = {v: {k: float(np.mean([r[chosen[v]][k] for r in mr.values() if r[chosen[v]].get(k) is not None]))
+                                           for k in KEYS} for v in ("p0c1", "p6c3")}
+    res["p6"] = out
+    json.dump(res, open(dst, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    print(json.dumps(dict(conditions=cond, passed=bool(passed)), ensure_ascii=False, indent=1))
     return out
 
 
@@ -706,6 +786,10 @@ def main():
     p.add_argument("--gemx-taichi", required=True)
     p.add_argument("--proc", type=int, default=6)
     sub.add_parser("verdict")
+    p = sub.add_parser("p6")
+    p.add_argument("--work", default="C:/3DMoCap/cam_work")
+    p.add_argument("--gemx-mads", default=None, help="MADS 12 GEM-X(접촉 로짓 포함) 폴더, 참고용")
+    p.add_argument("--proc", type=int, default=8)
     p = sub.add_parser("p5")
     p.add_argument("--work", default="C:/3DMoCap/cam_work")
     p.add_argument("--gemx-taichi", required=True)
@@ -727,6 +811,8 @@ def main():
         tune_and_judge(a.work, a.proc)
     elif a.cmd == "mads":
         judge_mads(a.work, a.gemx_taichi, a.proc)
+    elif a.cmd == "p6":
+        p6_tune_and_judge(a.work, a.gemx_mads, a.proc)
     elif a.cmd == "p5":
         p5_tune_and_judge(a.work, a.gemx_taichi, a.proc)
     elif a.cmd == "p4":

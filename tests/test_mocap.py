@@ -572,6 +572,32 @@ def test_p5_leg_ik():
         pp.PATH_GATE_THR = old
 
 
+def test_p6_reach_limit():
+    """P6 (docs/mocap_drift.md 11절): 다리가 못 닿거나 디딤 한 번 흡수량이 상한을 넘으면 골반을 덜 옮긴다.
+    상한을 주면 발목 되돌림 양이 상한을 거의 넘지 않고, 못 닿은 거리는 P5 보다 크지 않다"""
+    class Npz(dict):
+        files = property(lambda self: list(self))
+    z0 = Npz(load_npz(GEMX))
+    T = len(z0["src_frames"])
+    drift = np.zeros((T, 1, 3), np.float32)
+    drift[:, 0, 0] = np.arange(T) * 0.02
+    z1 = Npz(z0, joints_global=z0["joints_global"] + drift)
+    bg = dict(bg_H=np.repeat(np.eye(3)[None], T, 0), bg_shift_pct=np.zeros(T), bg_ok=np.ones(T, bool), src_frames=z0["src_frames"])
+    old = pp.PATH_GATE_THR
+    pp.PATH_GATE_THR = 3.0
+    try:
+        b5 = pp.solve(z1, None, bg=bg, path="p5", path_tau=2.0, path_blend=0.1)
+        b6 = pp.solve(z1, None, bg=bg, path="p6", path_tau=2.0, path_blend=0.1, path_omax=0.05)
+        assert b6["path"] == "p6"
+        n6 = np.linalg.norm(b6["leg_offset"], axis=2)
+        assert n6.max() < 0.05 + 0.02, f"흡수 상한을 넘음 ({n6.max():.3f}m)"
+        assert b6["ik_resid"].max() <= b5["ik_resid"].max() + 1e-6
+        bn = pp.solve(z1, None, bg=bg, path="p6", path_tau=2.0, path_blend=0.1, path_omax=None)
+        assert np.linalg.norm(bn["leg_offset"], axis=2).max() >= n6.max() - 1e-9
+    finally:
+        pp.PATH_GATE_THR = old
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_") and callable(f):
