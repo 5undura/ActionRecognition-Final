@@ -1,6 +1,6 @@
 # 파이널 프로젝트: 영상 기반 사람 동작 인식 (태권도 발차기 3종)
 
-유튜브 영상에서 MediaPipe로 3D 관절 33개를 뽑고, 30프레임 윈도우로 잘라 PyTorch 분류기(1D-CNN)로 앞차기·돌려차기·돌개차기를 구분한다. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더했다.
+유튜브 영상에서 MediaPipe로 3D 관절 33개를 뽑고, 30프레임 윈도우로 잘라 PyTorch 분류기(1D-CNN)로 앞차기·돌려차기·돌개차기를 구분한다. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더했고, 최종 모델은 깊이(z)를 뺀 관절·뼈·속도 세 입력으로 1D-CNN을 따로 학습해 확률을 평균하는 앙상블이다.
 
 ## 문서 안내
 1. 보고서: [`docs/report_draft.md`](docs/report_draft.md) (먼저 읽을 것. 1~5장 분류, 6장 캡처 추가 연구)
@@ -29,30 +29,35 @@ python k2_kimodo_to_mediapipe.py --src ../data/kimodo_raw --dst ../data/synth_ke
 # 교차검증 (채널 단위 5겹, 겹 배정 3 × 시드 3 = 9번 학습, CPU로 실험 하나에 약 15분) → results/cv/
 python s6_cv.py --tag R0_mlp_raw   --model mlp --dataset dataset --fold-repeats 3 --save-preds                           # 베이스라인 MLP
 python s6_cv.py --tag R7_cnn_raw   --model cnn --dataset dataset --fold-repeats 3 --save-preds                           # 1D-CNN
-python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints  # 최종: 1D-CNN + Kimodo
+python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints  # 1D-CNN + Kimodo
+# 최종: 깊이(z)를 뺀 관절·뼈·속도 입력으로 따로 돌린 뒤 같은 겹 배정·시드끼리 확률 평균 (앙상블)
+for t in "Z1_s --input xy" "Zcb_s --input bone --drop-z" "Zcv_s --input vel --drop-z"; do set -- $t
+  python s6_cv.py --tag $1 --model cnn --dataset dataset --fold-repeats 3 --seeds 42 43 44 --synth synth_keypoints --save-run-preds --deterministic ${@:2}; done
+python z_ens_cv.py --out ZF_ens_s --tags Z1_s Zcb_s Zcv_s
 
 # 최종 모델 학습(시드 42·43·44) + test 8영상 평가 → checkpoints/, results/final/<tag>/
 python s7_final.py --tag final_mlp_raw_baseline --model mlp --dataset dataset
 python s7_final.py --tag final_cnn_raw_kimodo   --model cnn --dataset dataset --synth synth_keypoints
+python s7_final.py --tag final_cnn_xy_ens       --model cnn --dataset dataset --synth synth_keypoints --inputs xy bone_xy vel_xy   # 최종
 
 # 혼동 행렬 (보고서 템플릿 코드) → results/confusion_matrix.png, confusion_matrix_all.png
 python s88_confusion_matrix.py
 ```
 
 ### 3. 데모 실행
-학습된 모델(`checkpoints/final_cnn_raw_kimodo_s42~44.pth`)로 다시 학습하지 않고 예측한다.
+학습된 최종 모델(`checkpoints/final_cnn_xy_ens_*.pth`, 입력 3종 × 시드 3 = 9개, 목록은 `checkpoints/final_cnn_xy_ens.json`)로 다시 학습하지 않고 예측한다.
 ```bash
 # 저장소에 있는 test 키포인트로 예측 (영상 없이 됨) → 영상별 판정과 확률 출력, results/predict/<tag>/timeline/
-python s89_predict.py ../data/test_keypoints/*/*.npz
-# 그 예측을 뼈대 그림 위에 표시한 데모 영상 → results/predict/final_cnn_raw_kimodo/demo_skeleton.mp4
-python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict --skeleton
+python s89_predict.py --tag final_cnn_xy_ens ../data/test_keypoints/*/*.npz
+# 그 예측을 뼈대 그림 위에 표시한 데모 영상 → results/predict/final_cnn_xy_ens/demo_skeleton.mp4
+python s8_demo_overlay.py --tag final_cnn_xy_ens --from-predict --skeleton
 
 # 새 영상 하나 (MediaPipe 좌표를 뽑은 뒤 예측. 정답을 알면 --actual로 맞음·틀림 표시)
-python s89_predict.py 내영상.mp4 --actual front_kick
-python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원본 영상 위에 표시
+python s89_predict.py --tag final_cnn_xy_ens 내영상.mp4 --actual front_kick
+python s8_demo_overlay.py --tag final_cnn_xy_ens --from-predict      # 원본 영상 위에 표시
 ```
-- 화면 위쪽은 지금 예측한 발차기와 확률(세 모델 평균), 세 클래스 확률 막대, 아래쪽은 영상 전체 판정과 맞음·틀림이다. 다리가 올라가지 않은 장면은 `standing (no kick)`으로 표시하고 판정에 넣지 않는다.
-- 제출한 데모 영상은 test 원본 영상 위에 그린 것이다. 원본 영상을 `s0_download_sources.py`로 받은 뒤 `python s8_demo_overlay.py --tag final_cnn_raw_kimodo`로 만들었다. 영상은 저장소에 올리지 않는다.
+- 화면 위쪽은 지금 예측한 발차기와 확률(모델 9개 평균), 세 클래스 확률 막대, 아래쪽은 영상 전체 판정과 맞음·틀림이다. 다리가 올라가지 않은 장면은 `standing (no kick)`으로 표시하고 판정에 넣지 않는다.
+- 제출한 데모 영상은 test 원본 영상 위에 그린 것이다. 원본 영상을 `s0_download_sources.py`로 받은 뒤 `python s8_demo_overlay.py --tag final_cnn_xy_ens`로 만들었다. 영상은 저장소에 올리지 않는다.
 
 ### 4. 결과 요약
 평가: 채널(사람) 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy(우연 0.33), 겹 배정 3가지 × 시드 3 = 9번 평균. test는 학습에 안 쓴 채널의 영상 8개다.
@@ -61,9 +66,11 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원�
 |---|---|---|---|
 | 베이스라인 MLP (제공 모델) | 0.380 ± 0.022 | 0.559 | 3 / 8 |
 | 1D-CNN | 0.447 ± 0.026 | 0.557 | 3 / 8 |
-| 최종: 1D-CNN + Kimodo 합성 | 0.504 ± 0.034 | 0.566 | 4 / 8 |
+| 1D-CNN + Kimodo 합성 | 0.504 ± 0.034 | 0.566 | 4 / 8 |
+| 최종: 1D-CNN + Kimodo 합성 + 깊이 뺀 관절·뼈·속도 앙상블 | 0.569 ± 0.010 | 0.673 | 4 / 8 |
 
-가장 많이 틀리는 것은 돌려차기다. test의 돌려차기 3영상을 모두 돌개차기로 판정했다(발차기 윈도우 44개 중 27개가 돌개차기). 혼동 행렬은 `results/confusion_matrix_all.png`(베이스라인·최종 × 교차검증·test).
+최종 설정은 고르기에 안 쓴 시드 30쌍(GPU)에서 1D-CNN + Kimodo보다 +0.093 높았다(30쌍 모두 상승, `results/cv/Z_compare_g.md`, 계획과 판단 규칙은 `docs/plan_accuracy_z.md`).
+가장 많이 틀리는 것은 돌려차기다. test의 돌려차기 3영상 중 2개를 돌개차기로 판정했다(발차기 윈도우 44개 중 23개가 돌개차기). 혼동 행렬은 `results/confusion_matrix_all.png`(베이스라인·최종 × 교차검증·test).
 
 추가 연구 (보고서 6장, 분류기 입력과 최종 모델은 그대로):
 - 정답이 있는 AIST++ 30시퀀스에서 관절 위치 오차(MPJPE)는 MediaPipe 126.0mm, GVHMR 85.1mm, GEM-X 62.6mm였다. 겹치지 않는 새 30시퀀스에서도 같은 순서였다.

@@ -67,7 +67,7 @@ def label_examples():
 
 
 def demo_captures():
-    tl_dir = ROOT / "results" / "final" / "final_cnn_raw_kimodo" / "timeline"
+    tl_dir = ROOT / "results" / "final" / "final_cnn_xy_ens" / "timeline"
     picks = [("0KcjUUnD7Fg_75-165.0", 0), ("RHvPB8NLPsg_8-17.0", 2), ("8fIblMEcMec_26-32.0", 2)]
     tiles = []
     for name, cls in picks:

@@ -74,16 +74,24 @@ python k2_kimodo_to_mediapipe.py --src ../data/kimodo_raw --dst ../data/synth_ke
 python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints
 python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints
 
+# 최종 모델: 깊이(z)를 뺀 관절·뼈·속도 앙상블 (docs/plan_accuracy_z.md). Z1_s, Z0_s 등 Z 실험은 z_run_all.py --suffix _s --device cpu
+python s6_cv.py --tag Z1_s  --model cnn --dataset dataset --synth synth_keypoints --fold-repeats 3 --seeds 42 43 44 --save-run-preds --deterministic --input xy
+python s6_cv.py --tag Zcb_s --model cnn --dataset dataset --synth synth_keypoints --fold-repeats 3 --seeds 42 43 44 --save-run-preds --deterministic --input bone --drop-z
+python s6_cv.py --tag Zcv_s --model cnn --dataset dataset --synth synth_keypoints --fold-repeats 3 --seeds 42 43 44 --save-run-preds --deterministic --input vel --drop-z
+python z_ens_cv.py --out ZF_ens_s --tags Z1_s Zcb_s Zcv_s
+python z_ens_cv.py --out Z7_ens_s --tags Z0_s Z7b_s Z7v_s      # 그림 4용 (깊이 포함 앙상블)
+python s7_final.py --tag final_cnn_xy_ens --model cnn --dataset dataset --synth synth_keypoints --inputs xy bone_xy vel_xy
+
 # 그림과 분석 → results/figures/, results/analysis/
-python s9_figures.py --base R0_mlp_raw --final K1_synth_all --chain R0_mlp_raw R1_mlp_ours R2_mlp_raw_idle R7_cnn_raw R4_cnn_ours R6_cnn_raw_idle \
-    T1_lr3e-4 T2_wd T3_ls T4_cw T5_leg T6_ep20 T8_mirror K1_synth_all K2_synth_round K3_synth_clean
+python s9_figures.py --base R0_mlp_raw --final ZF_ens_s --chain R0_mlp_raw R1_mlp_ours R2_mlp_raw_idle R7_cnn_raw R4_cnn_ours R6_cnn_raw_idle \
+    T1_lr3e-4 T2_wd T3_ls T4_cw T5_leg T6_ep20 T8_mirror K1_synth_all Z1_s Z7_ens_s ZF_ens_s
 python s10_curves.py                            # 학습 곡선 → results/figures/curves.png
 python s15_training_curves.py --config all --plot    # 학습 과정 실험의 곡선 → results/curves/, results/figures/training_curves.png (CPU 약 20분)
-python s11_timeline_fig.py --tag final_cnn_raw_kimodo --videos 0KcjUUnD7Fg_75-165.0 RHvPB8NLPsg_8-17.0 8fIblMEcMec_26-32.0 BBSV6f2JNEA_35-59.0
-python s12_video_analysis.py R0_mlp_raw R7_cnn_raw K1_synth_all     # 영상별 분석 → results/analysis/per_video.md
-python s13_test2.py                             # test2 3영상 평가 → results/final/test2.md
+python s11_timeline_fig.py --tag final_cnn_xy_ens --videos 0KcjUUnD7Fg_75-165.0 RHvPB8NLPsg_8-17.0 8fIblMEcMec_26-32.0 BBSV6f2JNEA_35-59.0
+python s12_video_analysis.py R0_mlp_raw R7_cnn_raw K1_synth_all ZF_ens_s     # 영상별 분석 → results/analysis/per_video.md
+python s13_test2.py final_mlp_raw_baseline final_cnn_raw final_cnn_raw_kimodo final_cnn_xy_ens   # test2 3영상 평가 → results/final/test2.md
 python s14_dataset_table.py                     # 영상별 표 → results/dataset_videos.md
-python s8_demo_overlay.py --tag final_cnn_raw_kimodo   # (맥북, test 영상 필요) 데모 영상
+python s8_demo_overlay.py --tag final_cnn_xy_ens   # (맥북, test 영상 필요) 데모 영상
 
 # (추가 실험 C) 캡처 정확도: 정답이 있는 AIST++ 영상으로 MediaPipe와 후처리를 평가 → results/capture/, results/figures/capture_*.png
 # 키포인트와 정답 부분집합이 저장소에 들어 있으므로 s17만 돌려도 된다. s16은 주석 876MB와 영상 30개(약 0.5GB)를 받는다. 사용 전에 AIST Dance DB 약관을 읽고 신청서를 낸다 (스크립트 맨 위 주소)

@@ -19,6 +19,8 @@ from common import CHECKPOINT_DIR, DATA_DIR, RESULTS_DIR, video_to_windows
 from models import build_model
 from s3_train import predict_probs
 from s6_cv import SEEDS, kick_score
+from s89_predict import load_models
+from common import model_input
 
 SHORT = {"front_kick": "앞차기", "roundhouse_kick": "돌려차기", "tornado_kick": "돌개차기"}
 
@@ -33,7 +35,7 @@ def load(tag, seed):
 
 
 def main():
-    tags = sys.argv[1:] or ["final_mlp_raw_baseline", "final_cnn_raw", "final_cnn_raw_kimodo"]
+    tags = sys.argv[1:] or ["final_mlp_raw_baseline", "final_cnn_raw", "final_cnn_raw_kimodo", "final_cnn_xy_ens"]
     files = sorted((DATA_DIR / "test2_keypoints").glob("*/*.npz"))
     if not files:
         raise SystemExit("data/test2_keypoints가 비어 있음 → 맥북에서 s0_download_sources.py, s1_extract_keypoints.py --only test2")
@@ -46,12 +48,11 @@ def main():
              "| 모델 | 발차기 윈도우 정답률 (클래스별) | 맞힌 영상 (3모델 평균 판정) |", "|---|---|---|"]
     detail = ["", "| 모델 | 영상 | 정답 | 판정 | 확률 (앞차기/돌려차기/돌개차기) |", "|---|---|---|---|---|"]
     for tag in tags:
-        ms = [load(tag, s) for s in SEEDS]
-        names = ms[0][1]
+        ms, names = load_models(tag)   # 앙상블이면 입력 3종 × 시드 3개 (s89_predict.py 와 같음)
         n_cls = len(names)
         res, per_cls = [], {n: [] for n in names}
         for v in vids:
-            P = np.mean([predict_probs(m, v["X"], torch.device("cpu")) for m, _, _ in ms], 0)[:, :n_cls]
+            P = np.mean([predict_probs(m, model_input(v["X"], kd), torch.device("cpu")) for m, kd in ms], 0)[:, :n_cls]
             P = P / P.sum(1, keepdims=True)
             k = v["kick"] if v["kick"].any() else np.ones(len(P), bool)
             p = P[k].mean(0)

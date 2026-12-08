@@ -141,5 +141,46 @@
   },
   "correct": 2,
   "total": 3
+ },
+ "final_cnn_xy_ens": {
+  "videos": [
+   {
+    "video": "qSnCZkCyn4A_40-100.0",
+    "actual": "front_kick",
+    "verdict": "front_kick",
+    "probs": [
+     0.611,
+     0.247,
+     0.142
+    ]
+   },
+   {
+    "video": "NAzzpTtQE50_120-200.0",
+    "actual": "roundhouse_kick",
+    "verdict": "roundhouse_kick",
+    "probs": [
+     0.174,
+     0.655,
+     0.171
+    ]
+   },
+   {
+    "video": "fxLBRXaq0Vs_3-28.0",
+    "actual": "roundhouse_kick",
+    "verdict": "tornado_kick",
+    "probs": [
+     0.119,
+     0.198,
+     0.682
+    ]
+   }
+  ],
+  "kick_window_recall": {
+   "앞차기": 0.795,
+   "돌려차기": 0.706,
+   "돌개차기": null
+  },
+  "correct": 2,
+  "total": 3
  }
 }

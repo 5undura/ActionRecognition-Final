@@ -30,7 +30,8 @@ LABEL = {"R0_mlp_raw": "MLP, raw (baseline)", "R1_mlp_ours": "MLP, post-processe
          "T1_lr3e-4": "CNN + lr 3e-4", "T2_wd": "CNN + weight decay 1e-3", "T3_ls": "CNN + label smoothing 0.1",
          "T4_cw": "CNN + class weights", "T5_leg": "CNN + kicking leg -> right", "T6_ep20": "CNN + 20 epochs",
          "T7_ep5": "CNN + 5 epochs", "T8_mirror": "CNN + left-right flip aug.",
-         "K1_synth_all": "CNN + Kimodo synthetic (final)", "K2_synth_round": "CNN + Kimodo roundhouse only",
+         "K1_synth_all": "CNN + Kimodo synthetic", "Z1_s": "CNN + Kimodo, no depth (x, y)",
+         "Z7_ens_s": "CNN + Kimodo, joint·bone·velocity ensemble", "ZF_ens_s": "no-depth joint·bone·velocity ensemble (final)", "K2_synth_round": "CNN + Kimodo roundhouse only",
          "K3_synth_clean": "CNN + Kimodo synthetic, no noise"}
 SHORT = {"front_kick": "front", "roundhouse_kick": "roundhouse", "tornado_kick": "tornado"}
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": "#c2c2c2", "axes.labelcolor": INK2,

@@ -72,7 +72,7 @@ def load_models(tag):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("inputs", nargs="+", help="키포인트 npz 또는 영상 파일")
-    ap.add_argument("--tag", default="final_cnn_raw_kimodo")
+    ap.add_argument("--tag", default="final_cnn_xy_ens")
     ap.add_argument("--actual", default=None, help="정답 클래스 (알면). 키포인트가 data/*/<동작>/ 아래 있으면 폴더 이름을 쓴다")
     a = ap.parse_args()
 

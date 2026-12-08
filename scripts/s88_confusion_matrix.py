@@ -38,10 +38,10 @@ def test_cm(tag):
 
 def main():
     out = ROOT / "results"
-    cm, names = cv_cm("K1_synth_all")
+    cm, names = cv_cm("ZF_ens_s")
     labels = [SHORT[n] for n in names]
     ConfusionMatrixDisplay(cm, display_labels=labels).plot(cmap="Blues")
-    plt.title("final (1D-CNN + Kimodo), cross-validation, kick windows")
+    plt.title("final (no-depth ensemble), cross-validation, kick windows")
     plt.tight_layout()
     plt.savefig(out / "confusion_matrix.png", dpi=200)
     plt.close()
@@ -49,7 +49,7 @@ def main():
     panels = [("baseline MLP, CV", cv_cm("R0_mlp_raw")[0]),
               ("final, CV", cm),
               ("baseline MLP, test", test_cm("final_mlp_raw_baseline")[0]),
-              ("final, test", test_cm("final_cnn_raw_kimodo")[0])]
+              ("final, test", test_cm("final_cnn_xy_ens")[0])]
     fig, axes = plt.subplots(2, 2, figsize=(10, 9))
     for ax, (title, c) in zip(axes.ravel(), panels):
         ConfusionMatrixDisplay(c, display_labels=labels).plot(ax=ax, cmap="Blues", colorbar=False)
