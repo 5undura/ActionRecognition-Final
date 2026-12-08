@@ -10,5 +10,6 @@ scipy==1.17.1
 tqdm==4.70.1
 yt-dlp==2026.11.23   # s0_download_sources.py (영상 받기)
 viser==1.1.1         # 제공 코드 p4_predict.py의 3D 표시용
+scikit-learn==1.9.1  # s88_confusion_matrix.py (보고서 템플릿의 혼동 행렬 코드)
 # Kimodo 합성 동작 생성은 별도 환경: docs/kimodo_setup.md
 # GVHMR, GEM-X는 각자의 환경: colab/ 노트북과 docs/mocap_*.md

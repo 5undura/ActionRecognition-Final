@@ -7,7 +7,10 @@ __pycache__/
 
 # 학습된 모델은 실험마다 많이 생겨서 올리지 않는다. 최종 모델(checkpoints/final_*)만 git add -f 로 올렸다
 checkpoints/
-results/final/*/demo.mp4
+results/final/*/demo*.mp4
 
 # AIST++ 원본(주석 압축 파일, 영상)은 올리지 않는다. 영상은 AIST Dance DB 약관상 재배포 금지
 data/gt_aist/
+
+# s89_predict.py 결과(타임라인, 데모 영상)는 다시 만들 수 있어서 올리지 않는다
+results/predict/
