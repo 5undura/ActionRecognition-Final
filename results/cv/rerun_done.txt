@@ -52,3 +52,8 @@ S_R0_mlp
 S_R7_cnn
 S_K1_synth
 G_tf_s
+G_stgcn_s
+G_stgcn_l
+G_stgcn_synth
+G_tf_l
+G_tf_synth

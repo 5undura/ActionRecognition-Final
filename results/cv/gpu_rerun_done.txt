@@ -1,0 +1,6 @@
+E0_S_R0_mlp
+E0_S_R7_cnn
+E0_S_K1_synth
+E_H1_mlp_gemx
+E_H2_cnn_gemx
+E_H3_cnn_gemx_synth

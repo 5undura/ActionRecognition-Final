@@ -1,0 +1,32 @@
+합성 윈도우 1260개 추가: front_kick 420, roundhouse_kick 420, tornado_kick 420
+[G_stgcn_synth] folds 0 seed 42: bal_acc 0.398 | kick 0.413 | video 0.478 | front 0.27 round 0.42 torna 0.50
+[G_stgcn_synth] folds 0 seed 43: bal_acc 0.396 | kick 0.392 | video 0.522 | front 0.33 round 0.43 torna 0.42
+[G_stgcn_synth] folds 0 seed 44: bal_acc 0.374 | kick 0.330 | video 0.391 | front 0.22 round 0.33 torna 0.57
+[G_stgcn_synth] folds 0 seed 45: bal_acc 0.375 | kick 0.354 | video 0.391 | front 0.25 round 0.44 torna 0.43
+[G_stgcn_synth] folds 0 seed 46: bal_acc 0.384 | kick 0.382 | video 0.391 | front 0.15 round 0.52 torna 0.48
+[G_stgcn_synth] folds 0 seed 47: bal_acc 0.417 | kick 0.420 | video 0.391 | front 0.22 round 0.58 torna 0.46
+[G_stgcn_synth] folds 0 seed 48: bal_acc 0.382 | kick 0.406 | video 0.391 | front 0.30 round 0.32 torna 0.52
+[G_stgcn_synth] folds 0 seed 49: bal_acc 0.360 | kick 0.414 | video 0.348 | front 0.20 round 0.36 torna 0.52
+[G_stgcn_synth] folds 0 seed 50: bal_acc 0.422 | kick 0.417 | video 0.478 | front 0.19 round 0.55 torna 0.53
+[G_stgcn_synth] folds 0 seed 51: bal_acc 0.390 | kick 0.357 | video 0.435 | front 0.22 round 0.46 torna 0.50
+[G_stgcn_synth] folds 1 seed 42: bal_acc 0.413 | kick 0.400 | video 0.435 | front 0.26 round 0.48 torna 0.50
+[G_stgcn_synth] folds 1 seed 43: bal_acc 0.479 | kick 0.503 | video 0.565 | front 0.39 round 0.52 torna 0.52
+[G_stgcn_synth] folds 1 seed 44: bal_acc 0.391 | kick 0.439 | video 0.478 | front 0.33 round 0.34 torna 0.50
+[G_stgcn_synth] folds 1 seed 45: bal_acc 0.437 | kick 0.466 | video 0.609 | front 0.35 round 0.47 torna 0.50
+[G_stgcn_synth] folds 1 seed 46: bal_acc 0.432 | kick 0.492 | video 0.522 | front 0.37 round 0.50 torna 0.42
+[G_stgcn_synth] folds 1 seed 47: bal_acc 0.451 | kick 0.461 | video 0.565 | front 0.38 round 0.51 torna 0.46
+[G_stgcn_synth] folds 1 seed 48: bal_acc 0.442 | kick 0.457 | video 0.652 | front 0.35 round 0.54 torna 0.43
+[G_stgcn_synth] folds 1 seed 49: bal_acc 0.418 | kick 0.450 | video 0.609 | front 0.28 round 0.48 torna 0.50
+[G_stgcn_synth] folds 1 seed 50: bal_acc 0.395 | kick 0.434 | video 0.609 | front 0.41 round 0.33 torna 0.44
+[G_stgcn_synth] folds 1 seed 51: bal_acc 0.362 | kick 0.330 | video 0.478 | front 0.29 round 0.39 torna 0.40
+[G_stgcn_synth] folds 2 seed 42: bal_acc 0.474 | kick 0.501 | video 0.522 | front 0.29 round 0.56 torna 0.58
+[G_stgcn_synth] folds 2 seed 43: bal_acc 0.397 | kick 0.407 | video 0.478 | front 0.31 round 0.32 torna 0.55
+[G_stgcn_synth] folds 2 seed 44: bal_acc 0.436 | kick 0.418 | video 0.478 | front 0.31 round 0.43 torna 0.57
+[G_stgcn_synth] folds 2 seed 45: bal_acc 0.398 | kick 0.402 | video 0.522 | front 0.28 round 0.38 torna 0.54
+[G_stgcn_synth] folds 2 seed 46: bal_acc 0.415 | kick 0.418 | video 0.478 | front 0.20 round 0.43 torna 0.62
+[G_stgcn_synth] folds 2 seed 47: bal_acc 0.432 | kick 0.397 | video 0.522 | front 0.22 round 0.49 torna 0.58
+[G_stgcn_synth] folds 2 seed 48: bal_acc 0.451 | kick 0.496 | video 0.435 | front 0.28 round 0.41 torna 0.66
+[G_stgcn_synth] folds 2 seed 49: bal_acc 0.412 | kick 0.411 | video 0.304 | front 0.20 round 0.51 torna 0.53
+[G_stgcn_synth] folds 2 seed 50: bal_acc 0.466 | kick 0.469 | video 0.565 | front 0.34 round 0.52 torna 0.54
+[G_stgcn_synth] folds 2 seed 51: bal_acc 0.409 | kick 0.441 | video 0.522 | front 0.29 round 0.33 torna 0.61
+→ G_stgcn_synth: bal_acc 0.414 ± 0.031, kick 0.422 ± 0.046, video 0.486
