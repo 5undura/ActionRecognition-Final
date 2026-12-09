@@ -1,0 +1,2 @@
+[R2_mlp_raw_idle] folds 0 seed 42: bal_acc 0.409 | kick 0.425 | video 0.391 | front 0.17 round 0.56 torna 0.50
+[R2_mlp_raw_idle] folds 0 seed 43: bal_acc 0.319 | kick 0.336 | video 0.391 | front 0.36 round 0.33 torna 0.26
