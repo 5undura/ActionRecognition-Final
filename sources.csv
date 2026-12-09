@@ -54,4 +54,4 @@ roundhouse_kick,test,dGQuQbhrFKo,26.4,44.2,JYMOON TAEKWONDO,basic kick round hou
 roundhouse_kick,test,fWlibj8awtI,99.2,133.8,TaekwonWoo,태권도 돌려차기 (added 2026-12-09); auto segment,yes,
 roundhouse_kick,test,FPozpj1QVaA,37.7,43.5,Boteps Taekwondo,13강 돌려차기 (added 2026-12-09); auto segment,yes,
 tornado_kick,test,2KQ0vEB4oNk,195.1,218,TaekwonWoo,tornado kick tutorial (added 2026-12-09); auto segment,yes,
-tornado_kick,test,wXUdnSIIe0M,,,KANG`S TV,돌개차기 단계별 연습 (added 2026-12-09),yes,
+tornado_kick,test,wXUdnSIIe0M,,,KANG`S TV,돌개차기 단계별 연습 (added 2026-12-09),no,자동 구간 선택에서 발목이 엉덩이 아래 0.4m보다 높이 올라간 장면이 한 번도 없음 (최대 -0.51m)
