@@ -1,0 +1,11 @@
+합성 윈도우 837개 추가: front_kick 279, roundhouse_kick 279, tornado_kick 279
+[R05_synth_ratio] folds 0 seed 42: bal_acc 0.427 | kick 0.445 | video 0.478 | front 0.25 round 0.50 torna 0.53
+[R05_synth_ratio] folds 0 seed 43: bal_acc 0.373 | kick 0.359 | video 0.435 | front 0.17 round 0.45 torna 0.50
+[R05_synth_ratio] folds 0 seed 44: bal_acc 0.415 | kick 0.387 | video 0.435 | front 0.28 round 0.47 torna 0.50
+[R05_synth_ratio] folds 1 seed 42: bal_acc 0.381 | kick 0.413 | video 0.435 | front 0.22 round 0.45 torna 0.48
+[R05_synth_ratio] folds 1 seed 43: bal_acc 0.406 | kick 0.391 | video 0.435 | front 0.21 round 0.54 torna 0.47
+[R05_synth_ratio] folds 1 seed 44: bal_acc 0.426 | kick 0.424 | video 0.435 | front 0.21 round 0.54 torna 0.54
+[R05_synth_ratio] folds 2 seed 42: bal_acc 0.402 | kick 0.409 | video 0.391 | front 0.27 round 0.57 torna 0.37
+[R05_synth_ratio] folds 2 seed 43: bal_acc 0.376 | kick 0.353 | video 0.391 | front 0.26 round 0.46 torna 0.41
+[R05_synth_ratio] folds 2 seed 44: bal_acc 0.360 | kick 0.375 | video 0.391 | front 0.31 round 0.38 torna 0.40
+→ R05_synth_ratio: bal_acc 0.396 ± 0.023, kick 0.395 ± 0.029, video 0.425

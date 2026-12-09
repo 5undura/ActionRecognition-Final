@@ -1,0 +1,11 @@
+합성 윈도우 900개 추가: front_kick 300, roundhouse_kick 300, tornado_kick 300
+[L60_k1_seq60] folds 0 seed 42: bal_acc 0.443 | kick 0.440 | video 0.435 | front 0.26 round 0.60 torna 0.47
+[L60_k1_seq60] folds 0 seed 43: bal_acc 0.442 | kick 0.464 | video 0.391 | front 0.28 round 0.54 torna 0.50
+[L60_k1_seq60] folds 0 seed 44: bal_acc 0.433 | kick 0.473 | video 0.609 | front 0.28 round 0.55 torna 0.46
+[L60_k1_seq60] folds 1 seed 42: bal_acc 0.416 | kick 0.457 | video 0.478 | front 0.22 round 0.48 torna 0.55
+[L60_k1_seq60] folds 1 seed 43: bal_acc 0.390 | kick 0.427 | video 0.478 | front 0.25 round 0.51 torna 0.41
+[L60_k1_seq60] folds 1 seed 44: bal_acc 0.448 | kick 0.513 | video 0.478 | front 0.24 round 0.66 torna 0.45
+[L60_k1_seq60] folds 2 seed 42: bal_acc 0.392 | kick 0.433 | video 0.478 | front 0.31 round 0.37 torna 0.50
+[L60_k1_seq60] folds 2 seed 43: bal_acc 0.440 | kick 0.489 | video 0.565 | front 0.21 round 0.59 torna 0.52
+[L60_k1_seq60] folds 2 seed 44: bal_acc 0.444 | kick 0.481 | video 0.565 | front 0.29 round 0.49 torna 0.55
+→ L60_k1_seq60: bal_acc 0.428 ± 0.022, kick 0.464 ± 0.027, video 0.498

@@ -1,0 +1,10 @@
+[T8_mirror] folds 0 seed 42: bal_acc 0.384 | kick 0.397 | video 0.391 | front 0.13 round 0.56 torna 0.46
+[T8_mirror] folds 0 seed 43: bal_acc 0.371 | kick 0.409 | video 0.391 | front 0.16 round 0.46 torna 0.50
+[T8_mirror] folds 0 seed 44: bal_acc 0.368 | kick 0.384 | video 0.391 | front 0.22 round 0.48 torna 0.40
+[T8_mirror] folds 1 seed 42: bal_acc 0.399 | kick 0.450 | video 0.522 | front 0.25 round 0.57 torna 0.38
+[T8_mirror] folds 1 seed 43: bal_acc 0.378 | kick 0.430 | video 0.522 | front 0.27 round 0.47 torna 0.39
+[T8_mirror] folds 1 seed 44: bal_acc 0.354 | kick 0.424 | video 0.522 | front 0.27 round 0.41 torna 0.38
+[T8_mirror] folds 2 seed 42: bal_acc 0.406 | kick 0.391 | video 0.565 | front 0.27 round 0.55 torna 0.40
+[T8_mirror] folds 2 seed 43: bal_acc 0.336 | kick 0.418 | video 0.435 | front 0.22 round 0.36 torna 0.42
+[T8_mirror] folds 2 seed 44: bal_acc 0.351 | kick 0.332 | video 0.435 | front 0.22 round 0.50 torna 0.32
+→ T8_mirror: bal_acc 0.372 ± 0.022, kick 0.404 ± 0.032, video 0.464

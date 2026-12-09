@@ -1,0 +1,10 @@
+[T1_lr3e-4] folds 0 seed 42: bal_acc 0.378 | kick 0.363 | video 0.435 | front 0.14 round 0.47 torna 0.52
+[T1_lr3e-4] folds 0 seed 43: bal_acc 0.373 | kick 0.394 | video 0.391 | front 0.19 round 0.46 torna 0.47
+[T1_lr3e-4] folds 0 seed 44: bal_acc 0.377 | kick 0.387 | video 0.435 | front 0.17 round 0.47 torna 0.50
+[T1_lr3e-4] folds 1 seed 42: bal_acc 0.437 | kick 0.452 | video 0.478 | front 0.17 round 0.62 torna 0.52
+[T1_lr3e-4] folds 1 seed 43: bal_acc 0.447 | kick 0.449 | video 0.565 | front 0.18 round 0.66 torna 0.50
+[T1_lr3e-4] folds 1 seed 44: bal_acc 0.344 | kick 0.405 | video 0.348 | front 0.21 round 0.36 torna 0.46
+[T1_lr3e-4] folds 2 seed 42: bal_acc 0.397 | kick 0.384 | video 0.304 | front 0.22 round 0.56 torna 0.42
+[T1_lr3e-4] folds 2 seed 43: bal_acc 0.353 | kick 0.377 | video 0.348 | front 0.22 round 0.40 torna 0.44
+[T1_lr3e-4] folds 2 seed 44: bal_acc 0.382 | kick 0.411 | video 0.304 | front 0.24 round 0.40 torna 0.50
+→ T1_lr3e-4: bal_acc 0.388 ± 0.033, kick 0.403 ± 0.029, video 0.401

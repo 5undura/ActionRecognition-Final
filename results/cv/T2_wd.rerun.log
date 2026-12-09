@@ -1,0 +1,10 @@
+[T2_wd] folds 0 seed 42: bal_acc 0.427 | kick 0.447 | video 0.478 | front 0.16 round 0.58 torna 0.55
+[T2_wd] folds 0 seed 43: bal_acc 0.344 | kick 0.332 | video 0.391 | front 0.27 round 0.32 torna 0.45
+[T2_wd] folds 0 seed 44: bal_acc 0.386 | kick 0.379 | video 0.435 | front 0.21 round 0.42 torna 0.52
+[T2_wd] folds 1 seed 42: bal_acc 0.383 | kick 0.435 | video 0.522 | front 0.18 round 0.41 torna 0.55
+[T2_wd] folds 1 seed 43: bal_acc 0.458 | kick 0.471 | video 0.565 | front 0.22 round 0.64 torna 0.52
+[T2_wd] folds 1 seed 44: bal_acc 0.339 | kick 0.417 | video 0.391 | front 0.20 round 0.37 torna 0.45
+[T2_wd] folds 2 seed 42: bal_acc 0.352 | kick 0.353 | video 0.391 | front 0.22 round 0.46 torna 0.37
+[T2_wd] folds 2 seed 43: bal_acc 0.329 | kick 0.362 | video 0.348 | front 0.15 round 0.40 torna 0.43
+[T2_wd] folds 2 seed 44: bal_acc 0.386 | kick 0.396 | video 0.391 | front 0.23 round 0.52 torna 0.41
+→ T2_wd: bal_acc 0.378 ± 0.040, kick 0.399 ± 0.044, video 0.435

@@ -1,0 +1,10 @@
+[R5_cnn_ours_idle] folds 0 seed 42: bal_acc 0.321 | kick 0.393 | video 0.261 | front 0.06 round 0.54 torna 0.36
+[R5_cnn_ours_idle] folds 0 seed 43: bal_acc 0.300 | kick 0.375 | video 0.261 | front 0.08 round 0.43 torna 0.39
+[R5_cnn_ours_idle] folds 0 seed 44: bal_acc 0.322 | kick 0.356 | video 0.391 | front 0.20 round 0.39 torna 0.37
+[R5_cnn_ours_idle] folds 1 seed 42: bal_acc 0.415 | kick 0.472 | video 0.348 | front 0.20 round 0.63 torna 0.42
+[R5_cnn_ours_idle] folds 1 seed 43: bal_acc 0.348 | kick 0.391 | video 0.348 | front 0.21 round 0.41 torna 0.42
+[R5_cnn_ours_idle] folds 1 seed 44: bal_acc 0.356 | kick 0.395 | video 0.348 | front 0.32 round 0.41 torna 0.33
+[R5_cnn_ours_idle] folds 2 seed 42: bal_acc 0.350 | kick 0.377 | video 0.391 | front 0.29 round 0.27 torna 0.48
+[R5_cnn_ours_idle] folds 2 seed 43: bal_acc 0.363 | kick 0.381 | video 0.348 | front 0.14 round 0.55 torna 0.41
+[R5_cnn_ours_idle] folds 2 seed 44: bal_acc 0.376 | kick 0.390 | video 0.348 | front 0.34 round 0.39 torna 0.39
+→ R5_cnn_ours_idle: bal_acc 0.350 ± 0.032, kick 0.392 ± 0.031, video 0.338

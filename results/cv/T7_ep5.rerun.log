@@ -1,0 +1,10 @@
+[T7_ep5] folds 0 seed 42: bal_acc 0.381 | kick 0.417 | video 0.522 | front 0.17 round 0.41 torna 0.56
+[T7_ep5] folds 0 seed 43: bal_acc 0.432 | kick 0.434 | video 0.435 | front 0.12 round 0.70 torna 0.48
+[T7_ep5] folds 0 seed 44: bal_acc 0.394 | kick 0.375 | video 0.435 | front 0.21 round 0.40 torna 0.57
+[T7_ep5] folds 1 seed 42: bal_acc 0.370 | kick 0.415 | video 0.478 | front 0.19 round 0.41 torna 0.51
+[T7_ep5] folds 1 seed 43: bal_acc 0.366 | kick 0.398 | video 0.522 | front 0.24 round 0.40 torna 0.46
+[T7_ep5] folds 1 seed 44: bal_acc 0.396 | kick 0.425 | video 0.565 | front 0.25 round 0.46 torna 0.48
+[T7_ep5] folds 2 seed 42: bal_acc 0.391 | kick 0.354 | video 0.391 | front 0.17 round 0.60 torna 0.40
+[T7_ep5] folds 2 seed 43: bal_acc 0.347 | kick 0.364 | video 0.348 | front 0.28 round 0.36 torna 0.40
+[T7_ep5] folds 2 seed 44: bal_acc 0.337 | kick 0.341 | video 0.435 | front 0.14 round 0.43 torna 0.43
+→ T7_ep5: bal_acc 0.379 ± 0.027, kick 0.391 ± 0.032, video 0.459
