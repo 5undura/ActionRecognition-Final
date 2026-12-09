@@ -7,9 +7,10 @@ sources.csv 한 줄 = 영상 한 구간
   class      : front_kick / roundhouse_kick / tornado_kick  (폴더 이름 = 라벨)
   split      : train (학습·검증) / test (테스트 전용, 학습에 절대 쓰지 않음) / test2 (모델을 확정한 뒤 한 번만 평가하는 새 test)
   video_id   : 유튜브 영상 id (youtu.be/<id>)
-  start_s, end_s : 쓸 구간 [초]. 비워 두면 영상 전체
+  start_s, end_s : 쓸 구간 [초]. end_s가 비어 있으면 아직 구간을 안 정한 영상이라 건너뜀 (s0b_find_segments.py가 채움)
   channel    : 채널 이름 (같은 사람이 train과 test에 동시에 들어가지 않게 확인용)
   note       : 메모
+  use        : no 이면 건너뜀 (태권도가 아니거나 두 사람이 나오는 영상 등, 이유는 exclude_reason)
 
 하는 일
   1. 영상 전체를 720p(소리 없음)로 data/source_videos/<id>.mp4 에 한 번만 내려받음 (ffmpeg 필요 없음)
@@ -47,10 +48,11 @@ def read_sources():
 
 
 def check(rows):
-    """클래스·split별 개수, train과 test에 같은 채널이 섞였는지"""
+    """클래스·split별 개수, train과 test에 같은 채널이 섞였는지 (use=no 인 줄은 빼고 셈)"""
+    rows = [r for r in rows if r.get("use", "yes") != "no"]
     cnt = Counter((r["class"], r["split"]) for r in rows)
     for c in sorted({r["class"] for r in rows}):
-        print(f"{c:16s} train {cnt[(c, 'train')]:2d}  test {cnt[(c, 'test')]:2d}")
+        print(f"{c:16s} train {cnt[(c, 'train')]:2d}  test {cnt[(c, 'test')]:2d}  test2 {cnt[(c, 'test2')]:2d}")
     ch = defaultdict(set)
     for r in rows:
         ch[r["channel"]].add(r["split"])
@@ -102,6 +104,11 @@ def main():
     if a.check:
         return
     for r in rows:
+        if r.get("use", "yes") == "no":
+            continue
+        if r["end_s"] is None:
+            print(f"[wait] {r['video_id']}: 구간이 없음 → 먼저 python s0b_find_segments.py")
+            continue
         tag = f"{r['video_id']}_{r['start_s'] or 0:g}-{r['end_s'] or 'end'}"
         dst = DATA_DIR / SPLIT_DIR[r["split"]] / r["class"] / f"{tag}.mp4"
         if dst.exists():
