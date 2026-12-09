@@ -50,13 +50,15 @@
 - 비교 실험은 **같은 데이터, 같은 train/val/test 분리, 같은 시드**로 공정하게 한다.
 - 맥북(Apple Silicon)에서 돌린다 → 가능하면 `mps` 사용.
 
-## 현재 상태 (2026-11-28)
-- 클래스: 태권도 앞차기 / 돌려차기 / 회오리 발차기. 유튜브 영상만 사용(직접 촬영 안 함), 학습·검증 18영상, test 8영상(다른 채널)
+## 현재 상태 (2026-12-09)
+- 클래스: 태권도 앞차기 / 돌려차기 / 돌개차기 (회오리 발차기라고 쓰지 않는다). 유튜브 영상만 사용(직접 촬영 안 함), 학습·검증 18영상, test 8영상(다른 채널)
 - 평가: 채널 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy, 겹 배정 3 × 시드 3 (`scripts/s6_cv.py --fold-repeats 3`). 규칙 `docs/goals_and_rules.md`
-- 최종 모델: 1D-CNN + 원본 좌표 + Kimodo 합성 (0.504). 베이스라인 MLP 0.380. test는 세 모델 모두 0.56 근처
+- 최종 모델: 1D-CNN + Kimodo 합성 + 깊이(z) 뺀 관절·뼈·속도 앙상블 (`final_cnn_xy_ens`, 교차검증 0.569, test 발차기 BA 0.673, 4/8). 베이스라인 MLP 0.380 (test 0.559). 근거 `docs/plan_accuracy_z.md`
+- 보고서 제출본: `report/final_report.pptx` (교수님 템플릿, 본문 17쪽, 분량 제한 3~20쪽). 마감 12/13 23:59
+- 남은 일: 맥북에서 데모 영상 다시 만들기 (`s8_demo_overlay.py --tag final_cnn_xy_ens`), PDF 내보내기, E-class 제출, 저장소 Public
 - 문서: 보고서 초안 `docs/report_draft.md`, 진행 `docs/progress.md`, 숫자 `docs/experiment_log.md`, 과정 `docs/process.md`, 시험 대비 `docs/exam_prep.md`
 - 커밋 작성자는 5undura, 커밋 메시지에 AI 공동 작성자 줄을 넣지 않는다 (사용자 요청)
 - 문서 말투: 사용자가 직접 쓴 학생 보고서처럼. 굵은 글씨·화살표·이모지 남발 금지, 평서문(~했다)
 
 ## 아직 정해지지 않은 것
-- 정확한 날짜 (13·14·15주차가 달력상 언제인지 확인 후 여기 적기)
+- 서술형 평가 날짜 (16주차 수·목·금 중 언제인지)
