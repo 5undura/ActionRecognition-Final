@@ -32,3 +32,6 @@ V2_speed_synth
 V1_speed_all
 V4_speed_synth_fr
 V3_speed_real
+W3_swapfix_mlp
+W2_swapfix_cnn
+W1_swapfix_kimodo

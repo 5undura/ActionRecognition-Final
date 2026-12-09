@@ -1,0 +1,11 @@
+합성 윈도우 1260개 추가: front_kick 420, roundhouse_kick 420, tornado_kick 420
+[W1_swapfix_kimodo] folds 0 seed 42: bal_acc 0.428 | kick 0.456 | video 0.565 | front 0.28 round 0.58 torna 0.43
+[W1_swapfix_kimodo] folds 0 seed 43: bal_acc 0.424 | kick 0.457 | video 0.565 | front 0.22 round 0.58 torna 0.48
+[W1_swapfix_kimodo] folds 0 seed 44: bal_acc 0.387 | kick 0.403 | video 0.478 | front 0.23 round 0.45 torna 0.48
+[W1_swapfix_kimodo] folds 1 seed 42: bal_acc 0.378 | kick 0.480 | video 0.435 | front 0.26 round 0.38 torna 0.50
+[W1_swapfix_kimodo] folds 1 seed 43: bal_acc 0.401 | kick 0.458 | video 0.478 | front 0.23 round 0.41 torna 0.56
+[W1_swapfix_kimodo] folds 1 seed 44: bal_acc 0.439 | kick 0.496 | video 0.609 | front 0.20 round 0.60 torna 0.52
+[W1_swapfix_kimodo] folds 2 seed 42: bal_acc 0.382 | kick 0.422 | video 0.391 | front 0.29 round 0.51 torna 0.34
+[W1_swapfix_kimodo] folds 2 seed 43: bal_acc 0.373 | kick 0.389 | video 0.478 | front 0.28 round 0.45 torna 0.38
+[W1_swapfix_kimodo] folds 2 seed 44: bal_acc 0.388 | kick 0.475 | video 0.609 | front 0.22 round 0.45 torna 0.50
+→ W1_swapfix_kimodo: bal_acc 0.400 ± 0.023, kick 0.448 ± 0.034, video 0.512

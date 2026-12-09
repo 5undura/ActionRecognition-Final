@@ -1,0 +1,10 @@
+[W3_swapfix_mlp] folds 0 seed 42: bal_acc 0.419 | kick 0.448 | video 0.478 | front 0.21 round 0.53 torna 0.51
+[W3_swapfix_mlp] folds 0 seed 43: bal_acc 0.343 | kick 0.377 | video 0.435 | front 0.26 round 0.32 torna 0.45
+[W3_swapfix_mlp] folds 0 seed 44: bal_acc 0.368 | kick 0.377 | video 0.478 | front 0.27 round 0.38 torna 0.45
+[W3_swapfix_mlp] folds 1 seed 42: bal_acc 0.343 | kick 0.456 | video 0.348 | front 0.19 round 0.32 torna 0.52
+[W3_swapfix_mlp] folds 1 seed 43: bal_acc 0.397 | kick 0.454 | video 0.435 | front 0.18 round 0.47 torna 0.53
+[W3_swapfix_mlp] folds 1 seed 44: bal_acc 0.318 | kick 0.409 | video 0.304 | front 0.23 round 0.32 torna 0.41
+[W3_swapfix_mlp] folds 2 seed 42: bal_acc 0.356 | kick 0.396 | video 0.391 | front 0.26 round 0.44 torna 0.36
+[W3_swapfix_mlp] folds 2 seed 43: bal_acc 0.338 | kick 0.355 | video 0.391 | front 0.22 round 0.45 torna 0.34
+[W3_swapfix_mlp] folds 2 seed 44: bal_acc 0.336 | kick 0.345 | video 0.304 | front 0.25 round 0.42 torna 0.35
+→ W3_swapfix_mlp: bal_acc 0.357 ± 0.030, kick 0.402 ± 0.040, video 0.396
