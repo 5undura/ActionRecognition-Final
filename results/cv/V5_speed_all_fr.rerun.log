@@ -1,0 +1,12 @@
+실제 영상 속도 증강 853개 추가 (배율 [2.0, 3.0])
+합성 윈도우 1740개 추가: front_kick 660, roundhouse_kick 660, tornado_kick 420
+[V5_speed_all_fr] folds 0 seed 42: bal_acc 0.461 | kick 0.488 | video 0.522 | front 0.30 round 0.61 torna 0.47
+[V5_speed_all_fr] folds 0 seed 43: bal_acc 0.415 | kick 0.414 | video 0.435 | front 0.27 round 0.57 torna 0.41
+[V5_speed_all_fr] folds 0 seed 44: bal_acc 0.422 | kick 0.440 | video 0.609 | front 0.21 round 0.55 torna 0.50
+[V5_speed_all_fr] folds 1 seed 42: bal_acc 0.441 | kick 0.434 | video 0.565 | front 0.26 round 0.54 torna 0.52
+[V5_speed_all_fr] folds 1 seed 43: bal_acc 0.427 | kick 0.453 | video 0.565 | front 0.22 round 0.54 torna 0.52
+[V5_speed_all_fr] folds 1 seed 44: bal_acc 0.438 | kick 0.415 | video 0.522 | front 0.29 round 0.47 torna 0.55
+[V5_speed_all_fr] folds 2 seed 42: bal_acc 0.404 | kick 0.469 | video 0.565 | front 0.22 round 0.64 torna 0.35
+[V5_speed_all_fr] folds 2 seed 43: bal_acc 0.419 | kick 0.415 | video 0.478 | front 0.21 round 0.66 torna 0.39
+[V5_speed_all_fr] folds 2 seed 44: bal_acc 0.403 | kick 0.434 | video 0.478 | front 0.24 round 0.61 torna 0.36
+→ V5_speed_all_fr: bal_acc 0.425 ± 0.018, kick 0.440 ± 0.024, video 0.527
