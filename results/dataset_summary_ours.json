@@ -11,36 +11,36 @@
   "classes": {
     "front_kick": {
       "train": {
-        "videos": 5,
-        "windows": 429
+        "videos": 7,
+        "windows": 482
       },
       "val": {
-        "videos": 1,
-        "windows": 47
+        "videos": 2,
+        "windows": 153
       },
       "test": {
         "videos": 3,
-        "windows": 263
+        "windows": 164
       }
     },
     "roundhouse_kick": {
       "train": {
-        "videos": 4,
-        "windows": 314
+        "videos": 6,
+        "windows": 452
       },
       "val": {
         "videos": 1,
-        "windows": 178
+        "windows": 22
       },
       "test": {
-        "videos": 3,
-        "windows": 59
+        "videos": 4,
+        "windows": 122
       }
     },
     "tornado_kick": {
       "train": {
         "videos": 6,
-        "windows": 447
+        "windows": 444
       },
       "val": {
         "videos": 1,
@@ -48,11 +48,11 @@
       },
       "test": {
         "videos": 2,
-        "windows": 38
+        "windows": 61
       }
     }
   },
-  "n_train": 1190,
-  "n_val": 404,
-  "n_test": 360
+  "n_train": 1378,
+  "n_val": 354,
+  "n_test": 347
 }
