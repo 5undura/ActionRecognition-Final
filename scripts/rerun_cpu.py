@@ -12,6 +12,7 @@
 사용: python rerun_cpu.py                 (전부)
       python rerun_cpu.py --skip-data     (데이터셋은 이미 만든 경우)
       python rerun_cpu.py --only R0_mlp_raw R7_cnn_raw
+      python rerun_cpu.py --skip-data --device cuda --jobs 1 --only G_stgcn_s ...   (GPU 컴퓨터에서, ST-GCN·Transformer는 CPU로 너무 느림)
 """
 import argparse
 import json
@@ -86,6 +87,7 @@ def main():
     ap.add_argument("--skip-data", action="store_true")
     ap.add_argument("--only", nargs="+")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--device", default="cpu")
     a = ap.parse_args()
     if not a.skip_data:
         build_data()
@@ -97,7 +99,7 @@ def main():
             print("[skip]", tag)
             continue
         args = json.load(open(CV / f"{tag}.json"))["args"]
-        plan.append((tag, to_cli(tag, args)))
+        plan.append((tag, to_cli(tag, args) + ["--device", a.device]))
 
     def job(item):
         tag, cmd = item
@@ -111,6 +113,9 @@ def main():
 
     with ThreadPoolExecutor(a.jobs) as ex:
         codes = list(ex.map(job, plan))
+    if a.only:
+        print("실패:", sum(c != 0 for c in codes))
+        return
     for out, tags in (("ZF_ens_s", ["Z1_s", "Zcb_s", "Zcv_s"]), ("Z7_ens_s", ["Z0_s", "Z7b_s", "Z7v_s"])):
         subprocess.run([sys.executable, "z_ens_cv.py", "--out", out, "--tags"] + tags, cwd=HERE)
     print("실패:", sum(c != 0 for c in codes))
