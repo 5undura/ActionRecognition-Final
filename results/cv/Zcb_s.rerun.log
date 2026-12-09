@@ -1,0 +1,11 @@
+합성 윈도우 1260개 추가: front_kick 420, roundhouse_kick 420, tornado_kick 420
+[Zcb_s] folds 0 seed 42: bal_acc 0.439 | kick 0.430 | video 0.435 | front 0.40 round 0.40 torna 0.52
+[Zcb_s] folds 0 seed 43: bal_acc 0.475 | kick 0.458 | video 0.522 | front 0.24 round 0.60 torna 0.59
+[Zcb_s] folds 0 seed 44: bal_acc 0.461 | kick 0.450 | video 0.522 | front 0.32 round 0.50 torna 0.56
+[Zcb_s] folds 1 seed 42: bal_acc 0.397 | kick 0.469 | video 0.348 | front 0.28 round 0.41 torna 0.50
+[Zcb_s] folds 1 seed 43: bal_acc 0.464 | kick 0.494 | video 0.478 | front 0.24 round 0.53 torna 0.62
+[Zcb_s] folds 1 seed 44: bal_acc 0.450 | kick 0.475 | video 0.565 | front 0.22 round 0.59 torna 0.54
+[Zcb_s] folds 2 seed 42: bal_acc 0.453 | kick 0.446 | video 0.565 | front 0.45 round 0.47 torna 0.44
+[Zcb_s] folds 2 seed 43: bal_acc 0.465 | kick 0.450 | video 0.522 | front 0.45 round 0.44 torna 0.51
+[Zcb_s] folds 2 seed 44: bal_acc 0.427 | kick 0.482 | video 0.565 | front 0.23 round 0.43 torna 0.62
+→ Zcb_s: bal_acc 0.448 ± 0.022, kick 0.462 ± 0.019, video 0.502
