@@ -1,0 +1,12 @@
+실제 영상 속도 증강 1905개 추가 (배율 [1.5, 2.0])
+합성 윈도우 1260개 추가: front_kick 420, roundhouse_kick 420, tornado_kick 420
+[V3_speed_real] folds 0 seed 42: bal_acc 0.426 | kick 0.436 | video 0.478 | front 0.25 round 0.54 torna 0.49
+[V3_speed_real] folds 0 seed 43: bal_acc 0.416 | kick 0.439 | video 0.565 | front 0.22 round 0.51 torna 0.51
+[V3_speed_real] folds 0 seed 44: bal_acc 0.432 | kick 0.434 | video 0.522 | front 0.24 round 0.54 torna 0.51
+[V3_speed_real] folds 1 seed 42: bal_acc 0.429 | kick 0.457 | video 0.565 | front 0.28 round 0.50 torna 0.50
+[V3_speed_real] folds 1 seed 43: bal_acc 0.427 | kick 0.454 | video 0.565 | front 0.25 round 0.55 torna 0.48
+[V3_speed_real] folds 1 seed 44: bal_acc 0.416 | kick 0.442 | video 0.522 | front 0.26 round 0.53 torna 0.46
+[V3_speed_real] folds 2 seed 42: bal_acc 0.436 | kick 0.472 | video 0.522 | front 0.30 round 0.46 torna 0.55
+[V3_speed_real] folds 2 seed 43: bal_acc 0.416 | kick 0.422 | video 0.478 | front 0.25 round 0.60 torna 0.40
+[V3_speed_real] folds 2 seed 44: bal_acc 0.350 | kick 0.379 | video 0.304 | front 0.26 round 0.43 torna 0.36
+→ V3_speed_real: bal_acc 0.416 ± 0.025, kick 0.437 ± 0.025, video 0.502

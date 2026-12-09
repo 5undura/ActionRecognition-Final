@@ -28,3 +28,7 @@ N2_k1_normalize
 N1_k1_mirror
 L45_k1_seq45
 L60_k1_seq60
+V2_speed_synth
+V1_speed_all
+V4_speed_synth_fr
+V3_speed_real

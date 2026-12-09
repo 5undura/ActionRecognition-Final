@@ -1,0 +1,11 @@
+합성 윈도우 2520개 추가: front_kick 840, roundhouse_kick 840, tornado_kick 840
+[V2_speed_synth] folds 0 seed 42: bal_acc 0.429 | kick 0.430 | video 0.522 | front 0.28 round 0.52 torna 0.48
+[V2_speed_synth] folds 0 seed 43: bal_acc 0.441 | kick 0.453 | video 0.522 | front 0.27 round 0.59 torna 0.46
+[V2_speed_synth] folds 0 seed 44: bal_acc 0.452 | kick 0.463 | video 0.565 | front 0.25 round 0.56 torna 0.55
+[V2_speed_synth] folds 1 seed 42: bal_acc 0.385 | kick 0.418 | video 0.478 | front 0.23 round 0.44 torna 0.48
+[V2_speed_synth] folds 1 seed 43: bal_acc 0.381 | kick 0.393 | video 0.348 | front 0.23 round 0.40 torna 0.52
+[V2_speed_synth] folds 1 seed 44: bal_acc 0.436 | kick 0.455 | video 0.565 | front 0.34 round 0.47 torna 0.49
+[V2_speed_synth] folds 2 seed 42: bal_acc 0.396 | kick 0.431 | video 0.522 | front 0.29 round 0.56 torna 0.34
+[V2_speed_synth] folds 2 seed 43: bal_acc 0.398 | kick 0.450 | video 0.478 | front 0.22 round 0.50 torna 0.47
+[V2_speed_synth] folds 2 seed 44: bal_acc 0.428 | kick 0.455 | video 0.565 | front 0.24 round 0.60 torna 0.44
+→ V2_speed_synth: bal_acc 0.416 ± 0.025, kick 0.439 ± 0.022, video 0.507
