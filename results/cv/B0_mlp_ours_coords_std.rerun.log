@@ -1,0 +1,4 @@
+[B0_mlp_ours_coords_std] folds 0 seed 42: bal_acc 0.405 | kick 0.354 | video 0.435 | front 0.13 round 0.55 torna 0.54
+[B0_mlp_ours_coords_std] folds 0 seed 43: bal_acc 0.419 | kick 0.381 | video 0.478 | front 0.18 round 0.58 torna 0.50
+[B0_mlp_ours_coords_std] folds 0 seed 44: bal_acc 0.412 | kick 0.356 | video 0.478 | front 0.15 round 0.58 torna 0.51
+→ B0_mlp_ours_coords_std: bal_acc 0.412 ± 0.006, kick 0.364 ± 0.012, video 0.464

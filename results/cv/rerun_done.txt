@@ -57,3 +57,8 @@ G_stgcn_l
 G_stgcn_synth
 G_tf_l
 G_tf_synth
+D1_mlp_raw
+D4_mlp_ours
+B1_mlp_ours_angles
+B0_mlp_ours_coords_std
+B1s_mlp_ours_angles_std

@@ -1,0 +1,4 @@
+[B1_mlp_ours_angles] folds 0 seed 42: bal_acc 0.296 | kick 0.347 | video 0.304 | front 0.16 round 0.38 torna 0.35
+[B1_mlp_ours_angles] folds 0 seed 43: bal_acc 0.293 | kick 0.343 | video 0.391 | front 0.14 round 0.44 torna 0.30
+[B1_mlp_ours_angles] folds 0 seed 44: bal_acc 0.309 | kick 0.392 | video 0.391 | front 0.21 round 0.20 torna 0.51
+→ B1_mlp_ours_angles: bal_acc 0.299 ± 0.007, kick 0.361 ± 0.022, video 0.362
