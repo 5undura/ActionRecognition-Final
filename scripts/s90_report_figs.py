@@ -20,8 +20,8 @@ from s8_demo_overlay import BONES, draw, skeleton_frames
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "results" / "figures"
 LEFT = {11, 13, 15, 23, 25, 27, 29, 31}
-EXAMPLES = [("front_kick", "U3KxTSadA7A_20-69.0", "앞차기"),
-            ("roundhouse_kick", "rERjXT_2xTo_54-79.0", "돌려차기"),
+EXAMPLES = [("front_kick", "D01r29wCzwI_265-355.0", "앞차기"),
+            ("roundhouse_kick", "YANw1yTjDeY_222-312.0", "돌려차기"),
             ("tornado_kick", "RlxAAeqyAmA_38-52.0", "돌개차기")]
 
 

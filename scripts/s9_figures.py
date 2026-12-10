@@ -32,7 +32,8 @@ LABEL = {"R0_mlp_raw": "MLP, raw (baseline)", "R1_mlp_ours": "MLP, post-processe
          "T7_ep5": "CNN + 5 epochs", "T8_mirror": "CNN + left-right flip aug.",
          "K1_synth_all": "CNN + Kimodo synthetic (final)", "Z1_s": "CNN + Kimodo, no depth (x, y)",
          "Z7_ens_s": "CNN + Kimodo, joint·bone·velocity ensemble", "ZF_ens_s": "no-depth joint·bone·velocity ensemble", "K2_synth_round": "CNN + Kimodo roundhouse only",
-         "K3_synth_clean": "CNN + Kimodo synthetic, no noise"}
+         "K3_synth_clean": "CNN + Kimodo synthetic, no noise", "R8_lstm_raw": "LSTM, raw",
+         "O1_sgd": "CNN + SGD momentum 0.9, lr 1e-2", "O2_adamw": "CNN + AdamW (wd 1e-2)", "O3_cosine": "CNN + cosine LR schedule"}
 SHORT = {"front_kick": "front", "roundhouse_kick": "roundhouse", "tornado_kick": "tornado"}
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": "#c2c2c2", "axes.labelcolor": INK2,
                      "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False})
