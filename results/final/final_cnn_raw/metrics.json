@@ -6,8 +6,15 @@
   "dataset": "dataset",
   "idle_class": null,
   "leg_norm": false,
+  "synth": null,
+  "speed_aug": null,
+  "speed_classes": null,
+  "kick_from": null,
   "epochs": 10,
   "lr": 0.001,
+  "inputs": [
+   "world"
+  ],
   "mirror": false,
   "class_weight": false,
   "dropout": 0.0,
@@ -17,113 +24,113 @@
  "runs": [
   {
    "seed": 42,
-   "bal_acc": 0.5148360621311059,
-   "kbal_acc": 0.5441589811155029,
-   "video_acc": 0.375,
-   "krecall_front_kick": 0.6521739130434783,
-   "krecall_roundhouse_kick": 0.11363636363636363,
-   "krecall_tornado_kick": 0.8666666666666667
+   "bal_acc": 0.5790733394772342,
+   "kbal_acc": 0.620367244854249,
+   "video_acc": 0.6666666666666666,
+   "krecall_front_kick": 0.5980392156862745,
+   "krecall_roundhouse_kick": 0.4025974025974026,
+   "krecall_tornado_kick": 0.8604651162790697
   },
   {
    "seed": 43,
-   "bal_acc": 0.4979950933523076,
-   "kbal_acc": 0.49376372419850684,
-   "video_acc": 0.375,
-   "krecall_front_kick": 0.4782608695652174,
-   "krecall_roundhouse_kick": 0.13636363636363635,
-   "krecall_tornado_kick": 0.8666666666666667
+   "bal_acc": 0.6128095880469964,
+   "kbal_acc": 0.6481218280123889,
+   "video_acc": 0.6666666666666666,
+   "krecall_front_kick": 0.6764705882352942,
+   "krecall_roundhouse_kick": 0.33766233766233766,
+   "krecall_tornado_kick": 0.9302325581395349
   },
   {
    "seed": 44,
-   "bal_acc": 0.5626511709494832,
-   "kbal_acc": 0.6343873517786561,
-   "video_acc": 0.375,
-   "krecall_front_kick": 0.6304347826086957,
-   "krecall_roundhouse_kick": 0.2727272727272727,
-   "krecall_tornado_kick": 1.0
+   "bal_acc": 0.5824769715020947,
+   "kbal_acc": 0.6136911424189125,
+   "video_acc": 0.6666666666666666,
+   "krecall_front_kick": 0.6764705882352942,
+   "krecall_roundhouse_kick": 0.35064935064935066,
+   "krecall_tornado_kick": 0.813953488372093
   }
  ],
  "summary": {
   "bal_acc": [
-   0.5251607754776323,
-   0.02738675923177663
+   0.5914532996754417,
+   0.015164969886703017
   ],
   "kbal_acc": [
-   0.5574366856975552,
-   0.058172010667653117
+   0.6273934050951834,
+   0.01490845897262518
   ],
   "video_acc": [
-   0.375,
+   0.6666666666666666,
    0.0
   ],
   "krecall_front_kick": [
-   0.5869565217391305,
-   0.07737013226109646
+   0.6503267973856209,
+   0.03697290359145349
   ],
   "krecall_roundhouse_kick": [
-   0.17424242424242423,
-   0.07025468557193715
+   0.3636363636363636,
+   0.028055154538562173
   ],
   "krecall_tornado_kick": [
-   0.9111111111111111,
-   0.06285393610547088
+   0.868217054263566,
+   0.047786155061775006
   ]
  },
  "ensemble_videos": [
   {
-   "video": "0KcjUUnD7Fg_75-165.0",
+   "video": "AL09XBAL4i8_143.2-196.5",
    "actual": "front_kick",
    "predicted": "front_kick",
    "correct": true,
-   "kick_windows": 26,
-   "windows": 178,
-   "p_front_kick": 0.927,
-   "p_roundhouse_kick": 0.066,
-   "p_tornado_kick": 0.008
+   "kick_windows": 55,
+   "windows": 76,
+   "p_front_kick": 0.535,
+   "p_roundhouse_kick": 0.096,
+   "p_tornado_kick": 0.369
   },
   {
-   "video": "_oZ9_3FFnZs_52-77.0",
+   "video": "HbwytHgSwkY_40.9-63.8",
    "actual": "front_kick",
-   "predicted": "roundhouse_kick",
-   "correct": false,
-   "kick_windows": 0,
-   "windows": 35,
-   "p_front_kick": 0.033,
-   "p_roundhouse_kick": 0.867,
-   "p_tornado_kick": 0.1
+   "predicted": "front_kick",
+   "correct": true,
+   "kick_windows": 32,
+   "windows": 44,
+   "p_front_kick": 0.651,
+   "p_roundhouse_kick": 0.334,
+   "p_tornado_kick": 0.015
   },
   {
-   "video": "l8m06qzbQPo_164-190.0",
+   "video": "ygieODPCCxs_507.5-515.5",
    "actual": "front_kick",
-   "predicted": "roundhouse_kick",
-   "correct": false,
-   "kick_windows": 20,
-   "windows": 50,
-   "p_front_kick": 0.173,
-   "p_roundhouse_kick": 0.762,
-   "p_tornado_kick": 0.064
+   "predicted": "front_kick",
+   "correct": true,
+   "kick_windows": 15,
+   "windows": 15,
+   "p_front_kick": 0.988,
+   "p_roundhouse_kick": 0.003,
+   "p_tornado_kick": 0.009
   },
   {
-   "video": "8fIblMEcMec_26-32.0",
+   "video": "FPozpj1QVaA_37.7-43.5",
    "actual": "roundhouse_kick",
-   "predicted": "tornado_kick",
-   "correct": false,
+   "predicted": "roundhouse_kick",
+   "correct": true,
    "kick_windows": 9,
-   "windows": 9,
-   "p_front_kick": 0.001,
-   "p_roundhouse_kick": 0.045,
-   "p_tornado_kick": 0.954
+   "windows": 10,
+   "p_front_kick": 0.334,
+   "p_roundhouse_kick": 0.603,
+   "p_tornado_kick": 0.063
   },
   {
-   "video": "BBSV6f2JNEA_35-59.0",
+   "video": "dGQuQbhrFKo_26.4-44.2",
    "actual": "roundhouse_kick",
-   "predicted": "tornado_kick",
-   "correct": false,
-   "kick_windows": 25,
+   "predicted": "roundhouse_kick",
+   "correct": true,
+   "kick_windows": 26,
    "windows": 34,
-   "p_front_kick": 0.0,
-   "p_roundhouse_kick": 0.3,
-   "p_tornado_kick": 0.7
+   "p_front_kick": 0.124,
+   "p_roundhouse_kick": 0.623,
+   "p_tornado_kick": 0.253
   },
   {
    "video": "f8G9l5L7T24_8-14.0",
@@ -132,49 +139,60 @@
    "correct": false,
    "kick_windows": 10,
    "windows": 11,
-   "p_front_kick": 0.0,
-   "p_roundhouse_kick": 0.005,
-   "p_tornado_kick": 0.995
+   "p_front_kick": 0.076,
+   "p_roundhouse_kick": 0.172,
+   "p_tornado_kick": 0.753
   },
   {
-   "video": "D3kQzD361uY_62-76.0",
+   "video": "fWlibj8awtI_99.2-133.8",
+   "actual": "roundhouse_kick",
+   "predicted": "tornado_kick",
+   "correct": false,
+   "kick_windows": 32,
+   "windows": 39,
+   "p_front_kick": 0.341,
+   "p_roundhouse_kick": 0.208,
+   "p_tornado_kick": 0.451
+  },
+  {
+   "video": "2KQ0vEB4oNk_195.1-218.0",
    "actual": "tornado_kick",
    "predicted": "tornado_kick",
    "correct": true,
-   "kick_windows": 10,
-   "windows": 21,
-   "p_front_kick": 0.002,
-   "p_roundhouse_kick": 0.126,
-   "p_tornado_kick": 0.872
+   "kick_windows": 38,
+   "windows": 42,
+   "p_front_kick": 0.052,
+   "p_roundhouse_kick": 0.038,
+   "p_tornado_kick": 0.91
   },
   {
    "video": "RHvPB8NLPsg_8-17.0",
    "actual": "tornado_kick",
-   "predicted": "tornado_kick",
-   "correct": true,
+   "predicted": "roundhouse_kick",
+   "correct": false,
    "kick_windows": 5,
    "windows": 17,
    "p_front_kick": 0.0,
-   "p_roundhouse_kick": 0.0,
-   "p_tornado_kick": 1.0
+   "p_roundhouse_kick": 0.691,
+   "p_tornado_kick": 0.309
   }
  ],
- "ensemble_video_acc": 0.375,
+ "ensemble_video_acc": 0.6666666666666666,
  "confusion_kick_windows": [
   [
-   27,
-   17,
-   2
+   68,
+   16,
+   18
   ],
   [
-   0,
-   7,
-   37
+   18,
+   28,
+   31
   ],
   [
-   0,
-   2,
-   13
+   1,
+   3,
+   39
   ]
  ],
  "names": [
