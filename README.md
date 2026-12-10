@@ -5,7 +5,7 @@
 ## 문서 안내
 1. 보고서: [`docs/report_draft.md`](docs/report_draft.md) (먼저 읽을 것. 1~5장 분류, 6장 캡처 추가 연구)
 2. 풀어 온 과정: `docs/process.md` (무엇을 왜 바꿨는지 순서대로)
-3. 실험 기록: `docs/experiment_log.md` (계획과 모든 숫자의 출처)
+3. 실험 기록: `docs/experiment_log.md` (12/9 데이터셋 변경 전의 기록과 6장 캡처 실험 계획. 지금 분류 숫자의 출처는 `results/cv/*_compare.md`와 `results/final/<tag>/metrics.json`)
 4. 재현 명령과 폴더 구조: [`docs/reproduce.md`](docs/reproduce.md)
 5. 캡처 실험의 자세한 기록: `docs/mocap_*.md`, `docs/track_select.md`
 
@@ -58,7 +58,7 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원�
 - 제출한 데모 영상은 test 원본 영상 위에 그린 것이다. 원본 영상을 `s0_download_sources.py`로 받은 뒤 `python s8_demo_overlay.py --tag final_cnn_raw_kimodo`로 만들었다. 영상은 저장소에 올리지 않는다.
 
 ### 4. 결과 요약
-평가: 채널 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy(우연 0.33), 겹 배정 3가지 × 시드 3 = 9번 평균. test는 학습에 안 쓴 5개 채널의 영상 9개이고, 최종 모델을 정한 뒤 한 번만 봤다.
+평가: 채널 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy(우연 0.33), 겹 배정 3가지 × 시드 3 = 9번 평균. test는 학습에 안 쓴 5개 채널의 영상 9개다. 최종 모델 결정을 기록한 뒤 세 모델을 한 번 평가했고, 보고서 3.3의 고정 분할 재현(E1~E4)도 같은 test를 썼다. 9개 중 f8G9와 RHvP는 데이터셋을 바꾸기(12/9) 전의 test에도 있었다.
 
 | 모델 | 교차검증 | test 발차기 BA | test 영상 |
 |---|---|---|---|
@@ -66,7 +66,9 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원�
 | 1D-CNN | 0.404 ± 0.040 | 0.627 | 6 / 9 |
 | 최종: 1D-CNN + Kimodo 합성 | 0.439 ± 0.036 | 0.646 | 8 / 9 |
 
-시드 10개(30쌍)로 다시 재면 베이스라인 → 최종은 +0.065 [+0.053, +0.078]로 30쌍 중 29쌍에서 올랐다(`results/cv/S_compare.md`). 단계별(모델, 합성)로는 채택 기준(+0.05)에 못 미쳤고, 이 결정 과정은 보고서 4.6에 있다. 남은 test 오답은 왼발로 찬 짧은 돌려차기 1개(f8G9)로, 세 모델 모두 돌개차기로 틀렸다. 혼동 행렬은 `results/confusion_matrix_all.png`.
+test 영상은 시드 3개 모델의 확률을 평균해 판정한 수다. 시드마다 따로 세면 3/3/5, 6/6/6, 8/5/7개(평균 3.7, 6.0, 6.7)다.
+
+베이스라인 → 최종의 짝 차이는 9쌍에서 +0.061 [+0.030, +0.093] (8/9, `results/cv/main_compare.md`), 시드 10개(30쌍)로 다시 재면 +0.065 [+0.053, +0.078]로 30쌍 중 29쌍에서 올랐다(`results/cv/S_compare.md`, CPU). 실습실 GPU에서 같은 30쌍은 +0.050 [+0.035, +0.066] (27/30)이었다(`results/cv/S_compare_gpu.md`). 단계별(모델, 합성)로는 채택 기준(+0.05)에 못 미쳤고, 이 결정 과정은 보고서 4.6에 있다. 남은 test 오답은 왼발로 찬 짧은 돌려차기 1개(f8G9)로, 세 모델 모두 돌개차기로 틀렸다. 혼동 행렬은 `results/confusion_matrix_all.png`.
 
 추가 연구 (보고서 6장, 분류기 입력과 최종 모델은 그대로):
 - 정답이 있는 AIST++ 30시퀀스에서 관절 위치 오차(MPJPE)는 MediaPipe 126.0mm, GVHMR 85.1mm, GEM-X 62.6mm였다. 겹치지 않는 새 30시퀀스에서도 같은 순서였다.
@@ -76,7 +78,7 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원�
 - GVHMR 결과는 22관절 BVH로 내보냈다 (`scripts/s25_export_bvh.py`, 다시 읽었을 때 오차 최대 0.004mm).
 
 재현 참고
-- 같은 시드라도 GPU·라이브러리 버전이 다르면 숫자가 0.03~0.05 달라질 수 있다 (보고서 5.7, 8장). 위 숫자는 리눅스 CPU에서 낸 것이다. 새 환경에서 requirements.txt로 설치해 최종 모델을 다시 학습하면 test 발차기 BA가 0.568로 나왔다(표의 0.566과 0.002 차이).
+- 위 숫자는 리눅스 CPU에서 낸 것이다. 같은 설정과 시드라도 CPU와 GPU에서는 결과가 조금 다르다. 30번 평균으로 MLP 0.379(CPU)와 0.389(GPU), 1D-CNN 0.405와 0.406, 1D-CNN + Kimodo 0.444와 0.440이었다 (보고서 4.6, 8장). 그래서 짝 비교는 같은 컴퓨터에서 돌린 결과끼리만 한다.
 
 ### 재실행 순서 (제공 코드 p1 → p1_2 → p2 → p3 → p4 와 대응)
 | 제공 코드 | 이 저장소 | 비고 |
