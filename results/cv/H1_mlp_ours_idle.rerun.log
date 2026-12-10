@@ -1,0 +1,4 @@
+[H1_mlp_ours_idle] folds 0 seed 42: bal_acc 0.365 | kick 0.427 | video 0.261 | front 0.14 round 0.56 torna 0.40
+[H1_mlp_ours_idle] folds 0 seed 43: bal_acc 0.345 | kick 0.368 | video 0.348 | front 0.12 round 0.48 torna 0.43
+[H1_mlp_ours_idle] folds 0 seed 44: bal_acc 0.359 | kick 0.397 | video 0.348 | front 0.20 round 0.53 torna 0.34
+→ H1_mlp_ours_idle: bal_acc 0.356 ± 0.008, kick 0.398 ± 0.024, video 0.319

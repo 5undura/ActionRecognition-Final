@@ -1,0 +1,4 @@
+[G4_lstm_idle] folds 0 seed 42: bal_acc 0.457 | kick 0.433 | video 0.304 | front 0.20 round 0.59 torna 0.58
+[G4_lstm_idle] folds 0 seed 43: bal_acc 0.325 | kick 0.389 | video 0.391 | front 0.09 round 0.46 torna 0.43
+[G4_lstm_idle] folds 0 seed 44: bal_acc 0.342 | kick 0.375 | video 0.435 | front 0.18 round 0.37 torna 0.47
+→ G4_lstm_idle: bal_acc 0.375 ± 0.059, kick 0.399 ± 0.025, video 0.377

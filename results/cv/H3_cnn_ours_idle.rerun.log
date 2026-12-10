@@ -1,0 +1,4 @@
+[H3_cnn_ours_idle] folds 0 seed 42: bal_acc 0.321 | kick 0.393 | video 0.261 | front 0.06 round 0.54 torna 0.36
+[H3_cnn_ours_idle] folds 0 seed 43: bal_acc 0.300 | kick 0.375 | video 0.261 | front 0.08 round 0.43 torna 0.39
+[H3_cnn_ours_idle] folds 0 seed 44: bal_acc 0.322 | kick 0.356 | video 0.391 | front 0.20 round 0.39 torna 0.37
+→ H3_cnn_ours_idle: bal_acc 0.315 ± 0.010, kick 0.375 ± 0.015, video 0.304

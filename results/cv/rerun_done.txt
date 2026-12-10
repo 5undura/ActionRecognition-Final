@@ -94,3 +94,11 @@ G5_cnn_idle_raw
 G5_cnn_idle_t03
 G5_cnn_idle_mirror
 G5_cnn_idle_t05
+H0_mlp_raw
+H0_mlp_ours
+H1_mlp_ours_idle
+G4_lstm_idle
+H2_cnn_ours
+H4_cnn_raw_idle
+H3_cnn_ours_idle
+H5_mlp_raw_idle
