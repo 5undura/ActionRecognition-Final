@@ -18,6 +18,10 @@ test 영상 위에 프레임마다 예측한 동작과 확률을 그리고, 영�
 --skeleton: 원본 영상 대신 저장소에 있는 test 키포인트(data/test_keypoints, 이미지 좌표)로
 검은 화면에 2D 뼈대를 그린다. 영상을 받지 않고 저장소만으로 데모를 돌려 볼 때 쓴다.
 결과: results/final/<tag>/demo_skeleton.mp4
+
+--captures: 데모를 만들면서 보고서용 캡처 한 장(results/final/<tag>/demo_captures_video.png)도 저장한다.
+맞힌 영상(AL09)에서 확신이 가장 높은 프레임, 근소하게 맞힌 영상(dGQu)에서 확률이 가장 엇갈린 프레임,
+틀린 영상(f8G9)에서 틀린 클래스 확률이 가장 높은 프레임을 가로로 붙인다. 원본 영상이 들어 있으므로 git에 올리지 않는다.
 """
 import argparse
 import json
@@ -121,7 +125,9 @@ def main():
     ap.add_argument("--skeleton", action="store_true", help="원본 영상 대신 test 키포인트로 뼈대를 그린다")
     ap.add_argument("--from-predict", action="store_true",
                     help="s89_predict.py가 만든 results/predict/<tag>/timeline 을 그린다 (기본은 s7_final.py의 test 타임라인)")
+    ap.add_argument("--captures", action="store_true", help="보고서용 캡처 demo_captures_video.png 도 저장")
     a = ap.parse_args()
+    caps = {}   # 영상 앞 4글자 -> (점수, 그림)
     out_dir = ROOT / "results" / ("predict" if a.from_predict else "final") / a.tag
     tls = sorted((out_dir / "timeline").glob("*.json"))
     out_name = "demo_skeleton.mp4" if a.skeleton else "demo.mp4"
@@ -143,9 +149,14 @@ def main():
             start = max(0, (kicks[0] if kicks else 0) - int(2 * a.fps))
             n = 0
             for i, img in enumerate(skeleton_frames(kp, start, start + int(a.max_sec * a.fps)), start):
-                draw(img, by_frame.get(i), names, tl["verdict"], tl["actual"])
+                e = by_frame.get(i)
+                draw(img, e, names, tl["verdict"], tl["actual"])
                 writer.write(img)
                 n += 1
+                if a.captures and e is not None and e["kick"]:
+                    key, score = capture_score(tl["video"], e, names, tl["actual"])
+                    if key and score > caps.get(key, (-1, None))[0]:
+                        caps[key] = (score, img.copy())
             total += n / a.fps
             print(f"[ok] {tl['video']}: {n / a.fps:.1f}s, 판정 {tl['verdict']} (정답 {tl['actual']})")
             continue
@@ -165,14 +176,43 @@ def main():
             if not ok:
                 break
             img = letterbox(frame)
-            draw(img, by_frame.get(i), names, tl["verdict"], tl["actual"])
+            e = by_frame.get(i)
+            draw(img, e, names, tl["verdict"], tl["actual"])
             writer.write(img)
+            if a.captures and e is not None and e["kick"]:
+                key, score = capture_score(tl["video"], e, names, tl["actual"])
+                if key and score > caps.get(key, (-1, None))[0]:
+                    caps[key] = (score, img.copy())
             i, n = i + 1, n + 1
         cap.release()
         total += n / fps
         print(f"[ok] {tl['video']}: {n / fps:.1f}s, 판정 {tl['verdict']} (정답 {tl['actual']})")
     writer.release()
     print(f"→ {out_dir / out_name}  (약 {total:.0f}초)")
+    if a.captures:
+        row = [cv2.resize(caps[k][1], (W // 2, H // 2)) for k in CAPTURE_ORDER if k in caps]
+        if row:
+            cap_name = "demo_captures_skeleton.png" if a.skeleton else "demo_captures_video.png"
+            cv2.imwrite(str(out_dir / cap_name), np.hstack(row))
+            print(f"→ {out_dir / cap_name} ({', '.join(k for k in CAPTURE_ORDER if k in caps)})")
+
+
+CAPTURE_ORDER = ["AL09", "dGQu", "f8G9"]
+
+
+def capture_score(video, e, names, actual):
+    """캡처할 프레임 고르기: AL09는 정답 확률이 높을수록, dGQu는 1·2위 확률 차이가 작을수록, f8G9는 틀린 클래스 확률이 높을수록."""
+    key = video[:4]
+    if key not in CAPTURE_ORDER:
+        return None, 0
+    p = np.array(e["probs"])
+    t = names.index(actual)
+    if key == "AL09":
+        return key, p[t]
+    if key == "dGQu":
+        s = np.sort(p)
+        return key, 1 - (s[-1] - s[-2])
+    return key, 1 - p[t]
 
 
 if __name__ == "__main__":
