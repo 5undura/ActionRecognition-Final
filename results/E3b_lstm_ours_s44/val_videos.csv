@@ -1,4 +1,5 @@
 video,actual,predicted,correct,windows,window_acc,p_front_kick,p_roundhouse_kick,p_tornado_kick
-jmZgJXwHNQY_107-120.0,front_kick,roundhouse_kick,False,20,0.1,0.1664,0.7723,0.0613
-YANw1yTjDeY_222-312.0,roundhouse_kick,roundhouse_kick,True,178,0.893,0.3607,0.5863,0.053
-dJcLrZRc1Bc_115-150.0,tornado_kick,tornado_kick,True,69,0.58,0.3509,0.0834,0.5657
+Fm79KIjEWnk_77-125.0,front_kick,front_kick,True,95,0.263,0.3763,0.3398,0.284
+8gKvAQPWbKE_95.7-125.5,front_kick,front_kick,True,58,0.466,0.5319,0.4077,0.0604
+8lBPVBXWejA_202.7-217.6,roundhouse_kick,front_kick,False,22,0.136,0.553,0.3843,0.0627
+oVhVn1Qm9M0_232-322.0,tornado_kick,tornado_kick,True,179,0.799,0.2788,0.171,0.5503
