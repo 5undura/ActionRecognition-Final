@@ -74,3 +74,7 @@ E5b_mlp_ours_kick_ep35
 S1b_after_clean
 A1_more_videos
 A2_more_videos_std
+F1_raw_kick
+A3_mlp_raw_18
+F0_raw_17
+F0o_ours_17
