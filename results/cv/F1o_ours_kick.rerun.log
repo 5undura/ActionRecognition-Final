@@ -1,0 +1,4 @@
+[F1o_ours_kick] folds 0 seed 42: bal_acc 0.313 | kick 0.359 | video 0.261 | front 0.40 round 0.19 torna 0.36
+[F1o_ours_kick] folds 0 seed 43: bal_acc 0.323 | kick 0.372 | video 0.217 | front 0.35 round 0.16 torna 0.46
+[F1o_ours_kick] folds 0 seed 44: bal_acc 0.327 | kick 0.378 | video 0.304 | front 0.14 round 0.29 torna 0.56
+→ F1o_ours_kick: bal_acc 0.321 ± 0.006, kick 0.370 ± 0.008, video 0.261
