@@ -1,0 +1,32 @@
+합성 윈도우 1260개 추가: front_kick 420, roundhouse_kick 420, tornado_kick 420
+[E0_S_K1_synth_drop20] folds 0 seed 42: bal_acc 0.415 | kick 0.469 | video 0.556 | front 0.24 round 0.42 torna 0.59
+[E0_S_K1_synth_drop20] folds 0 seed 43: bal_acc 0.380 | kick 0.398 | video 0.500 | front 0.25 round 0.36 torna 0.53
+[E0_S_K1_synth_drop20] folds 0 seed 44: bal_acc 0.400 | kick 0.414 | video 0.444 | front 0.17 round 0.54 torna 0.49
+[E0_S_K1_synth_drop20] folds 0 seed 45: bal_acc 0.355 | kick 0.415 | video 0.444 | front 0.25 round 0.30 torna 0.52
+[E0_S_K1_synth_drop20] folds 0 seed 46: bal_acc 0.405 | kick 0.431 | video 0.556 | front 0.21 round 0.43 torna 0.58
+[E0_S_K1_synth_drop20] folds 0 seed 47: bal_acc 0.417 | kick 0.430 | video 0.500 | front 0.18 round 0.46 torna 0.61
+[E0_S_K1_synth_drop20] folds 0 seed 48: bal_acc 0.339 | kick 0.356 | video 0.389 | front 0.23 round 0.25 torna 0.54
+[E0_S_K1_synth_drop20] folds 0 seed 49: bal_acc 0.392 | kick 0.387 | video 0.389 | front 0.23 round 0.33 torna 0.62
+[E0_S_K1_synth_drop20] folds 0 seed 50: bal_acc 0.446 | kick 0.425 | video 0.389 | front 0.21 round 0.57 torna 0.56
+[E0_S_K1_synth_drop20] folds 0 seed 51: bal_acc 0.440 | kick 0.418 | video 0.444 | front 0.23 round 0.50 torna 0.58
+[E0_S_K1_synth_drop20] folds 1 seed 42: bal_acc 0.417 | kick 0.458 | video 0.389 | front 0.16 round 0.58 torna 0.51
+[E0_S_K1_synth_drop20] folds 1 seed 43: bal_acc 0.384 | kick 0.430 | video 0.444 | front 0.19 round 0.44 torna 0.52
+[E0_S_K1_synth_drop20] folds 1 seed 44: bal_acc 0.422 | kick 0.454 | video 0.556 | front 0.29 round 0.40 torna 0.58
+[E0_S_K1_synth_drop20] folds 1 seed 45: bal_acc 0.393 | kick 0.429 | video 0.500 | front 0.22 round 0.52 torna 0.45
+[E0_S_K1_synth_drop20] folds 1 seed 46: bal_acc 0.373 | kick 0.416 | video 0.500 | front 0.24 round 0.40 torna 0.48
+[E0_S_K1_synth_drop20] folds 1 seed 47: bal_acc 0.352 | kick 0.425 | video 0.444 | front 0.19 round 0.31 torna 0.56
+[E0_S_K1_synth_drop20] folds 1 seed 48: bal_acc 0.371 | kick 0.367 | video 0.389 | front 0.19 round 0.44 torna 0.49
+[E0_S_K1_synth_drop20] folds 1 seed 49: bal_acc 0.367 | kick 0.431 | video 0.556 | front 0.25 round 0.34 torna 0.50
+[E0_S_K1_synth_drop20] folds 1 seed 50: bal_acc 0.350 | kick 0.360 | video 0.444 | front 0.16 round 0.42 torna 0.47
+[E0_S_K1_synth_drop20] folds 1 seed 51: bal_acc 0.401 | kick 0.495 | video 0.556 | front 0.29 round 0.42 torna 0.48
+[E0_S_K1_synth_drop20] folds 2 seed 42: bal_acc 0.405 | kick 0.441 | video 0.444 | front 0.24 round 0.41 torna 0.56
+[E0_S_K1_synth_drop20] folds 2 seed 43: bal_acc 0.365 | kick 0.444 | video 0.500 | front 0.25 round 0.37 torna 0.47
+[E0_S_K1_synth_drop20] folds 2 seed 44: bal_acc 0.375 | kick 0.462 | video 0.556 | front 0.23 round 0.39 torna 0.51
+[E0_S_K1_synth_drop20] folds 2 seed 45: bal_acc 0.410 | kick 0.482 | video 0.444 | front 0.25 round 0.44 torna 0.54
+[E0_S_K1_synth_drop20] folds 2 seed 46: bal_acc 0.380 | kick 0.417 | video 0.444 | front 0.22 round 0.45 torna 0.47
+[E0_S_K1_synth_drop20] folds 2 seed 47: bal_acc 0.370 | kick 0.485 | video 0.389 | front 0.22 round 0.41 torna 0.48
+[E0_S_K1_synth_drop20] folds 2 seed 48: bal_acc 0.374 | kick 0.462 | video 0.500 | front 0.27 round 0.35 torna 0.50
+[E0_S_K1_synth_drop20] folds 2 seed 49: bal_acc 0.367 | kick 0.402 | video 0.556 | front 0.22 round 0.36 torna 0.52
+[E0_S_K1_synth_drop20] folds 2 seed 50: bal_acc 0.350 | kick 0.410 | video 0.500 | front 0.22 round 0.31 torna 0.52
+[E0_S_K1_synth_drop20] folds 2 seed 51: bal_acc 0.370 | kick 0.463 | video 0.500 | front 0.26 round 0.45 torna 0.41
+→ E0_S_K1_synth_drop20: bal_acc 0.386 ± 0.027, kick 0.429 ± 0.035, video 0.474

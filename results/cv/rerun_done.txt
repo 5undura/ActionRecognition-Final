@@ -110,3 +110,9 @@ Z1_sj
 Z0_sj
 Z7b_sj
 Z7v_sj
+E0_S_R0_mlp_drop20
+E0_S_R7_cnn_drop20
+E_H1_mlp_gemx_drop20
+E_H2_cnn_gemx_drop20
+E0_S_K1_synth_drop20
+E_H3_cnn_gemx_synth_drop20
