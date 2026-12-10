@@ -1,0 +1,66 @@
+[발차기] train/front_kick/8gKvAQPWbKE_95.7-125.5.npz: base 26.0cm/s 범위 163cm, F1 3.5cm/s 범위 117cm, C1F1 3.0cm/s 범위 120cm
+[발차기] train/front_kick/BSUPraGS_vo_307-321.8.npz: base 22.6cm/s 범위 46cm, F1 11.8cm/s 범위 31cm, C1F1 6.1cm/s 범위 30cm
+[발차기] train/front_kick/D01r29wCzwI_265-355.0.npz: base 12.5cm/s 범위 165cm, F1 6.2cm/s 범위 150cm, C1F1 4.0cm/s 범위 132cm
+[발차기] train/front_kick/Fm79KIjEWnk_77-125.0.npz: base 13.4cm/s 범위 99cm, F1 5.6cm/s 범위 72cm, C1F1 4.9cm/s 범위 89cm
+[발차기] train/front_kick/J9-rbwBuPas_671.4-751.9.npz: base 29.5cm/s 범위 212cm, F1 11.6cm/s 범위 173cm, C1F1 7.7cm/s 범위 180cm
+[발차기] train/front_kick/JqMfO09FZ-A_53.2-70.0.npz: base 24.1cm/s 범위 75cm, F1 14.9cm/s 범위 73cm, C1F1 7.0cm/s 범위 55cm
+[발차기] train/front_kick/jmZgJXwHNQY_107-120.0.npz: base 18.7cm/s 범위 46cm, F1 3.8cm/s 범위 49cm, C1F1 2.0cm/s 범위 46cm
+[발차기] train/front_kick/lq5NkYgVprQ_261-290.0.npz: base 20.9cm/s 범위 89cm, F1 8.7cm/s 범위 60cm, C1F1 4.6cm/s 범위 76cm
+[발차기] train/front_kick/rDAIlfTFDqU_11-20.6.npz: base 16.4cm/s 범위 40cm, F1 12.1cm/s 범위 43cm, C1F1 6.1cm/s 범위 31cm
+[발차기] train/roundhouse_kick/8lBPVBXWejA_202.7-217.6.npz: base 21.3cm/s 범위 76cm, F1 10.8cm/s 범위 81cm, C1F1 7.1cm/s 범위 70cm
+[발차기] train/roundhouse_kick/BZmIA4Sseco_18.1-39.9.npz: base 15.9cm/s 범위 104cm, F1 5.0cm/s 범위 82cm, C1F1 4.2cm/s 범위 81cm
+[발차기] train/roundhouse_kick/J787Ia8Lxy4_17-69.0.npz: base 16.0cm/s 범위 172cm, F1 7.7cm/s 범위 81cm, C1F1 7.4cm/s 범위 79cm
+[발차기] train/roundhouse_kick/OX5FS_E6xs0_295-304.9.npz: base 26.1cm/s 범위 64cm, F1 2.6cm/s 범위 43cm, C1F1 2.2cm/s 범위 46cm
+[발차기] train/roundhouse_kick/YANw1yTjDeY_222-312.0.npz: base 18.1cm/s 범위 147cm, F1 8.7cm/s 범위 79cm, C1F1 6.0cm/s 범위 160cm
+[발차기] train/roundhouse_kick/bmTVYlFzEyI_149.6-200.2.npz: base 24.1cm/s 범위 248cm, F1 14.3cm/s 범위 169cm, C1F1 5.5cm/s 범위 210cm
+[발차기] train/roundhouse_kick/mCq88uV_JpA_19-33.0.npz: base 4.0cm/s 범위 37cm, F1 1.1cm/s 범위 3cm, C1F1 1.1cm/s 범위 3cm
+[발차기] train/tornado_kick/RlxAAeqyAmA_38-52.0.npz: base 12.2cm/s 범위 21cm, F1 5.1cm/s 범위 10cm, C1F1 5.1cm/s 범위 12cm
+[발차기] train/tornado_kick/SB7yobt82GA_14-46.0.npz: base 18.3cm/s 범위 131cm, F1 9.9cm/s 범위 101cm, C1F1 8.0cm/s 범위 94cm
+[발차기] train/tornado_kick/Y1rmsLtq96Y_186-218.0.npz: base 22.4cm/s 범위 168cm, F1 6.6cm/s 범위 84cm, C1F1 3.3cm/s 범위 81cm
+[발차기] train/tornado_kick/dJcLrZRc1Bc_115-150.0.npz: base 24.5cm/s 범위 244cm, F1 11.0cm/s 범위 229cm, C1F1 7.9cm/s 범위 208cm
+[발차기] train/tornado_kick/f-IQXcHxYeo_182.3-220.0.npz: base 22.7cm/s 범위 270cm, F1 11.5cm/s 범위 270cm, C1F1 7.9cm/s 범위 319cm
+[발차기] train/tornado_kick/oU3yIVx0qK0_9-99.0.npz: base 15.4cm/s 범위 497cm, F1 7.0cm/s 범위 366cm, C1F1 5.2cm/s 범위 368cm
+[발차기] train/tornado_kick/oVhVn1Qm9M0_232-322.0.npz: base 18.4cm/s 범위 205cm, F1 7.9cm/s 범위 144cm, C1F1 5.8cm/s 범위 162cm
+[발차기] test/front_kick/AL09XBAL4i8_143.2-196.5.npz: base 27.5cm/s 범위 279cm, F1 17.9cm/s 범위 225cm, C1F1 7.7cm/s 범위 319cm
+[발차기] test/front_kick/HbwytHgSwkY_40.9-63.8.npz: base 24.0cm/s 범위 59cm, F1 10.5cm/s 범위 33cm, C1F1 6.5cm/s 범위 41cm
+[발차기] test/front_kick/ygieODPCCxs_507.5-515.5.npz: base 10.5cm/s 범위 44cm, F1 nancm/s 범위 9cm, C1F1 nancm/s 범위 9cm
+[발차기] test/roundhouse_kick/FPozpj1QVaA_37.7-43.5.npz: base 24.6cm/s 범위 90cm, F1 9.3cm/s 범위 77cm, C1F1 3.8cm/s 범위 67cm
+[발차기] test/roundhouse_kick/dGQuQbhrFKo_26.4-44.2.npz: base 27.1cm/s 범위 126cm, F1 12.8cm/s 범위 132cm, C1F1 10.2cm/s 범위 137cm
+[발차기] test/roundhouse_kick/f8G9l5L7T24_8-14.0.npz: base 28.7cm/s 범위 41cm, F1 4.9cm/s 범위 36cm, C1F1 2.5cm/s 범위 38cm
+[발차기] test/roundhouse_kick/fWlibj8awtI_99.2-133.8.npz: base 30.7cm/s 범위 191cm, F1 10.9cm/s 범위 111cm, C1F1 6.9cm/s 범위 114cm
+[발차기] test/tornado_kick/2KQ0vEB4oNk_195.1-218.0.npz: base 41.1cm/s 범위 411cm, F1 25.7cm/s 범위 391cm, C1F1 4.6cm/s 범위 369cm
+[발차기] test/tornado_kick/RHvPB8NLPsg_8-17.0.npz: base 18.1cm/s 범위 24cm, F1 5.6cm/s 범위 9cm, C1F1 5.6cm/s 범위 9cm
+{'file': 'gBR_sBM_c01_d04_mBR0_ch01_gemx_C1F1.bvh', 'frames': 360, 'joints': 29, 'offset_spread_mm': 0.0003538924572692585, 'err_mean_mm': 0.0007674529755655561, 'err_max_mm': 0.00284522705071361, 'kb': 252.2, 'horizontal_shift_max_cm': 22.095998387286496}
+# 발 미끄러짐 줄이기 2, 사후: 발차기 영상 (s72_foot_slide2_posthoc.py)
+
+정답이 없어서 정답 없이 볼 수 있는 값만 적었다. 디딘 발 속도는 base에서 구한 C1 판정(모든 비교 대상에 같은 프레임)의 디딤 프레임, 괄호는 s36 판정의 디딤 프레임. 영상 평균.
+
+## train (23개, 고정 카메라 구간 비율 평균 1.00, 디딤 비율 C1 0.74 / s36 0.66)
+
+| 비교 대상 | 디딘 발 속도 [cm/s] | 바닥 뚫림 평균 [cm] | 1cm 넘게 뚫린 비율 | 골반 경로 범위 [cm] |
+|---|---|---|---|---|
+| base | 19.3 (17.0) | 0.39 | 0.126 | 144 |
+| F1 | 8.1 (4.4) | 0.39 | 0.126 | 109 |
+| C1F1 | 5.3 (5.1) | 0.39 | 0.126 | 115 |
+
+## test (9개, 고정 카메라 구간 비율 평균 0.99, 디딤 비율 C1 0.60 / s36 0.50)
+
+| 비교 대상 | 디딘 발 속도 [cm/s] | 바닥 뚫림 평균 [cm] | 1cm 넘게 뚫린 비율 | 골반 경로 범위 [cm] |
+|---|---|---|---|---|
+| base | 25.8 (22.8) | 0.56 | 0.238 | 140 |
+| F1 | 10.8 (3.6) | 0.56 | 0.238 | 114 |
+| C1F1 | 5.3 (4.8) | 0.56 | 0.238 | 123 |
+
+## all (32개, 고정 카메라 구간 비율 평균 0.99, 디딤 비율 C1 0.70 / s36 0.62)
+
+| 비교 대상 | 디딘 발 속도 [cm/s] | 바닥 뚫림 평균 [cm] | 1cm 넘게 뚫린 비율 | 골반 경로 범위 [cm] |
+|---|---|---|---|---|
+| base | 21.1 (18.7) | 0.44 | 0.158 | 143 |
+| F1 | 8.9 (4.2) | 0.44 | 0.158 | 110 |
+| C1F1 | 5.3 (5.0) | 0.44 | 0.158 | 117 |
+
+## BVH 예시 (results/bvh/foot_slide2/)
+
+| 파일 | 프레임 | 관절 | 오프셋 표준편차 최대 [mm] | 왕복 오차 평균 / 최대 [mm] | 수평 이동 최대 [cm] | 크기 [KB] |
+|---|---|---|---|---|---|---|
+| gBR_sBM_c01_d04_mBR0_ch01_gemx_C1F1.bvh | 360 | 29 | 0.0004 | 0.0008 / 0.0028 | 22 | 252.2 |
