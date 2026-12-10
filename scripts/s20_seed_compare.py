@@ -1,11 +1,13 @@
 """
-[20단계] 시드 확장 검증의 짝 비교 (실험 S, 사후)
+[20단계] 같은 겹 배정·시드끼리의 짝 비교 표 (처음에는 시드 확장 실험 S용, 지금은 보고서의 모든 짝 비교 표를 만든다)
 
 s19_hk_compare.py와 같은 방식: 두 태그의 결과(results/cv/<tag>.json)를 같은 겹 배정·시드끼리 빼서
 발차기 윈도우 balanced accuracy의 짝 차이 평균, 표준편차, 오른 횟수를 낸다. 여기에 부트스트랩 95% 구간을 더한다.
   부트스트랩: 짝 차이(30개)를 복원 추출로 10000번 다시 뽑아 평균을 내고, 그 2.5%·97.5% 값을 구간으로 쓴다 (난수 시드 0).
   구간이 0을 포함하지 않으면, 시드·겹 배정을 바꿔도 차이의 방향이 유지된다고 본다.
 비교를 위해 기존 시드 42·43·44(9쌍)만 골라 낸 값도 같이 적는다.
+'채택 기준' 열은 보고서 3.3의 규칙(짝 차이 평균 +0.05 이상이고 95% 구간 하한이 0보다 위)을 그대로 적용한 표시다.
+표는 숫자만 낸다. 어느 표로 무엇을 결정했는지는 보고서에 적었다 (최종 모델 결정은 4.6, S_compare.md).
 
 출력: results/cv/<out>.md, results/cv/<out>.json (기본 out = S_compare)
 사용: python s20_seed_compare.py --pairs S_R0_mlp:S_R7_cnn S_R7_cnn:S_K1_synth S_R0_mlp:S_H1_mlp_hmr \\
@@ -54,7 +56,7 @@ def main():
         lo, hi = boot_ci(diff)
         mb, sb = db["summary"]["kbal_acc"]
         mn, sn = dn["summary"]["kbal_acc"]
-        adopt = bool(diff.mean() >= 0.05 and diff.mean() > max(sb, sn))
+        adopt = bool(diff.mean() >= 0.05 and lo > 0)   # 보고서 3.3의 규칙 (+0.05 이상, 구간 하한 > 0)
         out[pair] = dict(n=len(keys), base=[mb, sb], new=[mn, sn], diff_mean=float(diff.mean()), diff_std=float(diff.std()),
                          wins=int((diff > 0).sum()), ci95=[lo, hi], diff_min=float(diff.min()), diff_max=float(diff.max()),
                          adopt_rule=adopt, excludes_zero=bool(lo > 0 or hi < 0),
@@ -67,10 +69,12 @@ def main():
                 tags.append((t, d))
 
     n_runs = {len(d["runs"]) for _, d in tags}
-    lines = [f"# S: 시드 확장 짝 비교 (사후, 겹 배정 3 × 시드 {'/'.join(str(n // 3) for n in sorted(n_runs))})", "",
+    lines = [f"# 짝 비교 `{a.out}` (겹 배정 3 × 시드 {'/'.join(str(n // 3) for n in sorted(n_runs))})", "",
              "`scripts/s20_seed_compare.py`가 만든 표. 지표는 발차기 윈도우 balanced accuracy, 같은 겹 배정·시드끼리의 짝 비교. "
              f"95% 구간은 짝 차이를 복원 추출 {N_BOOT}번(난수 시드 0)한 부트스트랩. "
-             "채택 기준(+0.05이고 두 설정의 표준편차보다 클 것)은 참고로만 적는다. 결정은 이 표로 바꾸지 않는다.", "",
+             "'채택 기준' 열은 보고서 3.3의 규칙(짝 차이 평균 +0.05 이상이고 95% 구간 하한이 0보다 위)을 적용한 표시다. "
+             "이 표는 숫자만 내고, 어느 표로 무엇을 결정했는지는 보고서에 적었다(최종 모델 결정은 4.6). "
+             "장치가 다른 실행(CPU와 GPU)끼리의 짝 비교는 아래 '실행 환경' 표로 확인한다.", "",
              "| 기준 → 바꾼 것 | 기준 | 바꾼 것 | 짝 차이 평균 | 차이 표준편차 | 오른 횟수 | 95% 구간 | 최소 ~ 최대 | 채택 기준 | 시드 42~44만 (9쌍) |",
              "|---|---|---|---|---|---|---|---|---|---|"] + rows
     lines += ["", "클래스별 발차기 재현율 (앞차기 / 돌려차기 / 돌개차기)", "",

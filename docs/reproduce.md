@@ -91,6 +91,19 @@ python s6_cv.py --tag O1_sgd    --model cnn --fold-repeats 3 --optimizer sgd --l
 python s6_cv.py --tag O2_adamw  --model cnn --fold-repeats 3 --optimizer adamw --weight-decay 1e-2
 python s6_cv.py --tag O3_cosine --model cnn --fold-repeats 3 --scheduler cosine
 python s20_seed_compare.py --pairs R7_cnn_raw:O1_sgd R7_cnn_raw:O2_adamw R7_cnn_raw:O3_cosine --out O_compare
+# 보고서 표 1과 부록 표 A1의 짝 차이·구간 (모든 9번 실험을 한 표로)
+python s20_seed_compare.py --pairs R0_mlp_raw:R8_lstm_raw R0_mlp_raw:R7_cnn_raw R7_cnn_raw:R4_cnn_ours R7_cnn_raw:R6_cnn_raw_idle \
+    R7_cnn_raw:T1_lr3e-4 R7_cnn_raw:T2_wd R7_cnn_raw:T7_ep5 R7_cnn_raw:T6_ep20 \
+    R7_cnn_raw:O1_sgd R7_cnn_raw:O2_adamw R7_cnn_raw:O3_cosine R7_cnn_raw:T3_ls \
+    R7_cnn_raw:T4_cw R7_cnn_raw:K1_synth_all R0_mlp_raw:K1_synth_all R0_mlp_raw:R1_mlp_ours \
+    R0_mlp_raw:R2_mlp_raw_idle R7_cnn_raw:T5_leg R7_cnn_raw:T8_mirror R7_cnn_raw:K2_synth_round \
+    K1_synth_all:K3_synth_clean K1_synth_all:K4_synth_more K1_synth_all:R05_synth_ratio K1_synth_all:R10_synth_ratio \
+    K1_synth_all:R15_synth_ratio K1_synth_all:N1_k1_mirror K1_synth_all:N2_k1_normalize K1_synth_all:N3_k1_kickfilter \
+    K1_synth_all:N4_k1_epoch1 K1_synth_all:L45_k1_seq45 K1_synth_all:L60_k1_seq60 K1_synth_all:V1_speed_all \
+    K1_synth_all:V2_speed_synth K1_synth_all:V3_speed_real K1_synth_all:V4_speed_synth_fr K1_synth_all:V5_speed_all_fr \
+    R0_mlp_raw:W3_swapfix_mlp R7_cnn_raw:W2_swapfix_cnn K1_synth_all:W1_swapfix_kimodo --out table1_compare
+# 4.6의 GPU 확인: 실습실 GPU에서 돌린 같은 세 설정(E0_S_*)의 30쌍 비교
+python s20_seed_compare.py --pairs E0_S_R0_mlp:E0_S_R7_cnn E0_S_R7_cnn:E0_S_K1_synth E0_S_R0_mlp:E0_S_K1_synth --out S_compare_gpu
 
 # 마지막 정확도 실험 Z (5.7, docs/plan_accuracy_z.md): z_run_all.py, z_ens_cv.py, z_compare.py. 최종 모델은 바꾸지 않았다
 
