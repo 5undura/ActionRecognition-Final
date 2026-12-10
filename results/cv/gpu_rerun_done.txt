@@ -4,3 +4,9 @@ E0_S_K1_synth
 E_H1_mlp_gemx
 E_H2_cnn_gemx
 E_H3_cnn_gemx_synth
+E2_H1_mlp_gemx_sel
+E2_H2_cnn_gemx_sel
+E2_H3_cnn_gemx_sel_synth
+T_H1_mlp_hmr
+T_H2_cnn_hmr
+T_H3_cnn_hmr_synth
