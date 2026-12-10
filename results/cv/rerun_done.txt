@@ -79,3 +79,7 @@ A3_mlp_raw_18
 F0_raw_17
 F0o_ours_17
 F1o_ours_kick
+G0_raw
+G0_ours
+G1_raw_idle
+G1_ours_idle

@@ -1,0 +1,4 @@
+[G0_raw] folds 0 seed 42: bal_acc 0.392 | kick 0.427 | video 0.435 | front 0.19 round 0.46 torna 0.53
+[G0_raw] folds 0 seed 43: bal_acc 0.341 | kick 0.350 | video 0.391 | front 0.34 round 0.25 torna 0.44
+[G0_raw] folds 0 seed 44: bal_acc 0.361 | kick 0.351 | video 0.478 | front 0.26 round 0.38 torna 0.45
+→ G0_raw: bal_acc 0.365 ± 0.021, kick 0.376 ± 0.036, video 0.435
