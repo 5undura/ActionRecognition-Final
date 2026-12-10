@@ -1,0 +1,4 @@
+[G2_ours_leg] folds 0 seed 42: bal_acc 0.418 | kick 0.416 | video 0.522 | front 0.19 round 0.52 torna 0.54
+[G2_ours_leg] folds 0 seed 43: bal_acc 0.419 | kick 0.437 | video 0.391 | front 0.21 round 0.57 torna 0.48
+[G2_ours_leg] folds 0 seed 44: bal_acc 0.436 | kick 0.409 | video 0.478 | front 0.18 round 0.60 torna 0.53
+→ G2_ours_leg: bal_acc 0.425 ± 0.008, kick 0.421 ± 0.012, video 0.464

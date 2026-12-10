@@ -1,0 +1,4 @@
+[G2_ours_idle_leg] folds 0 seed 42: bal_acc 0.380 | kick 0.414 | video 0.348 | front 0.12 round 0.70 torna 0.32
+[G2_ours_idle_leg] folds 0 seed 43: bal_acc 0.335 | kick 0.337 | video 0.348 | front 0.17 round 0.56 torna 0.28
+[G2_ours_idle_leg] folds 0 seed 44: bal_acc 0.344 | kick 0.343 | video 0.348 | front 0.20 round 0.60 torna 0.24
+→ G2_ours_idle_leg: bal_acc 0.353 ± 0.019, kick 0.365 ± 0.035, video 0.348
