@@ -107,7 +107,7 @@ def main():
         md.append(f"| {n} | {s['base']:.3f} → {s['new']:.3f} | {s['diff']:+.3f} ({s['up']}/{s['n']}) | {'예' if ok else '아니오'} | {jt} | {'채택' if adopt else '-'} |")
     if (CV / f"Z0{sfx}_runs.npz").exists():
         v = verdict_runs(f"Z0{sfx}")
-        md += ["", "## Z8 영상 판정 규칙 (Z0 예측, 18영상 중 맞힌 비율)", "",
+        md += ["", "## Z8 영상 판정 규칙 (Z0 예측, 학습·검증 영상 중 맞힌 비율)", "",
                "| 규칙 | 고르기 9번 평균 | 평균 대비 (오른 횟수) | 판정 30번: 평균 대비 [95% 구간] |", "|---|---|---|---|"]
         js["Z8"] = {}
         for k in ("mean", "median", "vote"):

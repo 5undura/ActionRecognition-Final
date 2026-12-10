@@ -14,26 +14,26 @@ tornado_kick,train,Y1rmsLtq96Y,186,218,Champions Taekwondo Academy,tutorial one 
 tornado_kick,train,oU3yIVx0qK0,9,99,차차차태권도,540 kick 4 steps,yes,
 tornado_kick,train,RlxAAeqyAmA,38,52,더스페셜태권도,540 kick,yes,
 tornado_kick,test,RHvPB8NLPsg,8,17,HanKuk Taekwondo,540 triple kick,yes,
-tornado_kick,train,SB7yobt82GA,14,46,Alex Wong,tornado/360 tutorial (added),yes,
-front_kick,train,BSUPraGS_vo,307,321.8,Champions Taekwondo Academy,TKD front kick tutorial (added 2026-12-09); auto segment,yes,
-front_kick,train,J9-rbwBuPas,671.4,751.9,Black Belt Academy of Leonardtown,TKD class 004 front snap kick (added 2026-12-09); auto segment,yes,
-front_kick,train,rDAIlfTFDqU,11,20.6,Howcast,Howcast Taekwondo Training front kick (added 2026-12-09); auto segment,yes,
-front_kick,train,JqMfO09FZ-A,53.2,70,Arizona First Taekwondo,World Taekwondo front kick tutorial (added 2026-12-09); auto segment,yes,
-front_kick,train,8gKvAQPWbKE,95.7,125.5,Nora TKD,ap chagi step by step (added 2026-12-09); auto segment,yes,
-roundhouse_kick,train,bmTVYlFzEyI,149.6,200.2,Taekwondo Guide,roundhouse kick (added 2026-12-09); auto segment,yes,
-roundhouse_kick,train,OX5FS_E6xs0,295,304.9,wootaekwon,round house kick tutorial (added 2026-12-09); auto segment,yes,
-roundhouse_kick,train,BZmIA4Sseco,18.1,39.9,Howcast,Howcast Taekwondo Training roundhouse (added 2026-12-09); auto segment,yes,
-roundhouse_kick,train,C8rZzVGrfwI,365.9,379.9,Black Belt Samery,TKD roundhouse for beginners (added 2026-12-09); auto segment,no,자동으로 고른 구간에 가만히 서 있는 장면만 있음 (미리보기 확인)
-roundhouse_kick,train,8lBPVBXWejA,202.7,217.6,Nora TKD,dollyo chagi practice (added 2026-12-09); auto segment,yes,
-tornado_kick,train,NMICZNCv4hE,,,Ginger Ninja Trickster,360 turning kick tutorial (added 2026-12-09),no,연령 제한 영상이라 로그인 없이 내려받을 수 없음
-tornado_kick,train,paDrqA1LwUM,0,18.7,Samsung Sports,기본발차기 돌개차기 (added 2026-12-09); auto segment,no,발차기와 상관없는 장면이 많고 다른 사람도 나옴 (미리보기 확인)
-tornado_kick,train,nej_ZWn9T3g,72.7,113.7,이동희실전태권도,돌개차기 (added 2026-12-09); auto segment,no,다른 사람이 많이 나옴 (미리보기 확인)
-tornado_kick,train,f-IQXcHxYeo,182.3,220,Smile With Khushi,doolgae chagi for beginners (added 2026-12-09); auto segment,yes,
-front_kick,test,HbwytHgSwkY,40.9,63.8,JYMOON TAEKWONDO,basic kick front kick (added 2026-12-09); auto segment,yes,
-front_kick,test,AL09XBAL4i8,143.2,196.5,TaekwonWoo,태권도 앞차기 (added 2026-12-09); auto segment,yes,
-front_kick,test,ygieODPCCxs,507.5,515.5,Boteps Taekwondo,11강 앞차기 (added 2026-12-09); auto segment,yes,
-roundhouse_kick,test,dGQuQbhrFKo,26.4,44.2,JYMOON TAEKWONDO,basic kick round house (added 2026-12-09); auto segment,yes,
-roundhouse_kick,test,fWlibj8awtI,99.2,133.8,TaekwonWoo,태권도 돌려차기 (added 2026-12-09); auto segment,yes,
-roundhouse_kick,test,FPozpj1QVaA,37.7,43.5,Boteps Taekwondo,13강 돌려차기 (added 2026-12-09); auto segment,yes,
-tornado_kick,test,2KQ0vEB4oNk,195.1,218,TaekwonWoo,tornado kick tutorial (added 2026-12-09); auto segment,yes,
-tornado_kick,test,wXUdnSIIe0M,,,KANG`S TV,돌개차기 단계별 연습 (added 2026-12-09),no,자동 구간 선택에서 발목이 엉덩이 아래 0.4m보다 높이 올라간 장면이 한 번도 없음 (최대 -0.51m)
+tornado_kick,train,SB7yobt82GA,14,46,Alex Wong,tornado/360 tutorial,yes,
+front_kick,train,BSUPraGS_vo,307,321.8,Champions Taekwondo Academy,TKD front kick tutorial; auto segment,yes,
+front_kick,train,J9-rbwBuPas,671.4,751.9,Black Belt Academy of Leonardtown,TKD class 004 front snap kick; auto segment,yes,
+front_kick,train,rDAIlfTFDqU,11,20.6,Howcast,Howcast Taekwondo Training front kick; auto segment,yes,
+front_kick,train,JqMfO09FZ-A,53.2,70,Arizona First Taekwondo,World Taekwondo front kick tutorial; auto segment,yes,
+front_kick,train,8gKvAQPWbKE,95.7,125.5,Nora TKD,ap chagi step by step; auto segment,yes,
+roundhouse_kick,train,bmTVYlFzEyI,149.6,200.2,Taekwondo Guide,roundhouse kick; auto segment,yes,
+roundhouse_kick,train,OX5FS_E6xs0,295,304.9,wootaekwon,round house kick tutorial; auto segment,yes,
+roundhouse_kick,train,BZmIA4Sseco,18.1,39.9,Howcast,Howcast Taekwondo Training roundhouse; auto segment,yes,
+roundhouse_kick,train,C8rZzVGrfwI,365.9,379.9,Black Belt Samery,TKD roundhouse for beginners; auto segment,no,자동으로 고른 구간에 가만히 서 있는 장면만 있음 (미리보기 확인)
+roundhouse_kick,train,8lBPVBXWejA,202.7,217.6,Nora TKD,dollyo chagi practice; auto segment,yes,
+tornado_kick,train,NMICZNCv4hE,,,Ginger Ninja Trickster,360 turning kick tutorial,no,연령 제한 영상이라 로그인 없이 내려받을 수 없음
+tornado_kick,train,paDrqA1LwUM,0,18.7,Samsung Sports,기본발차기 돌개차기; auto segment,no,발차기와 상관없는 장면이 많고 다른 사람도 나옴 (미리보기 확인)
+tornado_kick,train,nej_ZWn9T3g,72.7,113.7,이동희실전태권도,돌개차기; auto segment,no,다른 사람이 많이 나옴 (미리보기 확인)
+tornado_kick,train,f-IQXcHxYeo,182.3,220,Smile With Khushi,doolgae chagi for beginners; auto segment,yes,
+front_kick,test,HbwytHgSwkY,40.9,63.8,JYMOON TAEKWONDO,basic kick front kick; auto segment,yes,
+front_kick,test,AL09XBAL4i8,143.2,196.5,TaekwonWoo,태권도 앞차기; auto segment,yes,
+front_kick,test,ygieODPCCxs,507.5,515.5,Boteps Taekwondo,11강 앞차기; auto segment,yes,
+roundhouse_kick,test,dGQuQbhrFKo,26.4,44.2,JYMOON TAEKWONDO,basic kick round house; auto segment,yes,
+roundhouse_kick,test,fWlibj8awtI,99.2,133.8,TaekwonWoo,태권도 돌려차기; auto segment,yes,
+roundhouse_kick,test,FPozpj1QVaA,37.7,43.5,Boteps Taekwondo,13강 돌려차기; auto segment,yes,
+tornado_kick,test,2KQ0vEB4oNk,195.1,218,TaekwonWoo,tornado kick tutorial; auto segment,yes,
+tornado_kick,test,wXUdnSIIe0M,,,KANG`S TV,돌개차기 단계별 연습,no,자동 구간 선택에서 발목이 엉덩이 아래 0.4m보다 높이 올라간 장면이 한 번도 없음 (최대 -0.51m)
