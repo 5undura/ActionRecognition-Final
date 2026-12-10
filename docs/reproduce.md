@@ -5,7 +5,7 @@ README를 줄이면서 옮겨 둔 상세본이다. 실험마다 쓴 옵션은 `r
 ## 폴더 구조
 ```
 provided/              교수님 제공 코드 원본 (수정하지 않음)
-sources.csv            영상 id, 구간, 채널, 클래스, train/test/test2, 제외 여부와 이유
+sources.csv            영상 id, 구간, 채널, 클래스, train/test, 제외 여부와 이유
 scripts/
   common.py            공통 함수: npz 읽기, 빠진 프레임 처리, 윈도우 자르기, 정규화, 각도 특징
   s0_download_sources.py    (맥북) sources.csv의 유튜브 구간 내려받기·자르기
@@ -21,7 +21,6 @@ scripts/
   s9_figures.py, s10_curves.py, s11_timeline_fig.py    보고서 그림 (실험 흐름·혼동 행렬·차는 다리 / 학습 곡선 / test 타임라인)
   s15_training_curves.py    학습 과정 실험의 설정별 학습 곡선 (기준과 하나만 바꾼 설정을 나란히)
   s12_video_analysis.py     영상별 정답률과 부트스트랩 구간
-  s13_test2.py              test2 평가 (모델 확정 후 한 번만)
   s14_dataset_table.py      데이터셋 영상별 표, Kimodo 예시 그림
   analyze_videos.py         영상별 몸 방향과 정답률 (초기 진단)
   s16_gt_fetch_aist.py      정답 3D 좌표가 있는 영상(AIST++) 받기 + MediaPipe 추출 (실험 C: 캡처 정확도)
@@ -35,7 +34,7 @@ scripts/
   k1_make_colab.py          k1을 코랩에서 돌리는 노트북(colab/) 만들기
   s3_train.py, s5_experiments.py, s4_demo_video.py     초기 실험 E1~E4와 초기 데모 스크립트 (지금 데모는 s8)
 data/
-  raw_keypoints/, test_keypoints/, test2_keypoints/   키포인트 (git에 올림)
+  raw_keypoints/, test_keypoints/   키포인트 (git에 올림)
   kimodo_raw/, kimodo_raw_extra/    Kimodo 생성 결과와 문장 벡터 (git에 올림. extra는 K4 실험용)
   raw_videos/, test_videos/, source_videos/   영상 (git에 안 올림)
   aist_keypoints/, aist_gt/         AIST++ 30시퀀스의 MediaPipe 키포인트와 정답 부분집합 (실험 C. 정답은 CC BY 4.0)
@@ -45,7 +44,7 @@ data/
 checkpoints/           최종 모델 (final_*)
 results/
   cv/                  교차검증 결과. <tag>.json에 실행 옵션(args)이 같이 저장됨
-  final/               test, test2 결과와 데모 타임라인
+  final/               test 결과와 데모 타임라인
   figures/, analysis/  보고서 그림과 영상별 분석
   curves/              학습 과정 실험의 epoch별 곡선 (s15)
   capture/             캡처 정확도 결과 (s17). aist_fps30.json, aist_fps60.json, summary.md
@@ -65,7 +64,7 @@ python s2_build_dataset.py --source ours     # 후처리 입력 비교(R1, R4)�
 python s6_cv.py --tag R0_mlp_raw --model mlp --dataset dataset --fold-repeats 3 --save-preds   # 베이스라인
 python s6_cv.py --tag R7_cnn_raw --model cnn --dataset dataset --fold-repeats 3 --save-preds   # 1D-CNN (합성 없이)
 
-# 최종 모델 학습 + test 8영상 평가 + 데모 타임라인 → results/final/, checkpoints/ (test는 결정에 쓰지 않음, 평가 횟수는 docs/goals_and_rules.md)
+# 최종 모델 학습 + test 9영상 평가 + 데모 타임라인 → results/final/, checkpoints/ (test는 결정에 쓰지 않음, 평가 횟수는 docs/goals_and_rules.md)
 python s7_final.py --tag final_cnn_raw --model cnn --dataset dataset
 python s7_final.py --tag final_mlp_raw_baseline --model mlp --dataset dataset
 
@@ -74,24 +73,28 @@ python k2_kimodo_to_mediapipe.py --src ../data/kimodo_raw --dst ../data/synth_ke
 python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints
 python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --synth synth_keypoints
 
-# 최종 모델: 깊이(z)를 뺀 관절·뼈·속도 앙상블 (docs/plan_accuracy_z.md). Z1_s, Z0_s 등 Z 실험은 z_run_all.py --suffix _s --device cpu
-python s6_cv.py --tag Z1_s  --model cnn --dataset dataset --synth synth_keypoints --fold-repeats 3 --seeds 42 43 44 --save-run-preds --deterministic --input xy
-python s6_cv.py --tag Zcb_s --model cnn --dataset dataset --synth synth_keypoints --fold-repeats 3 --seeds 42 43 44 --save-run-preds --deterministic --input bone --drop-z
-python s6_cv.py --tag Zcv_s --model cnn --dataset dataset --synth synth_keypoints --fold-repeats 3 --seeds 42 43 44 --save-run-preds --deterministic --input vel --drop-z
-python z_ens_cv.py --out ZF_ens_s --tags Z1_s Zcb_s Zcv_s
-python z_ens_cv.py --out Z7_ens_s --tags Z0_s Z7b_s Z7v_s      # 그림 4용 (깊이 포함 앙상블)
-python s7_final.py --tag final_cnn_xy_ens --model cnn --dataset dataset --synth synth_keypoints --inputs xy bone_xy vel_xy
+# 짝 비교 (같은 겹 배정·시드끼리, 부트스트랩 95% 구간) → results/cv/<out>.md
+python s20_seed_compare.py --pairs R0_mlp_raw:R7_cnn_raw R7_cnn_raw:K1_synth_all R0_mlp_raw:K1_synth_all --out main_compare
+python s21b_video_bootstrap.py                  # 영상 단위 부트스트랩 → results/cv/video_bootstrap.md
+
+# 학습 과정 실험 (4.3): T1~T8은 s6_cv.py 옵션(--lr, --weight-decay, --label-smoothing, --class-weight, --epochs, --leg-norm, --mirror),
+# 옵티마이저·스케줄 O1~O3 (docs/plan_optimizer.md)
+python s6_cv.py --tag O1_sgd    --model cnn --fold-repeats 3 --optimizer sgd --lr 1e-2
+python s6_cv.py --tag O2_adamw  --model cnn --fold-repeats 3 --optimizer adamw --weight-decay 1e-2
+python s6_cv.py --tag O3_cosine --model cnn --fold-repeats 3 --scheduler cosine
+python s20_seed_compare.py --pairs R7_cnn_raw:O1_sgd R7_cnn_raw:O2_adamw R7_cnn_raw:O3_cosine --out O_compare
+
+# 마지막 정확도 실험 Z (5.7, docs/plan_accuracy_z.md): z_run_all.py, z_ens_cv.py, z_compare.py. 최종 모델은 바꾸지 않았다
 
 # 그림과 분석 → results/figures/, results/analysis/
-python s9_figures.py --base R0_mlp_raw --final ZF_ens_s --chain R0_mlp_raw R1_mlp_ours R2_mlp_raw_idle R7_cnn_raw R4_cnn_ours R6_cnn_raw_idle \
-    T1_lr3e-4 T2_wd T3_ls T4_cw T5_leg T6_ep20 T8_mirror K1_synth_all Z1_s Z7_ens_s ZF_ens_s
+python s9_figures.py --base R0_mlp_raw --final K1_synth_all --chain R0_mlp_raw R8_lstm_raw R7_cnn_raw R4_cnn_ours R6_cnn_raw_idle \
+    T1_lr3e-4 T2_wd T7_ep5 T6_ep20 T3_ls T4_cw O1_sgd O2_adamw O3_cosine K1_synth_all
 python s10_curves.py                            # 학습 곡선 → results/figures/curves.png
-python s15_training_curves.py --config all --plot    # 학습 과정 실험의 곡선 → results/curves/, results/figures/training_curves.png (CPU 약 20분)
-python s11_timeline_fig.py --tag final_cnn_xy_ens --videos 0KcjUUnD7Fg_75-165.0 RHvPB8NLPsg_8-17.0 8fIblMEcMec_26-32.0 BBSV6f2JNEA_35-59.0
-python s12_video_analysis.py R0_mlp_raw R7_cnn_raw K1_synth_all ZF_ens_s     # 영상별 분석 → results/analysis/per_video.md
-python s13_test2.py final_mlp_raw_baseline final_cnn_raw final_cnn_raw_kimodo final_cnn_xy_ens   # test2 3영상 평가 → results/final/test2.md
+python s15_training_curves.py --config all --plot    # 학습 과정 실험의 곡선 → results/curves/, results/figures/training_curves.png
+python s11_timeline_fig.py --tag final_cnn_raw_kimodo --videos AL09XBAL4i8_143.2-196.5 RHvPB8NLPsg_8-17.0 f8G9l5L7T24_8-14.0
+python s12_video_analysis.py R0_mlp_raw R7_cnn_raw K1_synth_all     # 영상별 분석 → results/analysis/per_video.md
 python s14_dataset_table.py                     # 영상별 표 → results/dataset_videos.md
-python s8_demo_overlay.py --tag final_cnn_xy_ens   # (맥북, test 영상 필요) 데모 영상
+python s8_demo_overlay.py --tag final_cnn_raw_kimodo   # (맥북, test 영상 필요) 데모 영상
 
 # (추가 실험 C) 캡처 정확도: 정답이 있는 AIST++ 영상으로 MediaPipe와 후처리를 평가 → results/capture/, results/figures/capture_*.png
 # 키포인트와 정답 부분집합이 저장소에 들어 있으므로 s17만 돌려도 된다. s16은 주석 876MB와 영상 30개(약 0.5GB)를 받는다. 사용 전에 AIST Dance DB 약관을 읽고 신청서를 낸다 (스크립트 맨 위 주소)
@@ -104,7 +107,7 @@ python s17_gt_eval.py --fps 60
 python s18_make_colab.py               # colab/gvhmr_extract.ipynb 다시 만들기 (colab/gvhmr_batch.py 를 넣어서)
 #   코랩(T4)에서 노트북 실행 → 구글 드라이브 MoCap/gvhmr_out/ 에 영상마다 npz. 이 폴더를 data/gvhmr_out/ 로 내려받는다
 python s18_hmr_to_mediapipe.py --self-test   # 좌표 부호 확인
-python s18_hmr_to_mediapipe.py         # → data/raw_keypoints_hmr, test_keypoints_hmr, test2_keypoints_hmr, aist_keypoints_gvhmr
+python s18_hmr_to_mediapipe.py         # → data/raw_keypoints_hmr, test_keypoints_hmr, aist_keypoints_gvhmr
 python s17_gt_eval.py --hmr gvhmr      # AIST++에서 GVHMR 대 MediaPipe (H-C)
 python s2_build_dataset.py --source hmr      # → data/dataset_hmr (윈도우가 data/dataset 과 1:1로 같아야 함)
 python s6_cv.py --tag H1_mlp_hmr --model mlp --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset   # H-K

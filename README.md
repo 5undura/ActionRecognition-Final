@@ -1,6 +1,6 @@
 # 파이널 프로젝트: 영상 기반 사람 동작 인식 (태권도 발차기 3종)
 
-유튜브 영상에서 MediaPipe로 3D 관절 33개를 뽑고, 30프레임 윈도우로 잘라 PyTorch 분류기(1D-CNN)로 앞차기·돌려차기·돌개차기를 구분한다. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더했고, 최종 모델은 깊이(z)를 뺀 관절·뼈·속도 세 입력으로 1D-CNN을 따로 학습해 확률을 평균하는 앙상블이다.
+유튜브 영상에서 MediaPipe로 3D 관절 33개를 뽑고, 30프레임 윈도우로 잘라 PyTorch 분류기(1D-CNN)로 앞차기·돌려차기·돌개차기를 구분한다. 학습에는 동작 생성 모델 Kimodo로 만든 합성 발차기를 더했다. 최종 모델은 1D-CNN + Kimodo 합성(시드 3개의 확률 평균)이다.
 
 ## 문서 안내
 1. 보고서: [`docs/report_draft.md`](docs/report_draft.md) (먼저 읽을 것. 1~5장 분류, 6장 캡처 추가 연구)
@@ -30,53 +30,49 @@ python k2_kimodo_to_mediapipe.py --src ../data/kimodo_raw --dst ../data/synth_ke
 python s6_cv.py --tag R0_mlp_raw   --model mlp --dataset dataset --fold-repeats 3 --save-preds                           # 베이스라인 MLP
 python s6_cv.py --tag R7_cnn_raw   --model cnn --dataset dataset --fold-repeats 3 --save-preds                           # 1D-CNN
 python s6_cv.py --tag K1_synth_all --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints  # 1D-CNN + Kimodo
-# 최종: 깊이(z)를 뺀 관절·뼈·속도 입력으로 따로 돌린 뒤 같은 겹 배정·시드끼리 확률 평균 (앙상블)
-for t in "Z1_s --input xy" "Zcb_s --input bone --drop-z" "Zcv_s --input vel --drop-z"; do set -- $t
-  python s6_cv.py --tag $1 --model cnn --dataset dataset --fold-repeats 3 --seeds 42 43 44 --synth synth_keypoints --save-run-preds --deterministic ${@:2}; done
-python z_ens_cv.py --out ZF_ens_s --tags Z1_s Zcb_s Zcv_s
+# 짝 비교 표 (같은 겹 배정·시드끼리, 부트스트랩 95% 구간)
+python s20_seed_compare.py --pairs R0_mlp_raw:R7_cnn_raw R7_cnn_raw:K1_synth_all R0_mlp_raw:K1_synth_all --out main_compare
 
-# 최종 모델 학습(시드 42·43·44) + test 8영상 평가 → checkpoints/, results/final/<tag>/
+# 최종 모델 학습(시드 42·43·44) + test 9영상 평가 → checkpoints/, results/final/<tag>/
 python s7_final.py --tag final_mlp_raw_baseline --model mlp --dataset dataset
-python s7_final.py --tag final_cnn_raw_kimodo   --model cnn --dataset dataset --synth synth_keypoints
-python s7_final.py --tag final_cnn_xy_ens       --model cnn --dataset dataset --synth synth_keypoints --inputs xy bone_xy vel_xy   # 최종
+python s7_final.py --tag final_cnn_raw          --model cnn --dataset dataset
+python s7_final.py --tag final_cnn_raw_kimodo   --model cnn --dataset dataset --synth synth_keypoints   # 최종
 
 # 혼동 행렬 (보고서 템플릿 코드) → results/confusion_matrix.png, confusion_matrix_all.png
 python s88_confusion_matrix.py
 ```
 
 ### 3. 데모 실행
-학습된 최종 모델(`checkpoints/final_cnn_xy_ens_*.pth`, 입력 3종 × 시드 3 = 9개, 목록은 `checkpoints/final_cnn_xy_ens.json`)로 다시 학습하지 않고 예측한다.
+학습된 최종 모델(`checkpoints/final_cnn_raw_kimodo_s42~44.pth`, 시드 3개)로 다시 학습하지 않고 예측한다.
 ```bash
 # 저장소에 있는 test 키포인트로 예측 (영상 없이 됨) → 영상별 판정과 확률 출력, results/predict/<tag>/timeline/
-python s89_predict.py --tag final_cnn_xy_ens ../data/test_keypoints/*/*.npz
-# 그 예측을 뼈대 그림 위에 표시한 데모 영상 → results/predict/final_cnn_xy_ens/demo_skeleton.mp4
-python s8_demo_overlay.py --tag final_cnn_xy_ens --from-predict --skeleton
+python s89_predict.py --tag final_cnn_raw_kimodo ../data/test_keypoints/*/*.npz
+# 그 예측을 뼈대 그림 위에 표시한 데모 영상 → results/predict/final_cnn_raw_kimodo/demo_skeleton.mp4
+python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict --skeleton
 
 # 새 영상 하나 (MediaPipe 좌표를 뽑은 뒤 예측. 정답을 알면 --actual로 맞음·틀림 표시)
-python s89_predict.py --tag final_cnn_xy_ens 내영상.mp4 --actual front_kick
-python s8_demo_overlay.py --tag final_cnn_xy_ens --from-predict      # 원본 영상 위에 표시
+python s89_predict.py --tag final_cnn_raw_kimodo 내영상.mp4 --actual front_kick
+python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원본 영상 위에 표시
 ```
-- 화면 위쪽은 지금 예측한 발차기와 확률(모델 9개 평균), 세 클래스 확률 막대, 아래쪽은 영상 전체 판정과 맞음·틀림이다. 다리가 올라가지 않은 장면은 `standing (no kick)`으로 표시하고 판정에 넣지 않는다.
-- 제출한 데모 영상은 test 원본 영상 위에 그린 것이다. 원본 영상을 `s0_download_sources.py`로 받은 뒤 `python s8_demo_overlay.py --tag final_cnn_xy_ens`로 만들었다. 영상은 저장소에 올리지 않는다.
+- 화면 위쪽은 지금 예측한 발차기와 확률(시드 3개 모델 평균), 세 클래스 확률 막대, 아래쪽은 영상 전체 판정과 맞음·틀림이다. 다리가 올라가지 않은 장면은 `standing (no kick)`으로 표시하고 판정에 넣지 않는다.
+- 제출한 데모 영상은 test 원본 영상 위에 그린 것이다. 원본 영상을 `s0_download_sources.py`로 받은 뒤 `python s8_demo_overlay.py --tag final_cnn_raw_kimodo`로 만들었다. 영상은 저장소에 올리지 않는다.
 
 ### 4. 결과 요약
-평가: 채널(사람) 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy(우연 0.33), 겹 배정 3가지 × 시드 3 = 9번 평균. test는 학습에 안 쓴 채널의 영상 8개다.
+평가: 채널 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy(우연 0.33), 겹 배정 3가지 × 시드 3 = 9번 평균. test는 학습에 안 쓴 5개 채널의 영상 9개이고, 최종 모델을 정한 뒤 한 번만 봤다.
 
 | 모델 | 교차검증 | test 발차기 BA | test 영상 |
 |---|---|---|---|
-| 베이스라인 MLP (제공 모델) | 0.380 ± 0.022 | 0.559 | 3 / 8 |
-| 1D-CNN | 0.447 ± 0.026 | 0.557 | 3 / 8 |
-| 1D-CNN + Kimodo 합성 | 0.504 ± 0.034 | 0.566 | 4 / 8 |
-| 최종: 1D-CNN + Kimodo 합성 + 깊이 뺀 관절·뼈·속도 앙상블 | 0.569 ± 0.010 | 0.673 | 4 / 8 |
+| 베이스라인 MLP (제공 모델) | 0.378 ± 0.034 | 0.548 | 3 / 9 |
+| 1D-CNN | 0.404 ± 0.040 | 0.627 | 6 / 9 |
+| 최종: 1D-CNN + Kimodo 합성 | 0.439 ± 0.036 | 0.646 | 8 / 9 |
 
-최종 설정은 고르기에 안 쓴 시드 30쌍(GPU)에서 1D-CNN + Kimodo보다 +0.093 높았다(30쌍 모두 상승, `results/cv/Z_compare_g.md`, 계획과 판단 규칙은 `docs/plan_accuracy_z.md`).
-가장 많이 틀리는 것은 돌려차기다. test의 돌려차기 3영상 중 2개를 돌개차기로 판정했다(발차기 윈도우 44개 중 23개가 돌개차기). 혼동 행렬은 `results/confusion_matrix_all.png`(베이스라인·최종 × 교차검증·test).
+시드 10개(30쌍)로 다시 재면 베이스라인 → 최종은 +0.065 [+0.053, +0.078]로 30쌍 중 29쌍에서 올랐다(`results/cv/S_compare.md`). 단계별(모델, 합성)로는 채택 기준(+0.05)에 못 미쳤고, 이 결정 과정은 보고서 4.6에 있다. 남은 test 오답은 왼발로 찬 짧은 돌려차기 1개(f8G9)로, 세 모델 모두 돌개차기로 틀렸다. 혼동 행렬은 `results/confusion_matrix_all.png`.
 
 추가 연구 (보고서 6장, 분류기 입력과 최종 모델은 그대로):
 - 정답이 있는 AIST++ 30시퀀스에서 관절 위치 오차(MPJPE)는 MediaPipe 126.0mm, GVHMR 85.1mm, GEM-X 62.6mm였다. 겹치지 않는 새 30시퀀스에서도 같은 순서였다.
 - 몸 모델 기반 추정기는 골반 높이가 약해서 내 후처리의 높이 복원을 붙였다 (GVHMR 6.35 → 3.53cm, GEM-X 16.32 → 2.77cm).
 - 캡처 파이프라인은 COCO YOLOX 검출 + 사람 고르기·잇기, GEM-X, 높이 복원 + 공중 판정 규칙 (c) + 공중 구간 앞뒤 잇기, C1 디딤 판정 + 발 미끄러짐 보정, BVH 내보내기 순서로 정했다. 규칙 (c)는 새 시퀀스로 한 번 더 확인했다.
-- 무술 영상(MADS 가라테·태극권 12시퀀스)에서도 GEM-X가 위치 오차가 가장 낮았다(107.8mm, GVHMR 135.4mm). 사람 고르기로 다른 사람을 잡은 발차기 영상이 5개에서 1개로 줄었고, 발 미끄러짐은 정답의 1.5~1.6배까지 줄었다 (보고서 6.2, 6.5, 6.7).
+- 무술 영상(MADS 가라테·태극권 12시퀀스)에서도 GEM-X가 위치 오차가 가장 낮았다(107.8mm, GVHMR 135.4mm). 사람 고르기로 GEM-X가 다른 사람을 잡은 발차기 영상(20% 넘게)이 7개에서 2개로 줄었고, 발 미끄러짐은 정답의 1.5~1.6배까지 줄었다 (보고서 6.2, 6.5, 6.7).
 - GVHMR 결과는 22관절 BVH로 내보냈다 (`scripts/s25_export_bvh.py`, 다시 읽었을 때 오차 최대 0.004mm).
 
 재현 참고
