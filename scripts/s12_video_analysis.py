@@ -89,7 +89,7 @@ def main():
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(color=CLS[c], label=n) for c, n in enumerate(SHORT.values())],
               frameon=False, fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.28))
-    ax.set_title(f"{'final model' if r['tag'] == 'ZF_ens_s' else r['tag']}: per-video accuracy in CV (numbers = kick windows)", fontsize=10)
+    ax.set_title(f"{'final model' if r['tag'] == 'K1_synth_all' else r['tag']}: per-video accuracy in CV (numbers = kick windows)", fontsize=10)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     fig.tight_layout()

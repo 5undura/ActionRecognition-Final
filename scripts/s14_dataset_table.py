@@ -25,7 +25,7 @@ EXAMPLES = ["front_kick_p0_s01", "roundhouse_kick_p0_s00", "roundhouse_kick_p1_s
 
 
 def video_row(r):
-    name = f"{r['video_id']}_{int(r['start_s'])}-{float(r['end_s'])}"
+    name = f"{r['video_id']}_{float(r['start_s']):g}-{float(r['end_s'])}"
     path = DATA_DIR / FOLDER[r["split"]] / r["class"] / f"{name}.npz"
     X, _ = video_to_windows(path)
     frames, _ = load_keypoints(path)
