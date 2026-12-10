@@ -102,3 +102,11 @@ H2_cnn_ours
 H4_cnn_raw_idle
 H3_cnn_ours_idle
 H5_mlp_raw_idle
+H6_cnn_ours_idle_mirror
+A2_mlp
+A2_cnn
+A2_k1
+Z1_sj
+Z0_sj
+Z7b_sj
+Z7v_sj
