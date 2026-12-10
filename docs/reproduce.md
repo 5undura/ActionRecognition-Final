@@ -76,6 +76,14 @@ python s7_final.py --tag final_cnn_raw_kimodo --model cnn --dataset dataset --sy
 # 짝 비교 (같은 겹 배정·시드끼리, 부트스트랩 95% 구간) → results/cv/<out>.md
 python s20_seed_compare.py --pairs R0_mlp_raw:R7_cnn_raw R7_cnn_raw:K1_synth_all R0_mlp_raw:K1_synth_all --out main_compare
 python s21b_video_bootstrap.py                  # 영상 단위 부트스트랩 → results/cv/video_bootstrap.md
+# 시드를 10개로 늘린 30쌍 비교 (4.6, 5.6): 같은 명령에 --seeds 42 ... 51 --deterministic
+S10="--seeds 42 43 44 45 46 47 48 49 50 51 --deterministic --fold-repeats 3 --save-preds"
+python s6_cv.py --tag S_R0_mlp --model mlp --dataset dataset $S10
+python s6_cv.py --tag S_R7_cnn --model cnn --dataset dataset $S10
+python s6_cv.py --tag S_K1_synth --model cnn --dataset dataset --synth synth_keypoints $S10
+python s6_cv.py --tag G_stgcn_s --model stgcn --model-size s --dataset dataset $S10
+python s6_cv.py --tag G_tf_s --model transformer --model-size s --dataset dataset $S10
+python s20_seed_compare.py --pairs S_R0_mlp:S_R7_cnn S_R7_cnn:S_K1_synth S_R0_mlp:S_K1_synth S_R7_cnn:G_stgcn_s S_R7_cnn:G_tf_s --out S_compare
 
 # 학습 과정 실험 (4.3): T1~T8은 s6_cv.py 옵션(--lr, --weight-decay, --label-smoothing, --class-weight, --epochs, --leg-norm, --mirror),
 # 옵티마이저·스케줄 O1~O3 (docs/plan_optimizer.md)
@@ -110,12 +118,14 @@ python s18_hmr_to_mediapipe.py --self-test   # 좌표 부호 확인
 python s18_hmr_to_mediapipe.py         # → data/raw_keypoints_hmr, test_keypoints_hmr, aist_keypoints_gvhmr
 python s17_gt_eval.py --hmr gvhmr      # AIST++에서 GVHMR 대 MediaPipe (H-C)
 python s2_build_dataset.py --source hmr      # → data/dataset_hmr (윈도우가 data/dataset 과 1:1로 같아야 함)
-python s6_cv.py --tag H1_mlp_hmr --model mlp --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset   # H-K
-python s6_cv.py --tag H2_cnn_hmr --model cnn --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset
-python s6_cv.py --tag H3_cnn_hmr_synth --model cnn --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset --synth synth_keypoints
-python s6_cv.py --tag H3b_cnn_hmr_synth_clean --model cnn --dataset dataset_hmr --fold-repeats 3 --save-preds --kick-from dataset --synth synth_keypoints_clean
-python s19_hk_compare.py --pairs R0_mlp_raw:H1_mlp_hmr R7_cnn_raw:H2_cnn_hmr K1_synth_all:H3_cnn_hmr_synth H3_cnn_hmr_synth:H3b_cnn_hmr_synth_clean \
-    --exclude rERjXT_2xTo_54-79.0 RlxAAeqyAmA_38-52.0      # 짝 비교 → results/cv/H_compare.md
+# 5.6의 GVHMR 줄: 차는 사람을 고른 좌표(--select)로, 겹 배정 3 × 시드 10(위의 S10), GPU 결정적 실행. 기준은 같은 GPU에서 다시 돌린 MediaPipe 입력(E0_S_*)
+python s6_cv.py --tag E0_S_R0_mlp --model mlp --dataset dataset $S10
+python s6_cv.py --tag E0_S_R7_cnn --model cnn --dataset dataset $S10
+python s6_cv.py --tag E0_S_K1_synth --model cnn --dataset dataset --synth synth_keypoints $S10
+python s6_cv.py --tag T_H1_mlp_hmr --model mlp --dataset dataset_hmr --kick-from dataset $S10
+python s6_cv.py --tag T_H2_cnn_hmr --model cnn --dataset dataset_hmr --kick-from dataset $S10
+python s6_cv.py --tag T_H3_cnn_hmr_synth --model cnn --dataset dataset_hmr --kick-from dataset --synth synth_keypoints $S10
+python s20_seed_compare.py --pairs E0_S_R0_mlp:T_H1_mlp_hmr E0_S_R7_cnn:T_H2_cnn_hmr E0_S_K1_synth:T_H3_cnn_hmr_synth --out T_compare
 python s7_final.py --tag posthoc_cnn_hmr_kimodo --model cnn --dataset dataset_hmr --kick-from dataset --synth synth_keypoints   # test 사후 확인 (mlp, cnn도 같은 방식)
 
 # (추가 실험 G) 하이브리드: GVHMR + 내 후처리. data/gvhmr_out/aist (GVHMR 원본 결과)가 필요하다 → results/capture/hybrid.md, results/figures/capture_hybrid.png
