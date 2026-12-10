@@ -2317,21 +2317,47 @@
  "kicks": {
   "none": [
    {
-    "video": "test/front_kick/0KcjUUnD7Fg_75-165.0",
+    "video": "test/front_kick/AL09XBAL4i8_143.2-196.5",
     "cls": "front_kick",
-    "frames": 2698,
-    "air_frames": 52,
-    "n_flights": 4,
-    "max_lift_cm": 31.6,
+    "frames": 1595,
+    "air_frames": 144,
+    "n_flights": 14,
+    "max_lift_cm": 169.2,
     "flight_lifts_cm": [
-     13.7,
-     20.8,
-     31.6,
-     9.7
+     166.6,
+     169.2,
+     34.7,
+     23.8,
+     36.7,
+     35.9,
+     25.1,
+     40.1,
+     39.8,
+     35.3,
+     42.2,
+     62.8,
+     122.2,
+     129.7
     ],
     "shift_cm": [
-     -31.60027185075105,
-     19.55925183766698
+     -88.18976475549314,
+     139.65552443700489
+    ]
+   },
+   {
+    "video": "test/front_kick/HbwytHgSwkY_40.9-63.8",
+    "cls": "front_kick",
+    "frames": 687,
+    "air_frames": 15,
+    "n_flights": 2,
+    "max_lift_cm": 71.39999999999999,
+    "flight_lifts_cm": [
+     66.9,
+     71.4
+    ],
+    "shift_cm": [
+     -33.016422207022565,
+     52.26735940357592
     ]
    },
    {
@@ -2348,59 +2374,49 @@
     ]
    },
    {
-    "video": "test/front_kick/_oZ9_3FFnZs_52-77.0",
+    "video": "test/front_kick/ygieODPCCxs_507.5-515.5",
     "cls": "front_kick",
-    "frames": 625,
+    "frames": 240,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -4.364353071275717,
-     3.5646485526030336
+     -3.365425266866362,
+     -0.27733545470999266
     ]
    },
    {
-    "video": "test/front_kick/l8m06qzbQPo_164-190.0",
-    "cls": "front_kick",
-    "frames": 779,
-    "air_frames": 30,
-    "n_flights": 3,
-    "max_lift_cm": 47.599999999999994,
+    "video": "test/roundhouse_kick/FPozpj1QVaA_37.7-43.5",
+    "cls": "roundhouse_kick",
+    "frames": 174,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -5.533472211861956,
+     0.9448352305440721
+    ]
+   },
+   {
+    "video": "test/roundhouse_kick/dGQuQbhrFKo_26.4-44.2",
+    "cls": "roundhouse_kick",
+    "frames": 533,
+    "air_frames": 88,
+    "n_flights": 6,
+    "max_lift_cm": 122.6,
     "flight_lifts_cm": [
-     41.2,
-     44.9,
-     47.6
+     23.0,
+     31.3,
+     16.8,
+     122.6,
+     77.0,
+     94.9
     ],
     "shift_cm": [
-     -12.257214940264117,
-     39.976899629887484
-    ]
-   },
-   {
-    "video": "test/roundhouse_kick/8fIblMEcMec_26-32.0",
-    "cls": "roundhouse_kick",
-    "frames": 150,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -14.39726760927158,
-     -0.4060771134509089
-    ]
-   },
-   {
-    "video": "test/roundhouse_kick/BBSV6f2JNEA_35-59.0",
-    "cls": "roundhouse_kick",
-    "frames": 600,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -23.691640431088203,
-     3.8698310972067995
+     -54.47662218562177,
+     93.80760547691986
     ]
    },
    {
@@ -2412,102 +2428,117 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -5.391767470002939,
-     1.0764213304175207
+     -5.349819485080509,
+     1.1604460281127271
     ]
    },
    {
-    "video": "test/tornado_kick/D3kQzD361uY_62-76.0",
-    "cls": "tornado_kick",
-    "frames": 350,
-    "air_frames": 11,
-    "n_flights": 1,
-    "max_lift_cm": 23.1,
+    "video": "test/roundhouse_kick/fWlibj8awtI_99.2-133.8",
+    "cls": "roundhouse_kick",
+    "frames": 1022,
+    "air_frames": 17,
+    "n_flights": 2,
+    "max_lift_cm": 16.5,
     "flight_lifts_cm": [
-     23.1
+     13.3,
+     16.5
     ],
     "shift_cm": [
-     -22.62629642484496,
-     2.782350459130467
+     -17.774325115885546,
+     7.636590798561271
+    ]
+   },
+   {
+    "video": "test/tornado_kick/2KQ0vEB4oNk_195.1-218.0",
+    "cls": "tornado_kick",
+    "frames": 678,
+    "air_frames": 149,
+    "n_flights": 15,
+    "max_lift_cm": 25.4,
+    "flight_lifts_cm": [
+     6.1,
+     7.9,
+     7.3,
+     6.5,
+     13.9,
+     13.7,
+     25.4,
+     18.6,
+     8.1,
+     18.4,
+     24.0,
+     16.7,
+     19.7,
+     13.2,
+     9.5
+    ],
+    "shift_cm": [
+     -63.112171521400874,
+     0.38919714568641517
     ]
    },
    {
     "video": "test/tornado_kick/RHvPB8NLPsg_8-17.0",
     "cls": "tornado_kick",
     "frames": 270,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "air_frames": 26,
+    "n_flights": 2,
+    "max_lift_cm": 70.39999999999999,
+    "flight_lifts_cm": [
+     16.6,
+     70.4
+    ],
     "shift_cm": [
-     -1.9203628961562358,
-     3.873415542324843
+     -19.53231083037048,
+     37.26959744543981
     ]
    },
    {
-    "video": "test2/front_kick/qSnCZkCyn4A_40-100.0",
+    "video": "train/front_kick/8gKvAQPWbKE_95.7-125.5",
     "cls": "front_kick",
-    "frames": 1800,
-    "air_frames": 8,
-    "n_flights": 1,
-    "max_lift_cm": 15.7,
+    "frames": 893,
+    "air_frames": 72,
+    "n_flights": 5,
+    "max_lift_cm": 18.3,
     "flight_lifts_cm": [
-     15.7
+     18.3,
+     7.0,
+     5.6,
+     -2.2,
+     -5.3
     ],
     "shift_cm": [
-     -55.478173637481056,
-     2.4050025204772174
+     -23.824509658661007,
+     4.553686663674872
     ]
    },
    {
-    "video": "test2/roundhouse_kick/NAzzpTtQE50_120-200.0",
-    "cls": "roundhouse_kick",
-    "frames": 2398,
+    "video": "train/front_kick/BSUPraGS_vo_307-321.8",
+    "cls": "front_kick",
+    "frames": 444,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -18.184695288897267,
-     1.750124896777272
-    ]
-   },
-   {
-    "video": "test2/roundhouse_kick/fxLBRXaq0Vs_3-28.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 62,
-    "n_flights": 9,
-    "max_lift_cm": 13.8,
-    "flight_lifts_cm": [
-     -0.6,
-     7.7,
-     9.1,
-     13.8,
-     13.0,
-     4.6,
-     7.4,
-     10.3,
-     5.0
-    ],
-    "shift_cm": [
-     -42.77421331532497,
-     4.89936397186943
+     -3.7527323083092146,
+     1.1082326037014534
     ]
    },
    {
     "video": "train/front_kick/D01r29wCzwI_265-355.0",
     "cls": "front_kick",
     "frames": 2697,
-    "air_frames": 7,
-    "n_flights": 1,
-    "max_lift_cm": 29.4,
+    "air_frames": 11,
+    "n_flights": 2,
+    "max_lift_cm": 29.299999999999997,
     "flight_lifts_cm": [
-     29.4
+     29.3,
+     9.7
     ],
     "shift_cm": [
-     -31.089042155414013,
-     1.7230100548731642
+     -31.213227645590138,
+     1.8682784049023793
     ]
    },
    {
@@ -2519,36 +2550,44 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.86882418038925,
-     1.1546355029359967
+     -14.969557790559751,
+     1.1529501833531075
     ]
    },
    {
-    "video": "train/front_kick/U3KxTSadA7A_20-69.0",
+    "video": "train/front_kick/J9-rbwBuPas_671.4-751.9",
     "cls": "front_kick",
-    "frames": 1225,
-    "air_frames": 4,
-    "n_flights": 1,
-    "max_lift_cm": 7.8,
+    "frames": 2413,
+    "air_frames": 153,
+    "n_flights": 9,
+    "max_lift_cm": 29.799999999999997,
     "flight_lifts_cm": [
-     7.8
+     29.8,
+     28.9,
+     17.3,
+     25.6,
+     2.8,
+     16.5,
+     13.7,
+     8.6,
+     16.0
     ],
     "shift_cm": [
-     -13.978179398114033,
-     -1.6276002055693128
+     -98.82512030092478,
+     1.1908138245416033
     ]
    },
    {
-    "video": "train/front_kick/aWjz5NgzhTw_39-63.0",
+    "video": "train/front_kick/JqMfO09FZ-A_53.2-70.0",
     "cls": "front_kick",
-    "frames": 720,
+    "frames": 420,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -25.011986801473686,
-     7.925954806818081
+     -8.665937859196793,
+     0.7853647558907717
     ]
    },
    {
@@ -2560,8 +2599,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.866011530258133,
-     -0.8734948273908083
+     -6.200833311626308,
+     -0.257846264986461
     ]
    },
    {
@@ -2573,51 +2612,59 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.157083605889138,
-     5.244746495463404
+     -8.328839415169863,
+     4.981649126219823
     ]
    },
    {
-    "video": "train/front_kick/vFVL81miTgQ_91-107.0",
+    "video": "train/front_kick/rDAIlfTFDqU_11-20.6",
     "cls": "front_kick",
-    "frames": 384,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     2.4954909551287763,
-     3.7153492400373467
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/Bp_QVO7kYtg_100-172.0",
-    "cls": "roundhouse_kick",
-    "frames": 2157,
-    "air_frames": 52,
-    "n_flights": 3,
-    "max_lift_cm": 72.5,
+    "frames": 230,
+    "air_frames": 23,
+    "n_flights": 2,
+    "max_lift_cm": 55.2,
     "flight_lifts_cm": [
-     63.0,
-     33.0,
-     72.5
+     55.2,
+     49.1
     ],
     "shift_cm": [
-     -32.33569750462352,
-     57.308862185417155
+     -32.80805006989662,
+     46.54330703227929
     ]
    },
    {
-    "video": "train/roundhouse_kick/CeLD84vV5S0_79-101.0",
+    "video": "train/roundhouse_kick/8lBPVBXWejA_202.7-217.6",
     "cls": "roundhouse_kick",
-    "frames": 527,
+    "frames": 358,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -6.06779134127724,
-     0.44624427460393523
+     -7.357076787129468,
+     0.918795365774594
+    ]
+   },
+   {
+    "video": "train/roundhouse_kick/BZmIA4Sseco_18.1-39.9",
+    "cls": "roundhouse_kick",
+    "frames": 523,
+    "air_frames": 102,
+    "n_flights": 8,
+    "max_lift_cm": 122.8,
+    "flight_lifts_cm": [
+     105.5,
+     110.2,
+     1.1,
+     7.8,
+     -7.1,
+     99.6,
+     57.5,
+     122.8
+    ],
+    "shift_cm": [
+     -35.05864829088854,
+     112.20166162681129
     ]
    },
    {
@@ -2626,31 +2673,26 @@
     "frames": 1558,
     "air_frames": 9,
     "n_flights": 1,
-    "max_lift_cm": 10.5,
+    "max_lift_cm": 10.299999999999999,
     "flight_lifts_cm": [
-     10.5
+     10.3
     ],
     "shift_cm": [
-     -11.575938318640667,
-     2.5797232220277744
+     -11.20625726508926,
+     2.429830849616521
     ]
    },
    {
-    "video": "train/roundhouse_kick/PrAARwust9M_33-74.0",
+    "video": "train/roundhouse_kick/OX5FS_E6xs0_295-304.9",
     "cls": "roundhouse_kick",
-    "frames": 983,
-    "air_frames": 27,
-    "n_flights": 4,
-    "max_lift_cm": 16.3,
-    "flight_lifts_cm": [
-     12.8,
-     15.6,
-     16.3,
-     12.5
-    ],
+    "frames": 296,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
     "shift_cm": [
-     -48.06887686294476,
-     0.6589098753809974
+     -3.381029756681919,
+     -0.1508570739468862
     ]
    },
    {
@@ -2659,26 +2701,41 @@
     "frames": 2697,
     "air_frames": 5,
     "n_flights": 1,
-    "max_lift_cm": 68.4,
+    "max_lift_cm": 67.10000000000001,
     "flight_lifts_cm": [
-     68.4
+     67.1
     ],
     "shift_cm": [
-     -11.33337758034182,
-     57.21695029013303
+     -10.950881391359225,
+     56.53457289071908
     ]
    },
    {
-    "video": "train/roundhouse_kick/cFXQbE_EHwc_70-130.0",
+    "video": "train/roundhouse_kick/bmTVYlFzEyI_149.6-200.2",
     "cls": "roundhouse_kick",
-    "frames": 1800,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 1518,
+    "air_frames": 188,
+    "n_flights": 14,
+    "max_lift_cm": 256.4,
+    "flight_lifts_cm": [
+     106.1,
+     133.6,
+     82.6,
+     185.5,
+     -0.2,
+     27.6,
+     82.6,
+     106.0,
+     70.3,
+     99.2,
+     11.7,
+     12.5,
+     256.4,
+     253.2
+    ],
     "shift_cm": [
-     -19.450989544662434,
-     2.2869776647241213
+     -88.32187546771321,
+     244.87451402713506
     ]
    },
    {
@@ -2687,39 +2744,29 @@
     "frames": 336,
     "air_frames": 12,
     "n_flights": 1,
-    "max_lift_cm": 189.0,
+    "max_lift_cm": 190.0,
     "flight_lifts_cm": [
-     189.0
+     190.0
     ],
     "shift_cm": [
-     -9.289191631038495,
-     183.3064559754554
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/rERjXT_2xTo_54-79.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -21.95072389646028,
-     0.682423618708039
+     -9.175696370260278,
+     184.36598395081916
     ]
    },
    {
     "video": "train/tornado_kick/RlxAAeqyAmA_38-52.0",
     "cls": "tornado_kick",
     "frames": 420,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "air_frames": 24,
+    "n_flights": 2,
+    "max_lift_cm": 60.9,
+    "flight_lifts_cm": [
+     60.9,
+     58.7
+    ],
     "shift_cm": [
-     -42.02886513414388,
-     0.5388189124180931
+     -54.3477516639312,
+     21.5296306219372
     ]
    },
    {
@@ -2731,40 +2778,25 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -10.819147951307562,
-     0.9763824181580061
+     -10.677411556224348,
+     1.2485555462551257
     ]
    },
    {
     "video": "train/tornado_kick/Y1rmsLtq96Y_186-218.0",
     "cls": "tornado_kick",
     "frames": 959,
-    "air_frames": 28,
+    "air_frames": 27,
     "n_flights": 3,
-    "max_lift_cm": 19.400000000000002,
+    "max_lift_cm": 19.3,
     "flight_lifts_cm": [
-     13.7,
-     12.3,
-     19.4
+     13.1,
+     11.7,
+     19.3
     ],
     "shift_cm": [
-     -10.171809354843209,
-     9.503942721936554
-    ]
-   },
-   {
-    "video": "train/tornado_kick/b0kc_Xu7qQQ_8-47.0",
-    "cls": "tornado_kick",
-    "frames": 975,
-    "air_frames": 7,
-    "n_flights": 1,
-    "max_lift_cm": 18.4,
-    "flight_lifts_cm": [
-     18.4
-    ],
-    "shift_cm": [
-     -43.31979790967687,
-     -0.18365836900531285
+     -10.665165024504919,
+     9.481387415892062
     ]
    },
    {
@@ -2773,17 +2805,49 @@
     "frames": 1050,
     "air_frames": 54,
     "n_flights": 5,
-    "max_lift_cm": 50.3,
+    "max_lift_cm": 53.2,
     "flight_lifts_cm": [
-     36.4,
-     50.3,
-     22.7,
-     19.7,
-     35.0
+     39.4,
+     53.2,
+     24.6,
+     22.5,
+     38.2
     ],
     "shift_cm": [
-     -22.672223972088823,
-     25.2129658371107
+     -26.122006536145427,
+     27.077374830442324
+    ]
+   },
+   {
+    "video": "train/tornado_kick/f-IQXcHxYeo_182.3-220.0",
+    "cls": "tornado_kick",
+    "frames": 943,
+    "air_frames": 195,
+    "n_flights": 18,
+    "max_lift_cm": 63.1,
+    "flight_lifts_cm": [
+     -18.6,
+     -20.1,
+     -16.4,
+     48.2,
+     59.8,
+     24.4,
+     28.5,
+     10.2,
+     -24.5,
+     -15.9,
+     21.3,
+     30.3,
+     63.1,
+     52.3,
+     30.3,
+     46.0,
+     10.3,
+     -2.0
+    ],
+    "shift_cm": [
+     -67.94625160854638,
+     43.40214928912624
     ]
    },
    {
@@ -2792,60 +2856,83 @@
     "frames": 2700,
     "air_frames": 120,
     "n_flights": 13,
-    "max_lift_cm": 26.400000000000002,
+    "max_lift_cm": 26.6,
     "flight_lifts_cm": [
-     25.5,
-     18.8,
-     16.0,
-     15.3,
-     18.8,
+     23.8,
+     18.3,
      16.4,
-     26.2,
+     15.6,
+     18.8,
+     14.9,
      26.4,
-     14.3,
-     16.6,
-     9.3,
+     26.6,
+     14.4,
+     18.1,
+     9.4,
      8.9,
-     11.5
+     12.2
     ],
     "shift_cm": [
-     -40.63116403172238,
-     6.195103356628806
+     -41.718978779182066,
+     7.7075630637570836
     ]
    },
    {
     "video": "train/tornado_kick/oVhVn1Qm9M0_232-322.0",
     "cls": "tornado_kick",
     "frames": 2700,
-    "air_frames": 6,
-    "n_flights": 1,
-    "max_lift_cm": 38.6,
+    "air_frames": 11,
+    "n_flights": 2,
+    "max_lift_cm": 38.3,
     "flight_lifts_cm": [
-     38.6
+     38.3,
+     26.1
     ],
     "shift_cm": [
-     -15.957018450908844,
-     31.240236194413296
+     -15.77861409370751,
+     30.782138908498837
     ]
    }
   ],
   "a": [
    {
-    "video": "test/front_kick/0KcjUUnD7Fg_75-165.0",
+    "video": "test/front_kick/AL09XBAL4i8_143.2-196.5",
     "cls": "front_kick",
-    "frames": 2698,
-    "air_frames": 52,
-    "n_flights": 4,
-    "max_lift_cm": 31.6,
+    "frames": 1595,
+    "air_frames": 101,
+    "n_flights": 10,
+    "max_lift_cm": 166.0,
     "flight_lifts_cm": [
-     13.7,
-     20.8,
-     31.6,
-     9.7
+     166.0,
+     34.5,
+     36.5,
+     36.9,
+     24.9,
+     29.1,
+     37.2,
+     58.0,
+     117.7,
+     128.9
     ],
     "shift_cm": [
-     -31.60027185075105,
-     19.55925183766698
+     -88.18976475549314,
+     139.07589586218424
+    ]
+   },
+   {
+    "video": "test/front_kick/HbwytHgSwkY_40.9-63.8",
+    "cls": "front_kick",
+    "frames": 687,
+    "air_frames": 15,
+    "n_flights": 2,
+    "max_lift_cm": 71.39999999999999,
+    "flight_lifts_cm": [
+     66.9,
+     71.4
+    ],
+    "shift_cm": [
+     -33.016422207022565,
+     52.26735940357592
     ]
    },
    {
@@ -2862,59 +2949,49 @@
     ]
    },
    {
-    "video": "test/front_kick/_oZ9_3FFnZs_52-77.0",
+    "video": "test/front_kick/ygieODPCCxs_507.5-515.5",
     "cls": "front_kick",
-    "frames": 625,
+    "frames": 240,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -4.364353071275717,
-     3.5646485526030336
+     -3.365425266866362,
+     -0.27733545470999266
     ]
    },
    {
-    "video": "test/front_kick/l8m06qzbQPo_164-190.0",
-    "cls": "front_kick",
-    "frames": 779,
-    "air_frames": 23,
-    "n_flights": 3,
-    "max_lift_cm": 48.1,
+    "video": "test/roundhouse_kick/FPozpj1QVaA_37.7-43.5",
+    "cls": "roundhouse_kick",
+    "frames": 174,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -5.533472211861956,
+     0.9448352305440721
+    ]
+   },
+   {
+    "video": "test/roundhouse_kick/dGQuQbhrFKo_26.4-44.2",
+    "cls": "roundhouse_kick",
+    "frames": 533,
+    "air_frames": 87,
+    "n_flights": 6,
+    "max_lift_cm": 122.6,
     "flight_lifts_cm": [
-     42.1,
-     45.0,
-     48.1
+     23.4,
+     31.3,
+     16.8,
+     122.6,
+     76.9,
+     94.9
     ],
     "shift_cm": [
-     -12.257214940264117,
-     40.02201497221143
-    ]
-   },
-   {
-    "video": "test/roundhouse_kick/8fIblMEcMec_26-32.0",
-    "cls": "roundhouse_kick",
-    "frames": 150,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -14.39726760927158,
-     -0.4060771134509089
-    ]
-   },
-   {
-    "video": "test/roundhouse_kick/BBSV6f2JNEA_35-59.0",
-    "cls": "roundhouse_kick",
-    "frames": 600,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -23.691640431088203,
-     3.8698310972067995
+     -54.47662218562177,
+     93.78535895957509
     ]
    },
    {
@@ -2926,84 +3003,101 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -5.391767470002939,
-     1.0764213304175207
+     -5.349819485080509,
+     1.1604460281127271
     ]
    },
    {
-    "video": "test/tornado_kick/D3kQzD361uY_62-76.0",
-    "cls": "tornado_kick",
-    "frames": 350,
-    "air_frames": 9,
-    "n_flights": 1,
-    "max_lift_cm": 20.200000000000003,
+    "video": "test/roundhouse_kick/fWlibj8awtI_99.2-133.8",
+    "cls": "roundhouse_kick",
+    "frames": 1022,
+    "air_frames": 17,
+    "n_flights": 2,
+    "max_lift_cm": 16.5,
     "flight_lifts_cm": [
-     20.2
+     13.3,
+     16.5
     ],
     "shift_cm": [
-     -22.62629642484496,
-     2.782350459130467
+     -17.774325115885546,
+     7.636590798561271
+    ]
+   },
+   {
+    "video": "test/tornado_kick/2KQ0vEB4oNk_195.1-218.0",
+    "cls": "tornado_kick",
+    "frames": 678,
+    "air_frames": 145,
+    "n_flights": 15,
+    "max_lift_cm": 25.3,
+    "flight_lifts_cm": [
+     6.1,
+     7.8,
+     7.2,
+     6.4,
+     13.8,
+     13.7,
+     25.3,
+     18.9,
+     8.0,
+     18.3,
+     23.9,
+     16.6,
+     19.6,
+     11.9,
+     9.4
+    ],
+    "shift_cm": [
+     -63.112171521400874,
+     0.38919714568641517
     ]
    },
    {
     "video": "test/tornado_kick/RHvPB8NLPsg_8-17.0",
     "cls": "tornado_kick",
     "frames": 270,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "air_frames": 26,
+    "n_flights": 2,
+    "max_lift_cm": 70.39999999999999,
+    "flight_lifts_cm": [
+     16.6,
+     70.4
+    ],
     "shift_cm": [
-     -1.9203628961562358,
-     3.873415542324843
+     -19.53231083037048,
+     37.26959744543981
     ]
    },
    {
-    "video": "test2/front_kick/qSnCZkCyn4A_40-100.0",
+    "video": "train/front_kick/8gKvAQPWbKE_95.7-125.5",
     "cls": "front_kick",
-    "frames": 1800,
-    "air_frames": 8,
-    "n_flights": 1,
-    "max_lift_cm": 15.7,
+    "frames": 893,
+    "air_frames": 47,
+    "n_flights": 5,
+    "max_lift_cm": 17.8,
     "flight_lifts_cm": [
-     15.7
+     17.8,
+     9.2,
+     2.3,
+     5.5,
+     -5.4
     ],
     "shift_cm": [
-     -55.478173637481056,
-     2.4050025204772174
+     -23.824509658661007,
+     4.512902640930183
     ]
    },
    {
-    "video": "test2/roundhouse_kick/NAzzpTtQE50_120-200.0",
-    "cls": "roundhouse_kick",
-    "frames": 2398,
+    "video": "train/front_kick/BSUPraGS_vo_307-321.8",
+    "cls": "front_kick",
+    "frames": 444,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -18.184695288897267,
-     1.750124896777272
-    ]
-   },
-   {
-    "video": "test2/roundhouse_kick/fxLBRXaq0Vs_3-28.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 46,
-    "n_flights": 6,
-    "max_lift_cm": 13.3,
-    "flight_lifts_cm": [
-     -0.6,
-     9.0,
-     13.3,
-     12.9,
-     7.3,
-     10.2
-    ],
-    "shift_cm": [
-     -42.77421331532497,
-     4.832829296388419
+     -3.7527323083092146,
+     1.1082326037014534
     ]
    },
    {
@@ -3015,8 +3109,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -31.089042155414013,
-     1.7230100548731642
+     -31.213227645590138,
+     1.8682784049023793
     ]
    },
    {
@@ -3028,34 +3122,43 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.86882418038925,
-     1.1546355029359967
+     -14.969557790559751,
+     1.1529501833531075
     ]
    },
    {
-    "video": "train/front_kick/U3KxTSadA7A_20-69.0",
+    "video": "train/front_kick/J9-rbwBuPas_671.4-751.9",
     "cls": "front_kick",
-    "frames": 1225,
+    "frames": 2413,
+    "air_frames": 95,
+    "n_flights": 8,
+    "max_lift_cm": 34.2,
+    "flight_lifts_cm": [
+     34.2,
+     23.7,
+     21.9,
+     25.5,
+     2.7,
+     33.0,
+     15.0,
+     13.6
+    ],
+    "shift_cm": [
+     -98.82512030092478,
+     -0.4246201390452953
+    ]
+   },
+   {
+    "video": "train/front_kick/JqMfO09FZ-A_53.2-70.0",
+    "cls": "front_kick",
+    "frames": 420,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -13.978179398114033,
-     -1.6276002055693128
-    ]
-   },
-   {
-    "video": "train/front_kick/aWjz5NgzhTw_39-63.0",
-    "cls": "front_kick",
-    "frames": 720,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -25.011986801473686,
-     7.925954806818081
+     -8.665937859196793,
+     0.7853647558907717
     ]
    },
    {
@@ -3067,8 +3170,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.866011530258133,
-     -0.8734948273908083
+     -6.200833311626308,
+     -0.257846264986461
     ]
    },
    {
@@ -3080,51 +3183,59 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.157083605889138,
-     5.244746495463404
+     -8.328839415169863,
+     4.981649126219823
     ]
    },
    {
-    "video": "train/front_kick/vFVL81miTgQ_91-107.0",
+    "video": "train/front_kick/rDAIlfTFDqU_11-20.6",
     "cls": "front_kick",
-    "frames": 384,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     2.4954909551287763,
-     3.7153492400373467
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/Bp_QVO7kYtg_100-172.0",
-    "cls": "roundhouse_kick",
-    "frames": 2157,
-    "air_frames": 46,
-    "n_flights": 3,
-    "max_lift_cm": 72.0,
+    "frames": 230,
+    "air_frames": 19,
+    "n_flights": 2,
+    "max_lift_cm": 53.900000000000006,
     "flight_lifts_cm": [
-     63.0,
-     31.3,
-     72.0
+     53.9,
+     49.2
     ],
     "shift_cm": [
-     -32.33569750462352,
-     56.92882769645553
+     -32.80805006989662,
+     46.40440894679374
     ]
    },
    {
-    "video": "train/roundhouse_kick/CeLD84vV5S0_79-101.0",
+    "video": "train/roundhouse_kick/8lBPVBXWejA_202.7-217.6",
     "cls": "roundhouse_kick",
-    "frames": 527,
+    "frames": 358,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -6.06779134127724,
-     0.44624427460393523
+     -7.357076787129468,
+     0.918795365774594
+    ]
+   },
+   {
+    "video": "train/roundhouse_kick/BZmIA4Sseco_18.1-39.9",
+    "cls": "roundhouse_kick",
+    "frames": 523,
+    "air_frames": 77,
+    "n_flights": 8,
+    "max_lift_cm": 118.9,
+    "flight_lifts_cm": [
+     104.2,
+     108.4,
+     7.3,
+     -6.7,
+     98.2,
+     118.9,
+     117.1,
+     88.4
+    ],
+    "shift_cm": [
+     -36.88590893649308,
+     110.70856278194611
     ]
    },
    {
@@ -3136,25 +3247,21 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -11.575938318640667,
-     2.5797232220277744
+     -11.20625726508926,
+     2.429830849616521
     ]
    },
    {
-    "video": "train/roundhouse_kick/PrAARwust9M_33-74.0",
+    "video": "train/roundhouse_kick/OX5FS_E6xs0_295-304.9",
     "cls": "roundhouse_kick",
-    "frames": 983,
-    "air_frames": 23,
-    "n_flights": 3,
-    "max_lift_cm": 16.3,
-    "flight_lifts_cm": [
-     15.6,
-     16.3,
-     12.5
-    ],
+    "frames": 296,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
     "shift_cm": [
-     -48.06887686294476,
-     0.6501886573477611
+     -3.381029756681919,
+     -0.1508570739468862
     ]
    },
    {
@@ -3163,26 +3270,39 @@
     "frames": 2697,
     "air_frames": 5,
     "n_flights": 1,
-    "max_lift_cm": 68.4,
+    "max_lift_cm": 67.10000000000001,
     "flight_lifts_cm": [
-     68.4
+     67.1
     ],
     "shift_cm": [
-     -11.33337758034182,
-     57.21695029013303
+     -10.950881391359225,
+     56.53457289071908
     ]
    },
    {
-    "video": "train/roundhouse_kick/cFXQbE_EHwc_70-130.0",
+    "video": "train/roundhouse_kick/bmTVYlFzEyI_149.6-200.2",
     "cls": "roundhouse_kick",
-    "frames": 1800,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 1518,
+    "air_frames": 152,
+    "n_flights": 12,
+    "max_lift_cm": 254.6,
+    "flight_lifts_cm": [
+     105.8,
+     132.0,
+     186.8,
+     -1.7,
+     26.2,
+     111.2,
+     68.7,
+     97.6,
+     10.2,
+     11.0,
+     254.6,
+     251.4
+    ],
     "shift_cm": [
-     -19.450989544662434,
-     2.2869776647241213
+     -88.32187546771321,
+     243.06089034353263
     ]
    },
    {
@@ -3191,39 +3311,29 @@
     "frames": 336,
     "air_frames": 9,
     "n_flights": 1,
-    "max_lift_cm": 188.39999999999998,
+    "max_lift_cm": 189.39999999999998,
     "flight_lifts_cm": [
-     188.4
+     189.4
     ],
     "shift_cm": [
-     -9.289191631038495,
-     183.28322708477498
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/rERjXT_2xTo_54-79.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -21.95072389646028,
-     0.682423618708039
+     -9.175696370260278,
+     184.34624263483173
     ]
    },
    {
     "video": "train/tornado_kick/RlxAAeqyAmA_38-52.0",
     "cls": "tornado_kick",
     "frames": 420,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "air_frames": 24,
+    "n_flights": 2,
+    "max_lift_cm": 60.9,
+    "flight_lifts_cm": [
+     60.9,
+     58.7
+    ],
     "shift_cm": [
-     -42.02886513414388,
-     0.5388189124180931
+     -54.3477516639312,
+     21.5296306219372
     ]
    },
    {
@@ -3235,40 +3345,25 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -10.819147951307562,
-     0.9763824181580061
+     -10.677411556224348,
+     1.2485555462551257
     ]
    },
    {
     "video": "train/tornado_kick/Y1rmsLtq96Y_186-218.0",
     "cls": "tornado_kick",
     "frames": 959,
-    "air_frames": 28,
+    "air_frames": 27,
     "n_flights": 3,
-    "max_lift_cm": 19.400000000000002,
+    "max_lift_cm": 19.3,
     "flight_lifts_cm": [
-     13.7,
-     12.3,
-     19.4
+     13.1,
+     11.7,
+     19.3
     ],
     "shift_cm": [
-     -10.171809354843209,
-     9.503942721936554
-    ]
-   },
-   {
-    "video": "train/tornado_kick/b0kc_Xu7qQQ_8-47.0",
-    "cls": "tornado_kick",
-    "frames": 975,
-    "air_frames": 7,
-    "n_flights": 1,
-    "max_lift_cm": 18.4,
-    "flight_lifts_cm": [
-     18.4
-    ],
-    "shift_cm": [
-     -43.31979790967687,
-     -0.18365836900531285
+     -10.665165024504919,
+     9.481387415892062
     ]
    },
    {
@@ -3277,17 +3372,44 @@
     "frames": 1050,
     "air_frames": 54,
     "n_flights": 5,
-    "max_lift_cm": 50.3,
+    "max_lift_cm": 53.2,
     "flight_lifts_cm": [
-     36.4,
-     50.3,
-     22.7,
-     19.7,
-     35.0
+     39.4,
+     53.2,
+     24.6,
+     22.5,
+     38.2
     ],
     "shift_cm": [
-     -22.672223972088823,
-     25.2129658371107
+     -26.122006536145427,
+     27.077374830442324
+    ]
+   },
+   {
+    "video": "train/tornado_kick/f-IQXcHxYeo_182.3-220.0",
+    "cls": "tornado_kick",
+    "frames": 943,
+    "air_frames": 157,
+    "n_flights": 13,
+    "max_lift_cm": 63.2,
+    "flight_lifts_cm": [
+     -18.9,
+     -20.4,
+     -16.7,
+     59.4,
+     9.8,
+     -16.5,
+     19.1,
+     29.9,
+     63.2,
+     51.9,
+     30.0,
+     45.7,
+     10.0
+    ],
+    "shift_cm": [
+     -68.1945288700644,
+     43.009838388697695
     ]
    },
    {
@@ -3296,24 +3418,24 @@
     "frames": 2700,
     "air_frames": 114,
     "n_flights": 12,
-    "max_lift_cm": 26.200000000000003,
+    "max_lift_cm": 26.400000000000002,
     "flight_lifts_cm": [
-     25.5,
-     18.8,
-     16.0,
-     15.3,
-     18.8,
+     23.8,
+     18.3,
      16.4,
-     26.2,
-     14.2,
-     16.6,
-     9.3,
+     15.6,
+     18.8,
+     14.9,
+     26.4,
+     14.3,
+     18.0,
+     9.4,
      8.9,
-     11.5
+     12.2
     ],
     "shift_cm": [
-     -42.005522408422415,
-     6.178050433397253
+     -42.96584184181819,
+     7.694557943811398
     ]
    },
    {
@@ -3322,31 +3444,45 @@
     "frames": 2700,
     "air_frames": 6,
     "n_flights": 1,
-    "max_lift_cm": 38.6,
+    "max_lift_cm": 38.3,
     "flight_lifts_cm": [
-     38.6
+     38.3
     ],
     "shift_cm": [
-     -15.957018450908844,
-     31.240236194413296
+     -15.77861409370751,
+     30.773183548447758
     ]
    }
   ],
   "b": [
    {
-    "video": "test/front_kick/0KcjUUnD7Fg_75-165.0",
+    "video": "test/front_kick/AL09XBAL4i8_143.2-196.5",
     "cls": "front_kick",
-    "frames": 2698,
-    "air_frames": 42,
-    "n_flights": 2,
-    "max_lift_cm": 13.600000000000001,
+    "frames": 1595,
+    "air_frames": 43,
+    "n_flights": 3,
+    "max_lift_cm": 34.2,
     "flight_lifts_cm": [
-     13.6,
-     9.7
+     33.4,
+     24.0,
+     34.2
     ],
     "shift_cm": [
-     -31.60027185075105,
-     5.983467218413363
+     -88.26191964309295,
+     2.2857962069995685
+    ]
+   },
+   {
+    "video": "test/front_kick/HbwytHgSwkY_40.9-63.8",
+    "cls": "front_kick",
+    "frames": 687,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -40.16093892013222,
+     1.2611037656852009
     ]
    },
    {
@@ -3363,55 +3499,46 @@
     ]
    },
    {
-    "video": "test/front_kick/_oZ9_3FFnZs_52-77.0",
+    "video": "test/front_kick/ygieODPCCxs_507.5-515.5",
     "cls": "front_kick",
-    "frames": 625,
+    "frames": 240,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -4.364353071275717,
-     3.5646485526030336
+     -3.365425266866362,
+     -0.27733545470999266
     ]
    },
    {
-    "video": "test/front_kick/l8m06qzbQPo_164-190.0",
-    "cls": "front_kick",
-    "frames": 779,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -12.257214940264117,
-     2.4196210905052418
-    ]
-   },
-   {
-    "video": "test/roundhouse_kick/8fIblMEcMec_26-32.0",
+    "video": "test/roundhouse_kick/FPozpj1QVaA_37.7-43.5",
     "cls": "roundhouse_kick",
-    "frames": 150,
+    "frames": 174,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.39726760927158,
-     -0.4060771134509089
+     -5.533472211861956,
+     0.9448352305440721
     ]
    },
    {
-    "video": "test/roundhouse_kick/BBSV6f2JNEA_35-59.0",
+    "video": "test/roundhouse_kick/dGQuQbhrFKo_26.4-44.2",
     "cls": "roundhouse_kick",
-    "frames": 600,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 533,
+    "air_frames": 67,
+    "n_flights": 3,
+    "max_lift_cm": 122.0,
+    "flight_lifts_cm": [
+     31.1,
+     16.7,
+     122.0
+    ],
     "shift_cm": [
-     -23.691640431088203,
-     3.8698310972067995
+     -54.47662218562177,
+     90.16483390584958
     ]
    },
    {
@@ -3423,100 +3550,114 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -5.391767470002939,
-     1.0764213304175207
+     -5.349819485080509,
+     1.1604460281127271
     ]
    },
    {
-    "video": "test/tornado_kick/D3kQzD361uY_62-76.0",
-    "cls": "tornado_kick",
-    "frames": 350,
-    "air_frames": 11,
-    "n_flights": 1,
-    "max_lift_cm": 23.1,
+    "video": "test/roundhouse_kick/fWlibj8awtI_99.2-133.8",
+    "cls": "roundhouse_kick",
+    "frames": 1022,
+    "air_frames": 17,
+    "n_flights": 2,
+    "max_lift_cm": 16.5,
     "flight_lifts_cm": [
-     23.1
+     13.3,
+     16.5
     ],
     "shift_cm": [
-     -22.62629642484496,
-     2.782350459130467
+     -17.774325115885546,
+     7.636590798561271
+    ]
+   },
+   {
+    "video": "test/tornado_kick/2KQ0vEB4oNk_195.1-218.0",
+    "cls": "tornado_kick",
+    "frames": 678,
+    "air_frames": 144,
+    "n_flights": 14,
+    "max_lift_cm": 25.3,
+    "flight_lifts_cm": [
+     6.1,
+     7.8,
+     7.2,
+     6.4,
+     13.8,
+     13.7,
+     25.3,
+     18.5,
+     8.0,
+     18.3,
+     16.6,
+     19.6,
+     13.1,
+     9.4
+    ],
+    "shift_cm": [
+     -64.26063523653247,
+     0.38919714568641517
     ]
    },
    {
     "video": "test/tornado_kick/RHvPB8NLPsg_8-17.0",
     "cls": "tornado_kick",
     "frames": 270,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -1.9203628961562358,
-     3.873415542324843
-    ]
-   },
-   {
-    "video": "test2/front_kick/qSnCZkCyn4A_40-100.0",
-    "cls": "front_kick",
-    "frames": 1800,
     "air_frames": 8,
     "n_flights": 1,
-    "max_lift_cm": 15.7,
+    "max_lift_cm": 15.5,
     "flight_lifts_cm": [
-     15.7
+     15.5
     ],
     "shift_cm": [
-     -55.478173637481056,
-     2.4050025204772174
+     -56.747004902352884,
+     8.892741905365732
     ]
    },
    {
-    "video": "test2/roundhouse_kick/NAzzpTtQE50_120-200.0",
-    "cls": "roundhouse_kick",
-    "frames": 2398,
+    "video": "train/front_kick/8gKvAQPWbKE_95.7-125.5",
+    "cls": "front_kick",
+    "frames": 893,
+    "air_frames": 72,
+    "n_flights": 5,
+    "max_lift_cm": 18.3,
+    "flight_lifts_cm": [
+     18.3,
+     7.0,
+     5.6,
+     -2.2,
+     -5.3
+    ],
+    "shift_cm": [
+     -23.824509658661007,
+     4.553686663674872
+    ]
+   },
+   {
+    "video": "train/front_kick/BSUPraGS_vo_307-321.8",
+    "cls": "front_kick",
+    "frames": 444,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -18.184695288897267,
-     1.750124896777272
-    ]
-   },
-   {
-    "video": "test2/roundhouse_kick/fxLBRXaq0Vs_3-28.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 62,
-    "n_flights": 9,
-    "max_lift_cm": 13.8,
-    "flight_lifts_cm": [
-     -0.6,
-     7.7,
-     9.1,
-     13.8,
-     13.0,
-     4.6,
-     7.4,
-     10.3,
-     5.0
-    ],
-    "shift_cm": [
-     -42.77421331532497,
-     4.89936397186943
+     -3.7527323083092146,
+     1.1082326037014534
     ]
    },
    {
     "video": "train/front_kick/D01r29wCzwI_265-355.0",
     "cls": "front_kick",
     "frames": 2697,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "air_frames": 4,
+    "n_flights": 1,
+    "max_lift_cm": 9.700000000000001,
+    "flight_lifts_cm": [
+     9.7
+    ],
     "shift_cm": [
-     -31.089042155414013,
-     1.7230100548731642
+     -31.213227645590138,
+     1.8682784049023793
     ]
    },
    {
@@ -3528,36 +3669,42 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.86882418038925,
-     1.1546355029359967
+     -14.969557790559751,
+     1.1529501833531075
     ]
    },
    {
-    "video": "train/front_kick/U3KxTSadA7A_20-69.0",
+    "video": "train/front_kick/J9-rbwBuPas_671.4-751.9",
     "cls": "front_kick",
-    "frames": 1225,
-    "air_frames": 4,
-    "n_flights": 1,
-    "max_lift_cm": 7.8,
+    "frames": 2413,
+    "air_frames": 133,
+    "n_flights": 7,
+    "max_lift_cm": 29.799999999999997,
     "flight_lifts_cm": [
-     7.8
+     29.8,
+     28.8,
+     17.3,
+     2.7,
+     16.5,
+     13.7,
+     8.6
     ],
     "shift_cm": [
-     -13.978179398114033,
-     -1.6276002055693128
+     -98.82512030092478,
+     -0.4246201390452953
     ]
    },
    {
-    "video": "train/front_kick/aWjz5NgzhTw_39-63.0",
+    "video": "train/front_kick/JqMfO09FZ-A_53.2-70.0",
     "cls": "front_kick",
-    "frames": 720,
+    "frames": 420,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -25.011986801473686,
-     7.925954806818081
+     -8.665937859196793,
+     0.7853647558907717
     ]
    },
    {
@@ -3569,8 +3716,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.866011530258133,
-     -0.8734948273908083
+     -6.200833311626308,
+     -0.257846264986461
     ]
    },
    {
@@ -3582,50 +3729,52 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.157083605889138,
-     5.244746495463404
+     -8.328839415169863,
+     4.981649126219823
     ]
    },
    {
-    "video": "train/front_kick/vFVL81miTgQ_91-107.0",
+    "video": "train/front_kick/rDAIlfTFDqU_11-20.6",
     "cls": "front_kick",
-    "frames": 384,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     2.4954909551287763,
-     3.7153492400373467
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/Bp_QVO7kYtg_100-172.0",
-    "cls": "roundhouse_kick",
-    "frames": 2157,
-    "air_frames": 36,
-    "n_flights": 2,
-    "max_lift_cm": 72.5,
+    "frames": 230,
+    "air_frames": 14,
+    "n_flights": 1,
+    "max_lift_cm": 48.9,
     "flight_lifts_cm": [
-     32.9,
-     72.5
+     48.9
     ],
     "shift_cm": [
-     -32.33569750462352,
-     57.22920924911641
+     -32.80805006989662,
+     45.257400705092365
     ]
    },
    {
-    "video": "train/roundhouse_kick/CeLD84vV5S0_79-101.0",
+    "video": "train/roundhouse_kick/8lBPVBXWejA_202.7-217.6",
     "cls": "roundhouse_kick",
-    "frames": 527,
+    "frames": 358,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -6.06779134127724,
-     0.44624427460393523
+     -7.357076787129468,
+     0.918795365774594
+    ]
+   },
+   {
+    "video": "train/roundhouse_kick/BZmIA4Sseco_18.1-39.9",
+    "cls": "roundhouse_kick",
+    "frames": 523,
+    "air_frames": 40,
+    "n_flights": 2,
+    "max_lift_cm": 119.9,
+    "flight_lifts_cm": [
+     6.2,
+     119.9
+    ],
+    "shift_cm": [
+     -35.05864829088854,
+     109.34665837997474
     ]
    },
    {
@@ -3634,31 +3783,26 @@
     "frames": 1558,
     "air_frames": 9,
     "n_flights": 1,
-    "max_lift_cm": 10.5,
+    "max_lift_cm": 10.299999999999999,
     "flight_lifts_cm": [
-     10.5
+     10.3
     ],
     "shift_cm": [
-     -11.575938318640667,
-     2.5797232220277744
+     -11.20625726508926,
+     2.429830849616521
     ]
    },
    {
-    "video": "train/roundhouse_kick/PrAARwust9M_33-74.0",
+    "video": "train/roundhouse_kick/OX5FS_E6xs0_295-304.9",
     "cls": "roundhouse_kick",
-    "frames": 983,
-    "air_frames": 27,
-    "n_flights": 4,
-    "max_lift_cm": 16.3,
-    "flight_lifts_cm": [
-     12.8,
-     15.6,
-     16.3,
-     12.5
-    ],
+    "frames": 296,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
     "shift_cm": [
-     -48.06887686294476,
-     0.6589098753809974
+     -3.381029756681919,
+     -0.1508570739468862
     ]
    },
    {
@@ -3670,21 +3814,26 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -11.33337758034182,
-     -0.24352058065770787
+     -10.950881391359225,
+     0.15570746576136774
     ]
    },
    {
-    "video": "train/roundhouse_kick/cFXQbE_EHwc_70-130.0",
+    "video": "train/roundhouse_kick/bmTVYlFzEyI_149.6-200.2",
     "cls": "roundhouse_kick",
-    "frames": 1800,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 1518,
+    "air_frames": 86,
+    "n_flights": 4,
+    "max_lift_cm": 177.8,
+    "flight_lifts_cm": [
+     177.8,
+     98.5,
+     4.5,
+     5.2
+    ],
     "shift_cm": [
-     -19.450989544662434,
-     2.2869776647241213
+     -91.77919589894205,
+     147.46045147937946
     ]
    },
    {
@@ -3696,21 +3845,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -9.289191631038495,
-     2.746202676308085
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/rERjXT_2xTo_54-79.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -21.95072389646028,
-     0.682423618708039
+     -9.175696370260278,
+     2.9044881211840234
     ]
    },
    {
@@ -3722,8 +3858,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -42.02886513414388,
-     0.5388189124180931
+     -73.0936636536779,
+     0.7025549468659631
     ]
    },
    {
@@ -3735,56 +3871,57 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -10.819147951307562,
-     0.9763824181580061
+     -10.677411556224348,
+     1.2485555462551257
     ]
    },
    {
     "video": "train/tornado_kick/Y1rmsLtq96Y_186-218.0",
     "cls": "tornado_kick",
     "frames": 959,
-    "air_frames": 28,
+    "air_frames": 27,
     "n_flights": 3,
-    "max_lift_cm": 19.400000000000002,
+    "max_lift_cm": 19.3,
     "flight_lifts_cm": [
-     13.7,
-     12.3,
-     19.4
+     13.1,
+     11.7,
+     19.3
     ],
     "shift_cm": [
-     -10.171809354843209,
-     9.503942721936554
-    ]
-   },
-   {
-    "video": "train/tornado_kick/b0kc_Xu7qQQ_8-47.0",
-    "cls": "tornado_kick",
-    "frames": 975,
-    "air_frames": 7,
-    "n_flights": 1,
-    "max_lift_cm": 18.4,
-    "flight_lifts_cm": [
-     18.4
-    ],
-    "shift_cm": [
-     -43.31979790967687,
-     -0.18365836900531285
+     -10.665165024504919,
+     9.481387415892062
     ]
    },
    {
     "video": "train/tornado_kick/dJcLrZRc1Bc_115-150.0",
     "cls": "tornado_kick",
     "frames": 1050,
-    "air_frames": 25,
-    "n_flights": 2,
-    "max_lift_cm": 34.300000000000004,
+    "air_frames": 12,
+    "n_flights": 1,
+    "max_lift_cm": 22.1,
     "flight_lifts_cm": [
-     19.2,
-     34.3
+     22.1
     ],
     "shift_cm": [
-     -35.03720611317871,
-     23.87852891332951
+     -71.83431102099274,
+     7.778872173255125
+    ]
+   },
+   {
+    "video": "train/tornado_kick/f-IQXcHxYeo_182.3-220.0",
+    "cls": "tornado_kick",
+    "frames": 943,
+    "air_frames": 72,
+    "n_flights": 3,
+    "max_lift_cm": 46.400000000000006,
+    "flight_lifts_cm": [
+     46.4,
+     10.6,
+     -1.8
+    ],
+    "shift_cm": [
+     -56.92735168546954,
+     12.844493210387608
     ]
    },
    {
@@ -3793,21 +3930,21 @@
     "frames": 2700,
     "air_frames": 98,
     "n_flights": 9,
-    "max_lift_cm": 25.5,
+    "max_lift_cm": 23.799999999999997,
     "flight_lifts_cm": [
-     25.5,
-     18.7,
-     18.7,
-     16.4,
-     14.2,
-     16.6,
-     9.2,
+     23.8,
+     18.3,
+     18.8,
+     14.9,
+     14.3,
+     18.0,
+     9.3,
      8.8,
-     11.5
+     12.2
     ],
     "shift_cm": [
-     -42.005522408422415,
-     6.14221505324648
+     -42.96584184181819,
+     7.664116088185824
     ]
    },
    {
@@ -3819,26 +3956,46 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -15.957018450908844,
-     3.6087518836174226
+     -15.77861409370751,
+     3.5574603859225506
     ]
    }
   ],
   "c": [
    {
-    "video": "test/front_kick/0KcjUUnD7Fg_75-165.0",
+    "video": "test/front_kick/AL09XBAL4i8_143.2-196.5",
     "cls": "front_kick",
-    "frames": 2698,
-    "air_frames": 33,
-    "n_flights": 2,
-    "max_lift_cm": 20.8,
+    "frames": 1595,
+    "air_frames": 91,
+    "n_flights": 6,
+    "max_lift_cm": 165.6,
     "flight_lifts_cm": [
-     13.6,
-     20.8
+     165.6,
+     24.8,
+     35.0,
+     41.8,
+     62.2,
+     128.6
     ],
     "shift_cm": [
-     -31.60027185075105,
-     5.969240794896957
+     -88.18976475549314,
+     138.615461343697
+    ]
+   },
+   {
+    "video": "test/front_kick/HbwytHgSwkY_40.9-63.8",
+    "cls": "front_kick",
+    "frames": 687,
+    "air_frames": 15,
+    "n_flights": 2,
+    "max_lift_cm": 71.39999999999999,
+    "flight_lifts_cm": [
+     66.9,
+     71.4
+    ],
+    "shift_cm": [
+     -33.016422207022565,
+     52.26735940357592
     ]
    },
    {
@@ -3855,55 +4012,46 @@
     ]
    },
    {
-    "video": "test/front_kick/_oZ9_3FFnZs_52-77.0",
+    "video": "test/front_kick/ygieODPCCxs_507.5-515.5",
     "cls": "front_kick",
-    "frames": 625,
+    "frames": 240,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -4.364353071275717,
-     3.5646485526030336
+     -3.365425266866362,
+     -0.27733545470999266
     ]
    },
    {
-    "video": "test/front_kick/l8m06qzbQPo_164-190.0",
-    "cls": "front_kick",
-    "frames": 779,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -12.257214940264117,
-     2.4196210905052418
-    ]
-   },
-   {
-    "video": "test/roundhouse_kick/8fIblMEcMec_26-32.0",
+    "video": "test/roundhouse_kick/FPozpj1QVaA_37.7-43.5",
     "cls": "roundhouse_kick",
-    "frames": 150,
+    "frames": 174,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.39726760927158,
-     -0.4060771134509089
+     -5.533472211861956,
+     0.9448352305440721
     ]
    },
    {
-    "video": "test/roundhouse_kick/BBSV6f2JNEA_35-59.0",
+    "video": "test/roundhouse_kick/dGQuQbhrFKo_26.4-44.2",
     "cls": "roundhouse_kick",
-    "frames": 600,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 533,
+    "air_frames": 67,
+    "n_flights": 3,
+    "max_lift_cm": 122.0,
+    "flight_lifts_cm": [
+     31.1,
+     122.0,
+     76.5
+    ],
     "shift_cm": [
-     -23.691640431088203,
-     3.8698310972067995
+     -54.47662218562177,
+     90.16483390584958
     ]
    },
    {
@@ -3915,79 +4063,91 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -5.391767470002939,
-     1.0764213304175207
+     -5.349819485080509,
+     1.1604460281127271
     ]
    },
    {
-    "video": "test/tornado_kick/D3kQzD361uY_62-76.0",
+    "video": "test/roundhouse_kick/fWlibj8awtI_99.2-133.8",
+    "cls": "roundhouse_kick",
+    "frames": 1022,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -17.774325115885546,
+     0.8047988479315871
+    ]
+   },
+   {
+    "video": "test/tornado_kick/2KQ0vEB4oNk_195.1-218.0",
     "cls": "tornado_kick",
-    "frames": 350,
-    "air_frames": 11,
-    "n_flights": 1,
-    "max_lift_cm": 23.1,
+    "frames": 678,
+    "air_frames": 149,
+    "n_flights": 15,
+    "max_lift_cm": 25.4,
     "flight_lifts_cm": [
-     23.1
+     6.1,
+     7.9,
+     7.3,
+     6.5,
+     13.9,
+     13.7,
+     25.4,
+     18.6,
+     8.1,
+     18.4,
+     24.0,
+     16.7,
+     19.7,
+     13.2,
+     9.5
     ],
     "shift_cm": [
-     -22.62629642484496,
-     2.782350459130467
+     -63.112171521400874,
+     0.38919714568641517
     ]
    },
    {
     "video": "test/tornado_kick/RHvPB8NLPsg_8-17.0",
     "cls": "tornado_kick",
     "frames": 270,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -1.9203628961562358,
-     3.873415542324843
-    ]
-   },
-   {
-    "video": "test2/front_kick/qSnCZkCyn4A_40-100.0",
-    "cls": "front_kick",
-    "frames": 1800,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -55.478173637481056,
-     2.4050025204772174
-    ]
-   },
-   {
-    "video": "test2/roundhouse_kick/NAzzpTtQE50_120-200.0",
-    "cls": "roundhouse_kick",
-    "frames": 2398,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -18.184695288897267,
-     1.750124896777272
-    ]
-   },
-   {
-    "video": "test2/roundhouse_kick/fxLBRXaq0Vs_3-28.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 31,
-    "n_flights": 3,
-    "max_lift_cm": 12.9,
+    "air_frames": 18,
+    "n_flights": 1,
+    "max_lift_cm": 69.89999999999999,
     "flight_lifts_cm": [
-     12.9,
-     7.3,
-     10.2
+     69.9
     ],
     "shift_cm": [
-     -42.77421331532497,
-     4.764537811174652
+     -19.53231083037048,
+     36.71837994402387
+    ]
+   },
+   {
+    "video": "train/front_kick/8gKvAQPWbKE_95.7-125.5",
+    "cls": "front_kick",
+    "frames": 893,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -23.824509658661007,
+     1.0276349493250736
+    ]
+   },
+   {
+    "video": "train/front_kick/BSUPraGS_vo_307-321.8",
+    "cls": "front_kick",
+    "frames": 444,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -3.7527323083092146,
+     1.1082326037014534
     ]
    },
    {
@@ -3999,8 +4159,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -31.089042155414013,
-     1.7230100548731642
+     -31.213227645590138,
+     1.8682784049023793
     ]
    },
    {
@@ -4012,34 +4172,39 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.86882418038925,
-     1.1546355029359967
+     -14.969557790559751,
+     1.1529501833531075
     ]
    },
    {
-    "video": "train/front_kick/U3KxTSadA7A_20-69.0",
+    "video": "train/front_kick/J9-rbwBuPas_671.4-751.9",
     "cls": "front_kick",
-    "frames": 1225,
+    "frames": 2413,
+    "air_frames": 91,
+    "n_flights": 4,
+    "max_lift_cm": 17.2,
+    "flight_lifts_cm": [
+     17.2,
+     2.7,
+     16.4,
+     13.6
+    ],
+    "shift_cm": [
+     -98.82512030092478,
+     -0.4246201390452953
+    ]
+   },
+   {
+    "video": "train/front_kick/JqMfO09FZ-A_53.2-70.0",
+    "cls": "front_kick",
+    "frames": 420,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -13.978179398114033,
-     -1.6276002055693128
-    ]
-   },
-   {
-    "video": "train/front_kick/aWjz5NgzhTw_39-63.0",
-    "cls": "front_kick",
-    "frames": 720,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -25.011986801473686,
-     7.925954806818081
+     -8.665937859196793,
+     0.7853647558907717
     ]
    },
    {
@@ -4051,8 +4216,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.866011530258133,
-     -0.8734948273908083
+     -6.200833311626308,
+     -0.257846264986461
     ]
    },
    {
@@ -4064,47 +4229,50 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.157083605889138,
-     5.244746495463404
+     -8.328839415169863,
+     4.981649126219823
     ]
    },
    {
-    "video": "train/front_kick/vFVL81miTgQ_91-107.0",
+    "video": "train/front_kick/rDAIlfTFDqU_11-20.6",
     "cls": "front_kick",
-    "frames": 384,
+    "frames": 230,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     2.4954909551287763,
-     3.7153492400373467
+     -32.80805006989662,
+     1.286864487055872
     ]
    },
    {
-    "video": "train/roundhouse_kick/Bp_QVO7kYtg_100-172.0",
+    "video": "train/roundhouse_kick/8lBPVBXWejA_202.7-217.6",
     "cls": "roundhouse_kick",
-    "frames": 2157,
+    "frames": 358,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -32.33569750462352,
-     -1.8055293144942253
+     -7.357076787129468,
+     0.918795365774594
     ]
    },
    {
-    "video": "train/roundhouse_kick/CeLD84vV5S0_79-101.0",
+    "video": "train/roundhouse_kick/BZmIA4Sseco_18.1-39.9",
     "cls": "roundhouse_kick",
-    "frames": 527,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 523,
+    "air_frames": 21,
+    "n_flights": 2,
+    "max_lift_cm": -0.7000000000000001,
+    "flight_lifts_cm": [
+     -0.7,
+     -15.3
+    ],
     "shift_cm": [
-     -6.06779134127724,
-     0.44624427460393523
+     -39.860709506093514,
+     5.94690548711132
     ]
    },
    {
@@ -4116,24 +4284,21 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -11.575938318640667,
-     2.5797232220277744
+     -11.20625726508926,
+     2.429830849616521
     ]
    },
    {
-    "video": "train/roundhouse_kick/PrAARwust9M_33-74.0",
+    "video": "train/roundhouse_kick/OX5FS_E6xs0_295-304.9",
     "cls": "roundhouse_kick",
-    "frames": 983,
-    "air_frames": 18,
-    "n_flights": 2,
-    "max_lift_cm": 15.6,
-    "flight_lifts_cm": [
-     15.6,
-     12.5
-    ],
+    "frames": 296,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
     "shift_cm": [
-     -48.06887686294476,
-     0.6331114202703159
+     -3.381029756681919,
+     -0.1508570739468862
     ]
    },
    {
@@ -4145,21 +4310,27 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -11.33337758034182,
-     -0.24352058065770787
+     -10.950881391359225,
+     0.15570746576136774
     ]
    },
    {
-    "video": "train/roundhouse_kick/cFXQbE_EHwc_70-130.0",
+    "video": "train/roundhouse_kick/bmTVYlFzEyI_149.6-200.2",
     "cls": "roundhouse_kick",
-    "frames": 1800,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 1518,
+    "air_frames": 106,
+    "n_flights": 5,
+    "max_lift_cm": 179.9,
+    "flight_lifts_cm": [
+     179.9,
+     -5.3,
+     22.5,
+     100.6,
+     65.0
+    ],
     "shift_cm": [
-     -19.450989544662434,
-     2.2869776647241213
+     -88.32187546771321,
+     149.56135434698626
     ]
    },
    {
@@ -4171,34 +4342,23 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -9.289191631038495,
-     2.746202676308085
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/rERjXT_2xTo_54-79.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -21.95072389646028,
-     0.682423618708039
+     -9.175696370260278,
+     2.9044881211840234
     ]
    },
    {
     "video": "train/tornado_kick/RlxAAeqyAmA_38-52.0",
     "cls": "tornado_kick",
     "frames": 420,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "air_frames": 15,
+    "n_flights": 1,
+    "max_lift_cm": 60.9,
+    "flight_lifts_cm": [
+     60.9
+    ],
     "shift_cm": [
-     -42.02886513414388,
-     0.5388189124180931
+     -54.3477516639312,
+     21.508657796839124
     ]
    },
    {
@@ -4210,40 +4370,25 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -10.819147951307562,
-     0.9763824181580061
+     -10.677411556224348,
+     1.2485555462551257
     ]
    },
    {
     "video": "train/tornado_kick/Y1rmsLtq96Y_186-218.0",
     "cls": "tornado_kick",
     "frames": 959,
-    "air_frames": 28,
+    "air_frames": 27,
     "n_flights": 3,
-    "max_lift_cm": 19.400000000000002,
+    "max_lift_cm": 19.3,
     "flight_lifts_cm": [
-     13.7,
-     12.3,
-     19.4
+     13.1,
+     11.7,
+     19.3
     ],
     "shift_cm": [
-     -10.171809354843209,
-     9.503942721936554
-    ]
-   },
-   {
-    "video": "train/tornado_kick/b0kc_Xu7qQQ_8-47.0",
-    "cls": "tornado_kick",
-    "frames": 975,
-    "air_frames": 7,
-    "n_flights": 1,
-    "max_lift_cm": 18.4,
-    "flight_lifts_cm": [
-     18.4
-    ],
-    "shift_cm": [
-     -43.31979790967687,
-     -0.18365836900531285
+     -10.665165024504919,
+     9.481387415892062
     ]
    },
    {
@@ -4252,16 +4397,38 @@
     "frames": 1050,
     "air_frames": 50,
     "n_flights": 4,
-    "max_lift_cm": 50.3,
+    "max_lift_cm": 53.1,
     "flight_lifts_cm": [
-     36.4,
-     50.3,
-     19.6,
-     34.9
+     39.4,
+     53.1,
+     22.5,
+     38.2
     ],
     "shift_cm": [
-     -22.672223972088823,
-     25.175681083479162
+     -26.122006536145427,
+     27.045204318935223
+    ]
+   },
+   {
+    "video": "train/tornado_kick/f-IQXcHxYeo_182.3-220.0",
+    "cls": "tornado_kick",
+    "frames": 943,
+    "air_frames": 129,
+    "n_flights": 8,
+    "max_lift_cm": 44.2,
+    "flight_lifts_cm": [
+     -20.2,
+     -21.7,
+     -18.0,
+     8.4,
+     -17.5,
+     19.5,
+     44.2,
+     8.6
+    ],
+    "shift_cm": [
+     -69.49219535585314,
+     10.65654791947237
     ]
    },
    {
@@ -4270,22 +4437,22 @@
     "frames": 2700,
     "air_frames": 100,
     "n_flights": 10,
-    "max_lift_cm": 26.3,
+    "max_lift_cm": 26.6,
     "flight_lifts_cm": [
+     18.3,
      18.7,
-     18.7,
-     16.4,
-     26.2,
-     26.3,
-     14.2,
-     16.6,
-     9.2,
+     14.9,
+     26.4,
+     26.6,
+     14.3,
+     18.0,
+     9.3,
      8.8,
-     11.5
+     12.2
     ],
     "shift_cm": [
-     -40.63116403172238,
-     6.069377358252814
+     -41.718978779182066,
+     7.656169896897236
     ]
    },
    {
@@ -4294,31 +4461,43 @@
     "frames": 2700,
     "air_frames": 6,
     "n_flights": 1,
-    "max_lift_cm": 38.6,
+    "max_lift_cm": 38.3,
     "flight_lifts_cm": [
-     38.6
+     38.3
     ],
     "shift_cm": [
-     -15.957018450908844,
-     31.240236194413296
+     -15.77861409370751,
+     30.773183548447758
     ]
    }
   ],
   "ab": [
    {
-    "video": "test/front_kick/0KcjUUnD7Fg_75-165.0",
+    "video": "test/front_kick/AL09XBAL4i8_143.2-196.5",
     "cls": "front_kick",
-    "frames": 2698,
-    "air_frames": 42,
-    "n_flights": 2,
-    "max_lift_cm": 13.600000000000001,
+    "frames": 1595,
+    "air_frames": 14,
+    "n_flights": 1,
+    "max_lift_cm": 23.7,
     "flight_lifts_cm": [
-     13.6,
-     9.7
+     23.7
     ],
     "shift_cm": [
-     -31.60027185075105,
-     5.983467218413363
+     -88.26191964309295,
+     2.2857962069995685
+    ]
+   },
+   {
+    "video": "test/front_kick/HbwytHgSwkY_40.9-63.8",
+    "cls": "front_kick",
+    "frames": 687,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -40.16093892013222,
+     1.2611037656852009
     ]
    },
    {
@@ -4335,55 +4514,46 @@
     ]
    },
    {
-    "video": "test/front_kick/_oZ9_3FFnZs_52-77.0",
+    "video": "test/front_kick/ygieODPCCxs_507.5-515.5",
     "cls": "front_kick",
-    "frames": 625,
+    "frames": 240,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -4.364353071275717,
-     3.5646485526030336
+     -3.365425266866362,
+     -0.27733545470999266
     ]
    },
    {
-    "video": "test/front_kick/l8m06qzbQPo_164-190.0",
-    "cls": "front_kick",
-    "frames": 779,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -12.257214940264117,
-     2.4196210905052418
-    ]
-   },
-   {
-    "video": "test/roundhouse_kick/8fIblMEcMec_26-32.0",
+    "video": "test/roundhouse_kick/FPozpj1QVaA_37.7-43.5",
     "cls": "roundhouse_kick",
-    "frames": 150,
+    "frames": 174,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.39726760927158,
-     -0.4060771134509089
+     -5.533472211861956,
+     0.9448352305440721
     ]
    },
    {
-    "video": "test/roundhouse_kick/BBSV6f2JNEA_35-59.0",
+    "video": "test/roundhouse_kick/dGQuQbhrFKo_26.4-44.2",
     "cls": "roundhouse_kick",
-    "frames": 600,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 533,
+    "air_frames": 67,
+    "n_flights": 3,
+    "max_lift_cm": 122.0,
+    "flight_lifts_cm": [
+     31.1,
+     16.7,
+     122.0
+    ],
     "shift_cm": [
-     -23.691640431088203,
-     3.8698310972067995
+     -54.47662218562177,
+     90.16483390584958
     ]
    },
    {
@@ -4395,84 +4565,98 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -5.391767470002939,
-     1.0764213304175207
+     -5.349819485080509,
+     1.1604460281127271
     ]
    },
    {
-    "video": "test/tornado_kick/D3kQzD361uY_62-76.0",
-    "cls": "tornado_kick",
-    "frames": 350,
-    "air_frames": 9,
-    "n_flights": 1,
-    "max_lift_cm": 20.200000000000003,
+    "video": "test/roundhouse_kick/fWlibj8awtI_99.2-133.8",
+    "cls": "roundhouse_kick",
+    "frames": 1022,
+    "air_frames": 17,
+    "n_flights": 2,
+    "max_lift_cm": 16.5,
     "flight_lifts_cm": [
-     20.2
+     13.3,
+     16.5
     ],
     "shift_cm": [
-     -22.62629642484496,
-     2.782350459130467
+     -17.774325115885546,
+     7.636590798561271
+    ]
+   },
+   {
+    "video": "test/tornado_kick/2KQ0vEB4oNk_195.1-218.0",
+    "cls": "tornado_kick",
+    "frames": 678,
+    "air_frames": 140,
+    "n_flights": 14,
+    "max_lift_cm": 25.3,
+    "flight_lifts_cm": [
+     6.0,
+     7.8,
+     7.2,
+     6.4,
+     13.8,
+     13.6,
+     25.3,
+     18.8,
+     8.0,
+     18.3,
+     16.6,
+     19.5,
+     11.9,
+     9.4
+    ],
+    "shift_cm": [
+     -64.26063523653247,
+     0.38919714568641517
     ]
    },
    {
     "video": "test/tornado_kick/RHvPB8NLPsg_8-17.0",
     "cls": "tornado_kick",
     "frames": 270,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -1.9203628961562358,
-     3.873415542324843
-    ]
-   },
-   {
-    "video": "test2/front_kick/qSnCZkCyn4A_40-100.0",
-    "cls": "front_kick",
-    "frames": 1800,
     "air_frames": 8,
     "n_flights": 1,
-    "max_lift_cm": 15.7,
+    "max_lift_cm": 15.5,
     "flight_lifts_cm": [
-     15.7
+     15.5
     ],
     "shift_cm": [
-     -55.478173637481056,
-     2.4050025204772174
+     -56.747004902352884,
+     8.892741905365732
     ]
    },
    {
-    "video": "test2/roundhouse_kick/NAzzpTtQE50_120-200.0",
-    "cls": "roundhouse_kick",
-    "frames": 2398,
+    "video": "train/front_kick/8gKvAQPWbKE_95.7-125.5",
+    "cls": "front_kick",
+    "frames": 893,
+    "air_frames": 41,
+    "n_flights": 4,
+    "max_lift_cm": 9.1,
+    "flight_lifts_cm": [
+     9.1,
+     2.2,
+     5.4,
+     -5.5
+    ],
+    "shift_cm": [
+     -23.824509658661007,
+     1.0276349493250736
+    ]
+   },
+   {
+    "video": "train/front_kick/BSUPraGS_vo_307-321.8",
+    "cls": "front_kick",
+    "frames": 444,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -18.184695288897267,
-     1.750124896777272
-    ]
-   },
-   {
-    "video": "test2/roundhouse_kick/fxLBRXaq0Vs_3-28.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 46,
-    "n_flights": 6,
-    "max_lift_cm": 13.3,
-    "flight_lifts_cm": [
-     -0.6,
-     9.0,
-     13.3,
-     12.9,
-     7.3,
-     10.2
-    ],
-    "shift_cm": [
-     -42.77421331532497,
-     4.832829296388419
+     -3.7527323083092146,
+     1.1082326037014534
     ]
    },
    {
@@ -4484,8 +4668,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -31.089042155414013,
-     1.7230100548731642
+     -31.213227645590138,
+     1.8682784049023793
     ]
    },
    {
@@ -4497,34 +4681,39 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.86882418038925,
-     1.1546355029359967
+     -14.969557790559751,
+     1.1529501833531075
     ]
    },
    {
-    "video": "train/front_kick/U3KxTSadA7A_20-69.0",
+    "video": "train/front_kick/J9-rbwBuPas_671.4-751.9",
     "cls": "front_kick",
-    "frames": 1225,
+    "frames": 2413,
+    "air_frames": 65,
+    "n_flights": 4,
+    "max_lift_cm": 33.0,
+    "flight_lifts_cm": [
+     2.6,
+     33.0,
+     14.9,
+     13.6
+    ],
+    "shift_cm": [
+     -98.82512030092478,
+     -0.4246201390452953
+    ]
+   },
+   {
+    "video": "train/front_kick/JqMfO09FZ-A_53.2-70.0",
+    "cls": "front_kick",
+    "frames": 420,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -13.978179398114033,
-     -1.6276002055693128
-    ]
-   },
-   {
-    "video": "train/front_kick/aWjz5NgzhTw_39-63.0",
-    "cls": "front_kick",
-    "frames": 720,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -25.011986801473686,
-     7.925954806818081
+     -8.665937859196793,
+     0.7853647558907717
     ]
    },
    {
@@ -4536,8 +4725,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.866011530258133,
-     -0.8734948273908083
+     -6.200833311626308,
+     -0.257846264986461
     ]
    },
    {
@@ -4549,49 +4738,49 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.157083605889138,
-     5.244746495463404
+     -8.328839415169863,
+     4.981649126219823
     ]
    },
    {
-    "video": "train/front_kick/vFVL81miTgQ_91-107.0",
+    "video": "train/front_kick/rDAIlfTFDqU_11-20.6",
     "cls": "front_kick",
-    "frames": 384,
+    "frames": 230,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     2.4954909551287763,
-     3.7153492400373467
+     -32.80805006989662,
+     1.286864487055872
     ]
    },
    {
-    "video": "train/roundhouse_kick/Bp_QVO7kYtg_100-172.0",
+    "video": "train/roundhouse_kick/8lBPVBXWejA_202.7-217.6",
     "cls": "roundhouse_kick",
-    "frames": 2157,
-    "air_frames": 21,
+    "frames": 358,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -7.357076787129468,
+     0.918795365774594
+    ]
+   },
+   {
+    "video": "train/roundhouse_kick/BZmIA4Sseco_18.1-39.9",
+    "cls": "roundhouse_kick",
+    "frames": 523,
+    "air_frames": 6,
     "n_flights": 1,
-    "max_lift_cm": 72.0,
+    "max_lift_cm": 2.0,
     "flight_lifts_cm": [
-     72.0
+     2.0
     ],
     "shift_cm": [
-     -32.33569750462352,
-     56.83928683531816
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/CeLD84vV5S0_79-101.0",
-    "cls": "roundhouse_kick",
-    "frames": 527,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -6.06779134127724,
-     0.44624427460393523
+     -36.88590893649308,
+     5.94690548711132
     ]
    },
    {
@@ -4603,25 +4792,21 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -11.575938318640667,
-     2.5797232220277744
+     -11.20625726508926,
+     2.429830849616521
     ]
    },
    {
-    "video": "train/roundhouse_kick/PrAARwust9M_33-74.0",
+    "video": "train/roundhouse_kick/OX5FS_E6xs0_295-304.9",
     "cls": "roundhouse_kick",
-    "frames": 983,
-    "air_frames": 23,
-    "n_flights": 3,
-    "max_lift_cm": 16.3,
-    "flight_lifts_cm": [
-     15.6,
-     16.3,
-     12.5
-    ],
+    "frames": 296,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
     "shift_cm": [
-     -48.06887686294476,
-     0.6501886573477611
+     -3.381029756681919,
+     -0.1508570739468862
     ]
    },
    {
@@ -4633,21 +4818,26 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -11.33337758034182,
-     -0.24352058065770787
+     -10.950881391359225,
+     0.15570746576136774
     ]
    },
    {
-    "video": "train/roundhouse_kick/cFXQbE_EHwc_70-130.0",
+    "video": "train/roundhouse_kick/bmTVYlFzEyI_149.6-200.2",
     "cls": "roundhouse_kick",
-    "frames": 1800,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
+    "frames": 1518,
+    "air_frames": 61,
+    "n_flights": 4,
+    "max_lift_cm": 104.2,
+    "flight_lifts_cm": [
+     104.2,
+     61.8,
+     3.3,
+     4.1
+    ],
     "shift_cm": [
-     -19.450989544662434,
-     2.2869776647241213
+     -91.77919589894205,
+     50.79630035303349
     ]
    },
    {
@@ -4659,21 +4849,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -9.289191631038495,
-     2.746202676308085
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/rERjXT_2xTo_54-79.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -21.95072389646028,
-     0.682423618708039
+     -9.175696370260278,
+     2.9044881211840234
     ]
    },
    {
@@ -4685,8 +4862,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -42.02886513414388,
-     0.5388189124180931
+     -73.0936636536779,
+     0.7025549468659631
     ]
    },
    {
@@ -4698,56 +4875,56 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -10.819147951307562,
-     0.9763824181580061
+     -10.677411556224348,
+     1.2485555462551257
     ]
    },
    {
     "video": "train/tornado_kick/Y1rmsLtq96Y_186-218.0",
     "cls": "tornado_kick",
     "frames": 959,
-    "air_frames": 28,
+    "air_frames": 27,
     "n_flights": 3,
-    "max_lift_cm": 19.400000000000002,
+    "max_lift_cm": 19.3,
     "flight_lifts_cm": [
-     13.7,
-     12.3,
-     19.4
+     13.1,
+     11.7,
+     19.3
     ],
     "shift_cm": [
-     -10.171809354843209,
-     9.503942721936554
-    ]
-   },
-   {
-    "video": "train/tornado_kick/b0kc_Xu7qQQ_8-47.0",
-    "cls": "tornado_kick",
-    "frames": 975,
-    "air_frames": 7,
-    "n_flights": 1,
-    "max_lift_cm": 18.4,
-    "flight_lifts_cm": [
-     18.4
-    ],
-    "shift_cm": [
-     -43.31979790967687,
-     -0.18365836900531285
+     -10.665165024504919,
+     9.481387415892062
     ]
    },
    {
     "video": "train/tornado_kick/dJcLrZRc1Bc_115-150.0",
     "cls": "tornado_kick",
     "frames": 1050,
-    "air_frames": 25,
-    "n_flights": 2,
-    "max_lift_cm": 34.300000000000004,
+    "air_frames": 12,
+    "n_flights": 1,
+    "max_lift_cm": 22.1,
     "flight_lifts_cm": [
-     19.2,
-     34.3
+     22.1
     ],
     "shift_cm": [
-     -35.03720611317871,
-     23.87852891332951
+     -71.83431102099274,
+     7.778872173255125
+    ]
+   },
+   {
+    "video": "train/tornado_kick/f-IQXcHxYeo_182.3-220.0",
+    "cls": "tornado_kick",
+    "frames": 943,
+    "air_frames": 64,
+    "n_flights": 2,
+    "max_lift_cm": 46.9,
+    "flight_lifts_cm": [
+     46.9,
+     11.1
+    ],
+    "shift_cm": [
+     -56.92735168546954,
+     13.335662706033524
     ]
    },
    {
@@ -4756,21 +4933,21 @@
     "frames": 2700,
     "air_frames": 98,
     "n_flights": 9,
-    "max_lift_cm": 25.5,
+    "max_lift_cm": 23.799999999999997,
     "flight_lifts_cm": [
-     25.5,
-     18.7,
-     18.7,
-     16.4,
-     14.2,
-     16.6,
-     9.2,
+     23.8,
+     18.3,
+     18.8,
+     14.9,
+     14.3,
+     18.0,
+     9.3,
      8.8,
-     11.5
+     12.2
     ],
     "shift_cm": [
-     -42.005522408422415,
-     6.14221505324648
+     -42.96584184181819,
+     7.664116088185824
     ]
    },
    {
@@ -4782,23 +4959,36 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -15.957018450908844,
-     3.6087518836174226
+     -15.77861409370751,
+     3.5574603859225506
     ]
    }
   ],
   "N": [
    {
-    "video": "test/front_kick/0KcjUUnD7Fg_75-165.0",
+    "video": "test/front_kick/AL09XBAL4i8_143.2-196.5",
     "cls": "front_kick",
-    "frames": 2698,
+    "frames": 1595,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -31.60027185075105,
-     1.0689916698405022
+     -88.26191964309295,
+     2.2857962069995685
+    ]
+   },
+   {
+    "video": "test/front_kick/HbwytHgSwkY_40.9-63.8",
+    "cls": "front_kick",
+    "frames": 687,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -40.16093892013222,
+     1.2611037656852009
     ]
    },
    {
@@ -4815,55 +5005,42 @@
     ]
    },
    {
-    "video": "test/front_kick/_oZ9_3FFnZs_52-77.0",
+    "video": "test/front_kick/ygieODPCCxs_507.5-515.5",
     "cls": "front_kick",
-    "frames": 625,
+    "frames": 240,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -4.364353071275717,
-     3.5646485526030336
+     -3.365425266866362,
+     -0.27733545470999266
     ]
    },
    {
-    "video": "test/front_kick/l8m06qzbQPo_164-190.0",
-    "cls": "front_kick",
-    "frames": 779,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -12.257214940264117,
-     2.4196210905052418
-    ]
-   },
-   {
-    "video": "test/roundhouse_kick/8fIblMEcMec_26-32.0",
+    "video": "test/roundhouse_kick/FPozpj1QVaA_37.7-43.5",
     "cls": "roundhouse_kick",
-    "frames": 150,
+    "frames": 174,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.39726760927158,
-     -0.4060771134509089
+     -5.533472211861956,
+     0.9448352305440721
     ]
    },
    {
-    "video": "test/roundhouse_kick/BBSV6f2JNEA_35-59.0",
+    "video": "test/roundhouse_kick/dGQuQbhrFKo_26.4-44.2",
     "cls": "roundhouse_kick",
-    "frames": 600,
+    "frames": 533,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -23.691640431088203,
-     3.8698310972067995
+     -80.23632429378509,
+     4.1696809324129225
     ]
    },
    {
@@ -4875,21 +5052,34 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -5.391767470002939,
-     1.0764213304175207
+     -5.349819485080509,
+     1.1604460281127271
     ]
    },
    {
-    "video": "test/tornado_kick/D3kQzD361uY_62-76.0",
-    "cls": "tornado_kick",
-    "frames": 350,
+    "video": "test/roundhouse_kick/fWlibj8awtI_99.2-133.8",
+    "cls": "roundhouse_kick",
+    "frames": 1022,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -22.62629642484496,
-     2.782350459130467
+     -17.774325115885546,
+     0.8047988479315871
+    ]
+   },
+   {
+    "video": "test/tornado_kick/2KQ0vEB4oNk_195.1-218.0",
+    "cls": "tornado_kick",
+    "frames": 678,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -78.41297533409286,
+     0.38919714568641517
     ]
    },
    {
@@ -4901,47 +5091,34 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -1.9203628961562358,
-     3.873415542324843
+     -56.747004902352884,
+     0.6881037062397954
     ]
    },
    {
-    "video": "test2/front_kick/qSnCZkCyn4A_40-100.0",
+    "video": "train/front_kick/8gKvAQPWbKE_95.7-125.5",
     "cls": "front_kick",
-    "frames": 1800,
+    "frames": 893,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -55.478173637481056,
-     2.4050025204772174
+     -23.824509658661007,
+     1.0276349493250736
     ]
    },
    {
-    "video": "test2/roundhouse_kick/NAzzpTtQE50_120-200.0",
-    "cls": "roundhouse_kick",
-    "frames": 2398,
+    "video": "train/front_kick/BSUPraGS_vo_307-321.8",
+    "cls": "front_kick",
+    "frames": 444,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -18.184695288897267,
-     1.750124896777272
-    ]
-   },
-   {
-    "video": "test2/roundhouse_kick/fxLBRXaq0Vs_3-28.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -49.420363340865734,
-     1.7769281476798016
+     -3.7527323083092146,
+     1.1082326037014534
     ]
    },
    {
@@ -4953,8 +5130,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -31.089042155414013,
-     1.7230100548731642
+     -31.213227645590138,
+     1.8682784049023793
     ]
    },
    {
@@ -4966,34 +5143,34 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -14.86882418038925,
-     1.1546355029359967
+     -14.969557790559751,
+     1.1529501833531075
     ]
    },
    {
-    "video": "train/front_kick/U3KxTSadA7A_20-69.0",
+    "video": "train/front_kick/J9-rbwBuPas_671.4-751.9",
     "cls": "front_kick",
-    "frames": 1225,
+    "frames": 2413,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -13.978179398114033,
-     -1.6276002055693128
+     -98.82512030092478,
+     -0.4246201390452953
     ]
    },
    {
-    "video": "train/front_kick/aWjz5NgzhTw_39-63.0",
+    "video": "train/front_kick/JqMfO09FZ-A_53.2-70.0",
     "cls": "front_kick",
-    "frames": 720,
+    "frames": 420,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -25.011986801473686,
-     7.925954806818081
+     -8.665937859196793,
+     0.7853647558907717
     ]
    },
    {
@@ -5005,8 +5182,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.866011530258133,
-     -0.8734948273908083
+     -6.200833311626308,
+     -0.257846264986461
     ]
    },
    {
@@ -5018,47 +5195,47 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -8.157083605889138,
-     5.244746495463404
+     -8.328839415169863,
+     4.981649126219823
     ]
    },
    {
-    "video": "train/front_kick/vFVL81miTgQ_91-107.0",
+    "video": "train/front_kick/rDAIlfTFDqU_11-20.6",
     "cls": "front_kick",
-    "frames": 384,
+    "frames": 230,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     2.4954909551287763,
-     3.7153492400373467
+     -32.80805006989662,
+     1.286864487055872
     ]
    },
    {
-    "video": "train/roundhouse_kick/Bp_QVO7kYtg_100-172.0",
+    "video": "train/roundhouse_kick/8lBPVBXWejA_202.7-217.6",
     "cls": "roundhouse_kick",
-    "frames": 2157,
+    "frames": 358,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -32.33569750462352,
-     -1.8055293144942253
+     -7.357076787129468,
+     0.918795365774594
     ]
    },
    {
-    "video": "train/roundhouse_kick/CeLD84vV5S0_79-101.0",
+    "video": "train/roundhouse_kick/BZmIA4Sseco_18.1-39.9",
     "cls": "roundhouse_kick",
-    "frames": 527,
+    "frames": 523,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -6.06779134127724,
-     0.44624427460393523
+     -50.88377159155003,
+     5.94690548711132
     ]
    },
    {
@@ -5070,21 +5247,21 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -11.575938318640667,
-     2.5797232220277744
+     -11.20625726508926,
+     2.429830849616521
     ]
    },
    {
-    "video": "train/roundhouse_kick/PrAARwust9M_33-74.0",
+    "video": "train/roundhouse_kick/OX5FS_E6xs0_295-304.9",
     "cls": "roundhouse_kick",
-    "frames": 983,
+    "frames": 296,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -70.25184374278766,
-     -0.7894042156691317
+     -3.381029756681919,
+     -0.1508570739468862
     ]
    },
    {
@@ -5096,21 +5273,21 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -11.33337758034182,
-     -0.24352058065770787
+     -10.950881391359225,
+     0.15570746576136774
     ]
    },
    {
-    "video": "train/roundhouse_kick/cFXQbE_EHwc_70-130.0",
+    "video": "train/roundhouse_kick/bmTVYlFzEyI_149.6-200.2",
     "cls": "roundhouse_kick",
-    "frames": 1800,
+    "frames": 1518,
     "air_frames": 0,
     "n_flights": 0,
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -19.450989544662434,
-     2.2869776647241213
+     -91.77919589894205,
+     1.2770676571232875
     ]
    },
    {
@@ -5122,21 +5299,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -9.289191631038495,
-     2.746202676308085
-    ]
-   },
-   {
-    "video": "train/roundhouse_kick/rERjXT_2xTo_54-79.0",
-    "cls": "roundhouse_kick",
-    "frames": 750,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -21.95072389646028,
-     0.682423618708039
+     -9.175696370260278,
+     2.9044881211840234
     ]
    },
    {
@@ -5148,8 +5312,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -42.02886513414388,
-     0.5388189124180931
+     -73.0936636536779,
+     0.7025549468659631
     ]
    },
    {
@@ -5161,8 +5325,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -10.819147951307562,
-     0.9763824181580061
+     -10.677411556224348,
+     1.2485555462551257
     ]
    },
    {
@@ -5174,21 +5338,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -30.886027668391456,
-     2.091743662404766
-    ]
-   },
-   {
-    "video": "train/tornado_kick/b0kc_Xu7qQQ_8-47.0",
-    "cls": "tornado_kick",
-    "frames": 975,
-    "air_frames": 0,
-    "n_flights": 0,
-    "max_lift_cm": 0.0,
-    "flight_lifts_cm": [],
-    "shift_cm": [
-     -45.74465626762703,
-     -0.18365836900531285
+     -30.450477892949547,
+     1.653758591909138
     ]
    },
    {
@@ -5200,8 +5351,21 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -70.96226809704994,
-     0.23557567722491957
+     -71.83431102099274,
+     2.684734045544923
+    ]
+   },
+   {
+    "video": "train/tornado_kick/f-IQXcHxYeo_182.3-220.0",
+    "cls": "tornado_kick",
+    "frames": 943,
+    "air_frames": 0,
+    "n_flights": 0,
+    "max_lift_cm": 0.0,
+    "flight_lifts_cm": [],
+    "shift_cm": [
+     -66.9080346160105,
+     1.1573856620264333
     ]
    },
    {
@@ -5213,8 +5377,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -42.22584083635298,
-     2.1711781372341754
+     -42.96584184181819,
+     2.450584072314088
     ]
    },
    {
@@ -5226,8 +5390,8 @@
     "max_lift_cm": 0.0,
     "flight_lifts_cm": [],
     "shift_cm": [
-     -15.957018450908844,
-     3.6087518836174226
+     -15.77861409370751,
+     3.5574603859225506
     ]
    }
   ]

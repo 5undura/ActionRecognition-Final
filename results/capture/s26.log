@@ -1,0 +1,7 @@
+[none] 가라테 K0 0.45 (0.5cm 넘게 나쁜 3), AIST 높이 3.53cm 점프 MAE 3.8cm
+[a] 가라테 K0 0.25 (0.5cm 넘게 나쁜 0), AIST 높이 3.53cm 점프 MAE 3.8cm
+[b] 가라테 K0 0.40 (0.5cm 넘게 나쁜 2), AIST 높이 3.57cm 점프 MAE 5.4cm
+[c] 가라테 K0 0.25 (0.5cm 넘게 나쁜 0), AIST 높이 3.28cm 점프 MAE 3.9cm
+[ab] 가라테 K0 0.25 (0.5cm 넘게 나쁜 0), AIST 높이 3.57cm 점프 MAE 5.4cm
+[N] 가라테 K0 0.25 (0.5cm 넘게 나쁜 0), AIST 높이 3.68cm 점프 MAE 6.9cm
+저장: /home/user/ActionRecognition-Final/results/capture/flight_fix.md

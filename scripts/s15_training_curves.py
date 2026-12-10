@@ -29,7 +29,7 @@ import torch.nn as nn
 from common import DATA_DIR, RESULTS_DIR
 from models import build_model
 from s3_train import predict_probs
-from s6_cv import SEEDS, kick_score, make_folds
+from s6_cv import SEEDS, kick_score, make_folds, make_optimizer, make_scheduler
 from torch.utils.data import DataLoader, TensorDataset
 
 CONFIGS = {
@@ -38,6 +38,9 @@ CONFIGS = {
     "wd": dict(tag="T2_wd", label="weight decay 1e-3", weight_decay=1e-3),
     "ls": dict(tag="T3_ls", label="label smoothing 0.1", label_smoothing=0.1),
     "cw": dict(tag="T4_cw", label="class weights", class_weight=True),
+    "sgd": dict(tag="O1_sgd", label="SGD momentum 0.9, lr 1e-2", optimizer="sgd", lr=1e-2),
+    "adamw": dict(tag="O2_adamw", label="AdamW (weight decay 1e-2)", optimizer="adamw", weight_decay=1e-2),
+    "cosine": dict(tag="O3_cosine", label="Adam + cosine (0 at epoch 10)", scheduler="cosine", sched_epochs=10),
 }
 EPOCH_TAGS = {5: "T7_ep5", 20: "T6_ep20"}   # 기준 곡선의 epoch 5, 20 지점과 비교할 기록
 
@@ -52,7 +55,11 @@ def train_curve(Xtr, ytr, Xte, n_cls, cfg, seed, epochs):
         cnt = np.bincount(ytr, minlength=n_cls).astype(np.float64)
         w = torch.tensor(cnt.sum() / (n_cls * np.maximum(cnt, 1)), dtype=torch.float32)
     crit = nn.CrossEntropyLoss(weight=w, label_smoothing=cfg.get("label_smoothing", 0.0))
-    opt = torch.optim.Adam(model.parameters(), lr=cfg.get("lr", 1e-3), weight_decay=cfg.get("weight_decay", 0.0))
+    from types import SimpleNamespace
+    a = SimpleNamespace(lr=cfg.get("lr", 1e-3), weight_decay=cfg.get("weight_decay", 0.0), optimizer=cfg.get("optimizer", "adam"),
+                        momentum=0.9, scheduler=cfg.get("scheduler", "none"), sched_epochs=cfg.get("sched_epochs"), epochs=epochs)
+    opt = make_optimizer(model.parameters(), a)
+    sched = make_scheduler(opt, a)
     dl = DataLoader(TensorDataset(torch.from_numpy(Xtr), torch.from_numpy(ytr)), batch_size=16, shuffle=True,
                     generator=torch.Generator().manual_seed(seed))
     probs, losses = [], []
@@ -68,6 +75,8 @@ def train_curve(Xtr, ytr, Xte, n_cls, cfg, seed, epochs):
             ce += nn.functional.cross_entropy(out.detach(), yb).item() * len(xb)
             obj += loss.item() * len(xb)
             n += len(xb)
+        if sched is not None:
+            sched.step()
         with torch.no_grad():
             probs.append(predict_probs(model, Xte, torch.device("cpu")))
         losses.append((ce / n, obj / n))

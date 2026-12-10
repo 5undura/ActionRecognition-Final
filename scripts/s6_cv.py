@@ -24,6 +24,7 @@
 import argparse
 import csv
 import json
+import math
 import os
 import time
 from pathlib import Path
@@ -72,6 +73,24 @@ def make_folds(videos, n_folds=5, rng=None):
     return {v["id"]: fold_of[ch.get(v["name"].rsplit("_", 1)[0], v["name"])] for v in videos}
 
 
+def make_optimizer(params, a):
+    """O 실험: 옵티마이저 종류 (기본 adam이면 예전과 완전히 같음)"""
+    name = getattr(a, "optimizer", "adam")
+    if name == "sgd":
+        return torch.optim.SGD(params, lr=a.lr, momentum=getattr(a, "momentum", 0.9), weight_decay=a.weight_decay)
+    if name == "adamw":
+        return torch.optim.AdamW(params, lr=a.lr, weight_decay=a.weight_decay)
+    return torch.optim.Adam(params, lr=a.lr, weight_decay=a.weight_decay)
+
+
+def make_scheduler(opt, a):
+    """O3: cosine 스케줄. epoch마다 갱신하고 sched_epochs(기본 = epochs) 뒤에는 학습률 0으로 둠. 기본 none"""
+    if getattr(a, "scheduler", "none") != "cosine":
+        return None
+    T = getattr(a, "sched_epochs", None) or a.epochs
+    return torch.optim.lr_scheduler.LambdaLR(opt, lambda e: 0.5 * (1 + math.cos(math.pi * min(e, T) / T)))
+
+
 def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device, return_model=False):
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -92,7 +111,8 @@ def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device, return_model=False):
         crit = nn.CrossEntropyLoss(weight=w, label_smoothing=getattr(a, "label_smoothing", 0.0))
     else:
         crit = nn.CrossEntropyLoss(label_smoothing=getattr(a, "label_smoothing", 0.0))
-    opt = torch.optim.Adam(model.parameters(), lr=a.lr, weight_decay=a.weight_decay)
+    opt = make_optimizer(model.parameters(), a)
+    sched = make_scheduler(opt, a)
     dl = DataLoader(TensorDataset(torch.from_numpy(Xtr), torch.from_numpy(ytr)), batch_size=16, shuffle=True,
                     generator=torch.Generator().manual_seed(seed))
     mix, crop = getattr(a, "mixup", 0.0), getattr(a, "crop_aug", False)
@@ -116,6 +136,8 @@ def train_eval(Xtr, ytr, Xte, n_cls, a, seed, device, return_model=False):
             opt.zero_grad()
             loss.backward()
             opt.step()
+        if sched is not None:
+            sched.step()
     if return_model:
         return predict_probs(model, Xte, device), model, (mu, sd) if getattr(a, "standardize", False) else None
     return predict_probs(model, Xte, device)
@@ -150,6 +172,10 @@ def main():
     ap.add_argument("--mirror", action="store_true")
     ap.add_argument("--dropout", type=float, default=0.0)
     ap.add_argument("--weight-decay", type=float, default=0.0)
+    ap.add_argument("--optimizer", choices=["adam", "adamw", "sgd"], default="adam", help="O: 옵티마이저 종류")
+    ap.add_argument("--momentum", type=float, default=0.9, help="O1: SGD momentum")
+    ap.add_argument("--scheduler", choices=["none", "cosine"], default="none", help="O3: 학습률 스케줄")
+    ap.add_argument("--sched-epochs", type=int, default=None, help="cosine이 0이 되는 epoch (기본 = --epochs)")
     ap.add_argument("--eval-used-only", action="store_true",
                     help="sources.csv에서 use=no인 영상은 평가에서 뺌 (학습에는 남음). 데이터 정리 전·후를 같은 영상으로 비교할 때")
     ap.add_argument("--eval-same-as", default=None,
