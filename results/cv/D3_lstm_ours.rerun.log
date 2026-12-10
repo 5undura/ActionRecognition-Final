@@ -1,0 +1,4 @@
+[D3_lstm_ours] folds 0 seed 42: bal_acc 0.411 | kick 0.385 | video 0.435 | front 0.16 round 0.47 torna 0.60
+[D3_lstm_ours] folds 0 seed 43: bal_acc 0.423 | kick 0.411 | video 0.435 | front 0.12 round 0.49 torna 0.66
+[D3_lstm_ours] folds 0 seed 44: bal_acc 0.445 | kick 0.372 | video 0.435 | front 0.09 round 0.57 torna 0.67
+→ D3_lstm_ours: bal_acc 0.427 ± 0.014, kick 0.390 ± 0.016, video 0.435

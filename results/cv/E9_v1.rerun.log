@@ -1,0 +1,4 @@
+[E9_v1] folds 0 seed 42: bal_acc 0.511 | kick 0.411 | video 0.348 | front 0.15 round 0.65 torna 0.73
+[E9_v1] folds 0 seed 43: bal_acc 0.468 | kick 0.466 | video 0.478 | front 0.12 round 0.76 torna 0.53
+[E9_v1] folds 0 seed 44: bal_acc 0.447 | kick 0.446 | video 0.478 | front 0.19 round 0.55 torna 0.60
+→ E9_v1: bal_acc 0.475 ± 0.027, kick 0.441 ± 0.023, video 0.435

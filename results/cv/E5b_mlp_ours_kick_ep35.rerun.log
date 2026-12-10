@@ -1,0 +1,4 @@
+[E5b_mlp_ours_kick_ep35] folds 0 seed 42: bal_acc 0.360 | kick 0.400 | video 0.391 | front 0.20 round 0.48 torna 0.40
+[E5b_mlp_ours_kick_ep35] folds 0 seed 43: bal_acc 0.338 | kick 0.397 | video 0.304 | front 0.14 round 0.55 torna 0.33
+[E5b_mlp_ours_kick_ep35] folds 0 seed 44: bal_acc 0.328 | kick 0.388 | video 0.348 | front 0.19 round 0.44 torna 0.35
+→ E5b_mlp_ours_kick_ep35: bal_acc 0.342 ± 0.013, kick 0.395 ± 0.005, video 0.348
