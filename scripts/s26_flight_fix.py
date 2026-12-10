@@ -21,7 +21,7 @@ motion_post.py 는 고치지 않는다 (자매 저장소와 같은 파일). 여�
      공중 판정과 닿은 프레임의 높이는 c와 같다. RULES에는 넣지 않았다 (이 파일의 평가 결과는 그대로).
 
 평가 (세 가지)
-  1. 가라테 마커 정답 29개 (s27과 같은 설정)   2. AIST++ 30시퀀스 (s22의 Ga2 자리에 규칙을 끼움)   3. 정답 없는 발차기 영상 34개
+  1. 가라테 마커 정답 29개 (s27과 같은 설정)   2. AIST++ 30시퀀스 (s22의 Ga2 자리에 규칙을 끼움)   3. 정답 없는 발차기 영상 (학습·검증 23 + test 9 = 32개)
 
 사용: python s26_flight_fix.py        # → results/capture/flight_fix.json, flight_fix.md
 """
@@ -235,7 +235,7 @@ def write_md(res, path):
         ds = "" if d is None else f"{d['mean']:+.2f} [{d['ci'][0]:+.2f}, {d['ci'][1]:+.2f}] ({d['n_lower']}/{d['n']})"
         L.append(f"| {r} | {x['height_rmse']:.2f} | {ds} | {x['mpjpe']:.1f} | {x['pa']:.1f} | {x['jump_mae_cm']:.1f} | {x['jump_bias_cm']:+.1f} | "
                  f"{x['air_recall']:.2f} ({x['air_gt_frames']}프레임 중) | {x['air_pred_frames']} | {x['air_false_frames']} |")
-    L += ["", "## 3. 정답 없는 발차기 영상 34개", "",
+    L += ["", "## 3. 정답 없는 발차기 영상 (학습·검증 23 + test 9 = 32개)", "",
           "| 규칙 | 앞차기·돌려차기 중 위로 30cm 넘게 옮긴 영상 | 돌개차기 9개 중 공중 구간이 있는 영상 | 돌개차기 공중 구간 수 | 전체 공중 프레임 |", "|---|---|---|---|---|"]
     for r in RULES:
         rows = v[r]

@@ -1,9 +1,9 @@
 """
-[61단계] GEM-X 사람 고르기 평가: 발차기 31개 영상의 어긋남 비율 전후, AIST++ 30시퀀스 (a)(b)(c) MPJPE (docs/mocap_gemx_select.md)
+[61단계] GEM-X 사람 고르기 평가: 발차기 영상의 어긋남 비율 전후, AIST++ 30시퀀스 (a)(b)(c) MPJPE (docs/mocap_gemx_select.md)
 
 1. 발차기: data/gemx_out/sel/{train,test,test2}/<클래스>/*.npz (s60 + gemx_batch --boxes-from)를 s28의 convert(MediaPipe 프레임만)로
    data/{raw,test,test2}_keypoints_gemx_sel/ 에 바꾸고, s24의 mismatch로 기존(_gemx)과 새것(_gemx_sel)을 잰다.
-   20%를 넘는 영상 수와 31개 평균. 20%를 넘게 남은 영상은 어긋난 프레임 구간을 적는다.
+   20%를 넘는 영상 수와 평균. 20%를 넘게 남은 영상은 어긋난 프레임 구간을 적는다.
 2. AIST++ c01: (a) data/gemx_out/aist (기존), (b) data/gemx_out/aist_coco (COCO YOLOX, 넓이 규칙), (c) data/gemx_out/aist_sel
    (COCO YOLOX + 고르기 + 잇기)를 s28로 33관절로 바꾸고 s40의 prepare, s20의 measure로 MPJPE·PA-MPJPE (s17과 같은 정의).
    짝 차이는 s17의 paired (시퀀스 부트스트랩 95% 구간).
@@ -167,8 +167,8 @@ def fmt(p):
 def write_md(res, path):
     L = ["# GEM-X 사람 고르기와 추적 잇기 (s60 + gemx_batch --boxes-from)", "", "계획과 기록: `docs/mocap_gemx_select.md`.", ""]
     k = res["kicks"]
-    L += ["## 발차기 31개 영상: s24 어긋남 비율", "",
-          f"- 20% 넘는 영상: 기존 {k['over_before']}개 → 고르기 {k['over_after']}개. 31개 평균 {k['mean_before']:.1%} → {k['mean_after']:.1%}.",
+    L += [f"## 발차기 {k['n']}개 영상: s24 어긋남 비율", "",
+          f"- 20% 넘는 영상: 기존 {k['over_before']}개 → 고르기 {k['over_after']}개. 평균 {k['mean_before']:.1%} → {k['mean_after']:.1%}.",
           f"- 주 기준(20% 넘는 영상 0~1개, 평균 감소): {'맞음' if k['pass'] else '아님'}", "",
           "| split | 클래스 | 영상 | 기존 | 고르기 | 트랙 수 | 넓이와 다른 트랙 | 이은 프레임 | 보간 프레임 |", "|---|---|---|---|---|---|---|---|---|"]
     for r in res["kick_rows"]:
