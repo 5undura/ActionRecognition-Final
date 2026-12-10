@@ -140,7 +140,7 @@ MLP는 윈도우를 펼쳐 시간 순서를 버리므로 시간 순서를 읽는
 정리하면 학습률, weight decay, label smoothing은 held-out 손실의 크기를 바꿨지만 held-out BA는 epoch 10에서 0.399~0.421로 기준(0.404 ± 0.040) 근처에 머물렀다. 그래서 학습 방법보다 데이터가 병목이라고 판단하고 다음 실험을 데이터 쪽으로 옮겼다.
 
 옵티마이저와 스케줄(O1~O3)도 같은 방법으로 20 epoch 곡선을 그렸다 (`docs/plan_optimizer.md`, epoch 10 값은 기록과 9번 모두 같았다).
-- SGD(모멘텀 0.9, 학습률 1e-2): train 손실이 느리게 내려가서(epoch 10에 0.60, 기준 0.30) held-out 손실도 덜 오른다(epoch 10에 2.09, 기준 4.10). BA는 epoch 6에 0.418이었다가 epoch 7~16에 0.374~0.396으로 내려가고, epoch 17에 다시 0.418, epoch 20에 0.378이었다(`results/curves/sgd.json`). 한 방향으로 내려간다기보다 기준처럼 0.04 정도 폭으로 오르내렸고, epoch 10 값은 0.389였다.
+- SGD(모멘텀 0.9, 학습률 1e-2): train 손실이 느리게 내려가서(epoch 10에 0.60, 기준 0.29) held-out 손실도 덜 오른다(epoch 10에 2.09, 기준 4.10). BA는 epoch 6에 0.418이었다가 epoch 7~16에 0.374~0.396으로 내려가고, epoch 17에 다시 0.418, epoch 20에 0.378이었다(`results/curves/sgd.json`). 한 방향으로 내려간다기보다 기준처럼 0.04 정도 폭으로 오르내렸고, epoch 10 값은 0.389였다.
 - AdamW(weight decay 1e-2): 손실과 BA 곡선이 기준과 거의 겹친다(epoch 10 held-out 손실 4.02, BA 0.406). 이 크기의 decoupled weight decay는 10 epoch 안에서 거의 영향이 없었다.
 - 코사인 스케줄(epoch 10에 학습률 0): 학습률이 줄면서 held-out 손실이 2.88에서 멈추고 그 뒤로 변하지 않는다. BA는 epoch 3부터 0.39~0.40에 머물러 epoch 10에 0.399였다.
 
