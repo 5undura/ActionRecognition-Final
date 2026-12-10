@@ -43,6 +43,20 @@ S_R0_mlp S_R7_cnn S_K1_synth
 G_stgcn_s G_stgcn_l G_stgcn_synth G_tf_s G_tf_l G_tf_synth
 """.split()
 
+# 2차 (2026-12-10): 1차에서 빠뜨린 예전 실험. 설정은 그대로, 데이터만 새 태권도 데이터
+OLD_TAGS = """
+D1_mlp_raw D2_lstm_raw D3_lstm_ours D4_mlp_ours
+B0_mlp_ours_coords_std B1_mlp_ours_angles B1s_mlp_ours_angles_std B2_mlp_ours_both B2s_mlp_ours_both_std
+E5_mlp_ours_kick E5b_mlp_ours_kick_ep35 E9_v1 E9_v2 E9_v3
+S1b_after_clean A1_more_videos A2_more_videos_std A3_mlp_raw_18
+F0_raw_17 F0o_ours_17 F1_raw_kick F1o_ours_kick
+G0_raw G0_ours G1_raw_idle G1_ours_idle G2_ours_leg G2_ours_idle_leg G2m_ours_mirror G2m_ours_idle_mirror
+G4_cnn G4_cnn_idle G4_cnn_idle_leg G4_lstm_idle G5_cnn_idle_mirror G5_cnn_idle_raw G5_cnn_idle_t03 G5_cnn_idle_t05
+H0_mlp_raw H0_mlp_ours H1_mlp_ours_idle H2_cnn_ours H3_cnn_ours_idle H4_cnn_raw_idle H5_mlp_raw_idle H6_cnn_ours_idle_mirror
+A2_mlp A2_cnn A2_k1
+Z0_sj Z1_sj Z7b_sj Z7v_sj
+""".split()
+
 SKIP_KEYS = {"tag", "data_dir", "results_dir", "device"}
 
 
@@ -88,13 +102,14 @@ def main():
     ap.add_argument("--only", nargs="+")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--device", default="cpu")
+    ap.add_argument("--set", choices=["first", "old"], default="first", help="old = 2차 재실행 목록")
     a = ap.parse_args()
     if not a.skip_data:
         build_data()
     # 옵션은 실행 전에 한꺼번에 읽어 둔다 (실행이 json을 덮어쓰므로)
     plan = []
     done = set(DONE.read_text().split()) if DONE.exists() else set()
-    for tag in (a.only or TAGS):
+    for tag in (a.only or (OLD_TAGS if a.set == "old" else TAGS)):
         if tag in done:
             print("[skip]", tag)
             continue
@@ -113,7 +128,7 @@ def main():
 
     with ThreadPoolExecutor(a.jobs) as ex:
         codes = list(ex.map(job, plan))
-    if a.only:
+    if a.only or a.set == "old":
         print("실패:", sum(c != 0 for c in codes))
         return
     for out, tags in (("ZF_ens_s", ["Z1_s", "Zcb_s", "Zcv_s"]), ("Z7_ens_s", ["Z0_s", "Z7b_s", "Z7v_s"])):
