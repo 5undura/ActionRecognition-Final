@@ -81,9 +81,7 @@ S10="--seeds 42 43 44 45 46 47 48 49 50 51 --deterministic --fold-repeats 3 --sa
 python s6_cv.py --tag S_R0_mlp --model mlp --dataset dataset $S10
 python s6_cv.py --tag S_R7_cnn --model cnn --dataset dataset $S10
 python s6_cv.py --tag S_K1_synth --model cnn --dataset dataset --synth synth_keypoints $S10
-python s6_cv.py --tag G_stgcn_s --model stgcn --model-size s --dataset dataset $S10
-python s6_cv.py --tag G_tf_s --model transformer --model-size s --dataset dataset $S10
-python s20_seed_compare.py --pairs S_R0_mlp:S_R7_cnn S_R7_cnn:S_K1_synth S_R0_mlp:S_K1_synth S_R7_cnn:G_stgcn_s S_R7_cnn:G_tf_s --out S_compare
+python s20_seed_compare.py --pairs S_R0_mlp:S_R7_cnn S_R7_cnn:S_K1_synth S_R0_mlp:S_K1_synth --out S_compare
 
 # 학습 과정 실험 (4.3): T1~T8은 s6_cv.py 옵션(--lr, --weight-decay, --label-smoothing, --class-weight, --epochs, --leg-norm, --mirror),
 # 옵티마이저·스케줄 O1~O3 (docs/plan_optimizer.md)
@@ -138,6 +136,14 @@ python s6_cv.py --tag E0_S_K1_synth --model cnn --dataset dataset --synth synth_
 python s6_cv.py --tag T_H1_mlp_hmr --model mlp --dataset dataset_hmr --kick-from dataset $S10
 python s6_cv.py --tag T_H2_cnn_hmr --model cnn --dataset dataset_hmr --kick-from dataset $S10
 python s6_cv.py --tag T_H3_cnn_hmr_synth --model cnn --dataset dataset_hmr --kick-from dataset --synth synth_keypoints $S10
+# 5.6의 ST-GCN, Transformer 줄도 같은 GPU에서 E0_S_* 기준과 짝 비교한다
+python s6_cv.py --tag G_stgcn_s --model stgcn --model-size s --dataset dataset $S10
+python s6_cv.py --tag G_stgcn_l --model stgcn --model-size l --dataset dataset $S10
+python s6_cv.py --tag G_tf_s --model transformer --model-size s --dataset dataset $S10
+python s6_cv.py --tag G_tf_l --model transformer --model-size l --dataset dataset $S10
+python s6_cv.py --tag G_stgcn_synth --model stgcn --model-size l --dataset dataset --synth synth_keypoints $S10
+python s6_cv.py --tag G_tf_synth --model transformer --model-size l --dataset dataset --synth synth_keypoints $S10
+python s20_seed_compare.py --pairs E0_S_R7_cnn:G_stgcn_s E0_S_R7_cnn:G_stgcn_l E0_S_R7_cnn:G_tf_s E0_S_R7_cnn:G_tf_l E0_S_K1_synth:G_stgcn_synth E0_S_K1_synth:G_tf_synth --out G_compare
 python s20_seed_compare.py --pairs E0_S_R0_mlp:T_H1_mlp_hmr E0_S_R7_cnn:T_H2_cnn_hmr E0_S_K1_synth:T_H3_cnn_hmr_synth --out T_compare
 python s7_final.py --tag posthoc_cnn_hmr_kimodo --model cnn --dataset dataset_hmr --kick-from dataset --synth synth_keypoints   # test 사후 확인 (mlp, cnn도 같은 방식)
 
