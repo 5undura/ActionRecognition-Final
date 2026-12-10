@@ -1,5 +1,7 @@
 # 사람 고르기 단계(s60) 빠르게 하기
 
+> 12/9 이전의 기록이다. 여기 나오는 발차기 영상 수(31·34개 등)와 분류기 숫자는 태권도 영상만으로 데이터셋을 바꾸기 전 것이다. 새 데이터(32영상) 숫자는 `docs/report_draft.md`에 있다. AIST++·MADS처럼 정답이 있는 데이터의 숫자는 데이터셋 변경과 관계없다.
+
 ## 목적
 
 mocap/run.py 전체 시간의 60~70%가 사람 고르기 단계(scripts/s60_person_track.py)였다 (results/capture/mocap_cli_check.md). 저장된 data/gemx_boxes/sel/person_track.csv 를 보면 발차기 31개 영상 37,728프레임의 검출에만 9,783초, 프레임당 0.26초가 걸렸다. RTX 5090에서 YOLOX-X를 돌린 속도로는 너무 느려서 ONNX 검출기가 CPU에서 돌았다고 의심했다. 원인을 재고, 결과가 바뀌지 않는 방법부터 적용했다.
