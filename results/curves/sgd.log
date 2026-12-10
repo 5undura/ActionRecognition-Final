@@ -1,0 +1,10 @@
+[sgd] folds 0 seed 42: epoch 10 kick BA 0.387
+[sgd] folds 0 seed 43: epoch 10 kick BA 0.409
+[sgd] folds 0 seed 44: epoch 10 kick BA 0.394
+[sgd] folds 1 seed 42: epoch 10 kick BA 0.402
+[sgd] folds 1 seed 43: epoch 10 kick BA 0.438
+[sgd] folds 1 seed 44: epoch 10 kick BA 0.329
+[sgd] folds 2 seed 42: epoch 10 kick BA 0.413
+[sgd] folds 2 seed 43: epoch 10 kick BA 0.352
+[sgd] folds 2 seed 44: epoch 10 kick BA 0.374
+[sgd] epoch 10: 0.389 ± 0.031 | 기록 O1_sgd 0.389 ± 0.031 | 실행별 최대 차이 0.0000

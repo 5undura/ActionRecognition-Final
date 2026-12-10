@@ -174,7 +174,7 @@ def plot():
                 ax.spines[sp].set_visible(False)
         axes[i, 0].legend(frameon=False, fontsize=8)
     fig.suptitle("1D-CNN, raw input: baseline vs one training change (mean ± std over 3 fold splits × 3 seeds)", fontsize=10)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.985))
     out = RESULTS_DIR / "figures" / "training_curves.png"
     fig.savefig(out, dpi=180)
     print("→", out)

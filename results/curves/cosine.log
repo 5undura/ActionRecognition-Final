@@ -1,0 +1,10 @@
+[cosine] folds 0 seed 42: epoch 10 kick BA 0.395
+[cosine] folds 0 seed 43: epoch 10 kick BA 0.368
+[cosine] folds 0 seed 44: epoch 10 kick BA 0.394
+[cosine] folds 1 seed 42: epoch 10 kick BA 0.435
+[cosine] folds 1 seed 43: epoch 10 kick BA 0.424
+[cosine] folds 1 seed 44: epoch 10 kick BA 0.457
+[cosine] folds 2 seed 42: epoch 10 kick BA 0.355
+[cosine] folds 2 seed 43: epoch 10 kick BA 0.367
+[cosine] folds 2 seed 44: epoch 10 kick BA 0.396
+[cosine] epoch 10: 0.399 ± 0.032 | 기록 O3_cosine 0.399 ± 0.032 | 실행별 최대 차이 0.0000

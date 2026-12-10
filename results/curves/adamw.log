@@ -1,0 +1,10 @@
+[adamw] folds 0 seed 42: epoch 10 kick BA 0.427
+[adamw] folds 0 seed 43: epoch 10 kick BA 0.356
+[adamw] folds 0 seed 44: epoch 10 kick BA 0.409
+[adamw] folds 1 seed 42: epoch 10 kick BA 0.449
+[adamw] folds 1 seed 43: epoch 10 kick BA 0.474
+[adamw] folds 1 seed 44: epoch 10 kick BA 0.416
+[adamw] folds 2 seed 42: epoch 10 kick BA 0.366
+[adamw] folds 2 seed 43: epoch 10 kick BA 0.357
+[adamw] folds 2 seed 44: epoch 10 kick BA 0.404
+[adamw] epoch 10: 0.406 ± 0.039 | 기록 O2_adamw 0.406 ± 0.039 | 실행별 최대 차이 0.0000
