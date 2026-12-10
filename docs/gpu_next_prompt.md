@@ -1,40 +1,43 @@
-# 실습실 PC의 Claude Code에 줄 프롬프트 (gpu_rerun_all.py 다음 단계)
+# 실습실 PC의 Claude Code에 줄 프롬프트 (2차 재실행, 2026-12-10)
 
-아래 상자 안을 그대로 붙여 넣는다.
+1차(gpu_rerun_all.py 기본 단계와 ST-GCN·Transformer 5개)는 끝났다. 2차는 1차에서 빠진 GPU 실험이다.
+계획은 docs/rerun_taekwondo.md 의 "2차 재실행 계획". 아래 상자 안을 그대로 붙여 넣는다.
 
 ```
 C:\3DMoCap\ActionRecognition-Final 저장소에서 작업해. 답은 한국어로.
 
-지금 scripts\gpu_rerun_all.py 가 돌고 있거나 막 끝났어. 순서대로 해 줘.
+1. git pull 로 최신 코드를 받아 (충돌 나면 멈추고 알려 줘).
 
-1. gpu_rerun_all.py 가 아직 돌고 있으면 끝날 때까지 기다려. 끝났으면 출력 마지막에 "전부 끝"이 있는지 확인하고,
-   "멈춤:" 이나 "실패" 가 있었으면 그 단계와 오류를 정리해서 나한테 보여 주고 4번으로 넘어가.
-   (GEM-X나 GVHMR 가상환경이 없어서 멈춘 거면 오류가 아니라 그 단계만 빠진 거라고 적어 줘.)
-
-2. 먼저 git pull 로 최신 코드를 받아 (내가 다른 곳에서 결과를 계속 올리고 있음, 충돌 나면 멈추고 알려 줘).
-   그다음 GPU로 ST-GCN·Transformer 실험 5개를 돌려. CPU로는 너무 느려서 여기로 옮긴 거야.
+2. 차는 사람 고르기(sel)와 1차에서 빠진 GPU 실험(cv2)을 돌려.
      cd scripts
      ..\.venv\Scripts\activate
-     python rerun_cpu.py --skip-data --device cuda --jobs 1 --only G_stgcn_s G_stgcn_l G_stgcn_synth G_tf_l G_tf_synth
-   실험마다 results\cv\<태그>.rerun.log 에 진행이 남아. 실패하면 로그 끝부분을 보여 줘.
+     python gpu_rerun_all.py --steps stage sel cv2
+   stage 는 영상이 data\kick_videos 에 이미 있으면 금방 끝나. 영상이 없다고 멈추면 먼저 --steps videos 를 돌려.
+   sel 은 C:\3DMoCap\yolox_coco\yolox_x.onnx 와 gemx_env 가 필요해. 없으면 무엇이 없는지 알려 주고 cv2 만 돌려.
+   cv2 끝에 "GVHMR 새 좌표가 없어 hmr 실험 ... 건너뜀" 이 나오면 3번으로.
 
-3. 결과를 올려. 커밋 작성자는 5undura, 커밋 메시지에 AI 공동 작성자 줄은 넣지 마.
+3. GVHMR 확인: C:\3DMoCap\GVHMR 폴더와 C:\3DMoCap\gvhmr_env 가 있는지, GVHMR\inputs\checkpoints 안에 body_models(SMPL, SMPL-X)와
+   gvhmr 체크포인트가 있는지 확인만 해. 다 있으면
+     python gpu_rerun_all.py --steps gvhmr convert cv cv2
+   를 돌려. 하나라도 없으면 설치하거나 다른 곳에서 받지 말고, 무엇이 없는지 목록만 보여 줘.
+   (SMPL 파일은 라이선스 때문에 내가 직접 받아야 해. 비공식 사이트에서 받으면 안 돼.)
+
+4. 결과를 올려. 커밋 작성자는 5undura, 커밋 메시지에 AI 공동 작성자 줄은 넣지 마.
      cd ..
-     git add results/cv sources.csv
-     git add -f data/raw_keypoints_gemx data/test_keypoints_gemx data/raw_keypoints_hmr data/test_keypoints_hmr
-     git -c user.name=5undura commit -m "태권도 데이터셋 GPU 실험 결과"
+     git add results/cv results/gemx_track_mismatch_sel.csv results/capture/gemx_select.md results/capture/gemx_select.json
+     git add -f data/raw_keypoints_gemx_sel data/test_keypoints_gemx_sel data/gemx_boxes/sel/person_track.csv
+     git add -f data/raw_keypoints_hmr data/test_keypoints_hmr
+     git -c user.name=5undura commit -m "태권도 데이터셋 2차 GPU 실험 결과"
      git push
-   없는 폴더 때문에 git add -f 가 실패하면 있는 폴더만 넣어.
-   results/cv 의 *_runs.npz 는 .gitignore 라 안 올라가. Z0_g, Z1_g, Z7b_g, Z7v_g, Zc0_g, Zcj_g, Zcb_g, Zcv_g 의 _runs.npz 를
-   바탕화면의 runs_for_upload 폴더에 복사해 둬 (내가 따로 옮길 거야).
+   없는 파일 때문에 add 가 실패하면 있는 것만 넣어.
 
-4. 마지막으로 무엇이 끝났고 무엇이 빠졌는지 표로 정리해 줘. results/cv/Z_compare_g.md, E_compare.md, T_compare.md 가 있으면
-   그 안의 판정 줄도 같이 보여 줘.
+5. 무엇이 끝났고 무엇이 빠졌는지 표로 정리하고, results/cv 의 E2_compare.md, S_H_compare.md, T_compare.md,
+   T_compare_drop20.md 가 있으면 표 부분을 보여 줘.
 
 지키는 것:
-- 유튜브 영상(data/source_videos, raw_videos, test_videos, kick_videos)은 절대 git에 올리지 마.
+- 유튜브 영상(data/source_videos, raw_videos, test_videos, kick_videos)은 절대 git에 올리지 마. SMPL·SMPL-X 파일도 마찬가지.
 - MotionPostProcessing 저장소는 건드리지 마.
 - MotionBERT(Z9)는 돌리지 마 (받은 코드를 내가 직접 확인해야 함).
 - 코드를 고쳐야 할 것 같으면 고치기 전에 무엇을 왜 바꾸는지 먼저 물어봐.
-- 다 끝나면 영상 폴더 지우는 명령(docs/gpu_rerun_all.md 6절)은 내가 확인한 뒤에 할 테니 실행하지 말고 보여만 줘.
+- 다 끝나도 영상 폴더 지우는 명령(docs/gpu_rerun_all.md 6절)은 실행하지 말고 보여만 줘.
 ```

@@ -12,11 +12,15 @@
   gvhmr  : GVHMR (colab/gvhmr_batch.py) → data/gvhmr_out/{train,test}
   convert: s28 --kicks, s18 → data/*_keypoints_gemx, *_keypoints_hmr, 그다음 s2 --source gemx, hmr
   cv     : 같은 PC 기준(E0_S_*)과 GEM-X 입력(E_H*), GVHMR 입력(T_H*) 교차검증 (시드 10 × 겹 배정 3), 짝 비교
+  sel    : (2차) 차는 사람 고르기. s60 상자 → GEM-X --boxes-from → s61 변환·어긋남 → s2 gemx_sel (docs/mocap_gemx_select.md)
+  cv2    : (2차) 1차에서 빠진 GPU 실험 전부 (CV2_TAGS). GVHMR 좌표가 없으면 hmr 실험은 건너뛰고 끝에 적는다
   mb     : (선택) Z9 MotionBERT. data/motionbert 를 먼저 준비해야 함 (docs/gpu_run_z.md 4절)
 
 사용 (저장소 scripts 폴더에서, 저장소 가상환경으로):
   python gpu_rerun_all.py
   python gpu_rerun_all.py --steps gemx gvhmr convert cv
+  python gpu_rerun_all.py --steps sel cv2       (2차: 1차가 끝난 PC에서)
+  python gpu_rerun_all.py --steps gvhmr convert cv cv2   (GVHMR 환경을 갖춘 뒤)
   python gpu_rerun_all.py --root C:/3DMoCap      (GEM-X, GVHMR, gemx_env, gvhmr_env 가 있는 폴더, 기본 C:/3DMoCap)
 """
 import argparse
@@ -43,6 +47,21 @@ CV_TAGS = ["E0_S_R0_mlp", "E0_S_R7_cnn", "E0_S_K1_synth",
            "T_H1_mlp_hmr", "T_H2_cnn_hmr", "T_H3_cnn_hmr_synth"]
 PAIRS = {"E_compare": ["E0_S_R0_mlp:E_H1_mlp_gemx", "E0_S_R7_cnn:E_H2_cnn_gemx", "E0_S_K1_synth:E_H3_cnn_gemx_synth"],
          "T_compare": ["E0_S_R0_mlp:T_H1_mlp_hmr", "E0_S_R7_cnn:T_H2_cnn_hmr", "E0_S_K1_synth:T_H3_cnn_hmr_synth"]}
+
+# 2차: 1차(CV_TAGS)에서 빠졌던 GPU 실험. 옵션은 저장된 args 그대로
+DROP20 = "J9-rbwBuPas,rDAIlfTFDqU,bmTVYlFzEyI,mCq88uV_JpA,RlxAAeqyAmA,dGQuQbhrFKo,RHvPB8NLPsg"  # GEM-X 어긋남 20% 초과 (results/gemx_track_mismatch.csv)
+CV2_GEMX = ["H0_R0_rerun", "H0_R7_rerun", "H0_K1_rerun", "E2_0_check_E_H1",
+            "E2_H1_mlp_gemx_sel", "E2_H2_cnn_gemx_sel", "E2_H3_cnn_gemx_sel_synth"]
+CV2_HMR = ["H1_mlp_hmr", "H2_cnn_hmr", "H3_cnn_hmr_synth", "H3b_cnn_hmr_synth_clean",
+           "H1_mlp_gvhmr", "H2_cnn_gvhmr", "H3_cnn_gvhmr_k1", "H3b_cnn_gvhmr_clean",
+           "S_H1_mlp_hmr", "S_H2_cnn_hmr", "S_H3_cnn_hmr_synth", "T0_H1_check",
+           "E0_T_H1_check", "E0_T_H2_cnn_hmr", "E0_T_H3_cnn_hmr_synth", "G_stgcn_hmr_post",
+           "E0_T_H1_check_drop20", "E0_T_H2_cnn_hmr_drop20", "E0_T_H3_cnn_hmr_synth_drop20"]
+PAIRS2 = {"E2_compare": ["E_H1_mlp_gemx:E2_H1_mlp_gemx_sel", "E_H2_cnn_gemx:E2_H2_cnn_gemx_sel",
+                         "E_H3_cnn_gemx_synth:E2_H3_cnn_gemx_sel_synth"],
+          "S_H_compare": ["S_R0_mlp:S_H1_mlp_hmr", "S_R7_cnn:S_H2_cnn_hmr", "S_K1_synth:S_H3_cnn_hmr_synth"],
+          "T_compare_drop20": ["E0_S_R0_mlp_drop20:E0_T_H1_check_drop20", "E0_S_R7_cnn_drop20:E0_T_H2_cnn_hmr_drop20",
+                               "E0_S_K1_synth_drop20:E0_T_H3_cnn_hmr_synth_drop20"]}
 
 
 def sh(cmd, cwd=HERE, log=None, env=None):
@@ -128,6 +147,47 @@ def step_gvhmr(a):
         "--out", DATA_DIR / "gvhmr_out"], cwd=Path(a.root) / "GVHMR")
 
 
+def step_sel(a):
+    root = Path(a.root)
+    boxes = DATA_DIR / "gemx_boxes" / "sel"
+    sh([env_py(a.root, "gemx"), HERE / "s60_person_track.py", "--videos", DATA_DIR / "kick_videos", "--out", boxes,
+        "--mp", "kicks", "--recursive", "--detector", root / "yolox_coco" / "yolox_x.onnx", "--rule", "mp", "--stitch",
+        "--overwrite"], cwd=root / "GEM-X")
+    sh([env_py(a.root, "gemx"), REPO / "colab" / "gemx_batch.py", "--videos", DATA_DIR / "kick_videos",
+        "--out", DATA_DIR / "gemx_out" / "sel", "--recursive", "--chunk-sec", "60", "--boxes-from", boxes], cwd=root / "GEM-X")
+    try:  # 앞부분(발차기 변환·어긋남)만 필요. 뒤의 AIST++ 평가는 데이터와 무관해서 실패해도 넘어간다
+        py("s61_gemx_select_eval.py")
+    except SystemExit as e:
+        print("s61 뒷부분 실패(발차기 변환이 됐으면 괜찮음):", e)
+    py("s2_build_dataset.py", "--source", "gemx_sel")
+
+
+def step_cv2(a):
+    from rerun_cpu import to_cli
+    have_hmr = (DATA_DIR / "dataset_hmr" / "videos.json").exists() and \
+        (DATA_DIR / "raw_keypoints_hmr" / "front_kick" / "8gKvAQPWbKE_95.7-125.5.npz").exists()  # 새 데이터에만 있는 영상
+    for src in (["raw", "gemx"] + (["hmr"] if have_hmr else [])):
+        py("s2_build_dataset.py", "--source", src, "--drop", DROP20, "--name", "drop20")
+    tags = CV2_GEMX + (CV2_HMR if have_hmr else [])
+    done_file = CV / "gpu_rerun_done.txt"
+    done = set(done_file.read_text().split()) if done_file.exists() else set()
+    for tag in tags:
+        if tag in done:
+            print(f"{tag}: 이미 끝남")
+            continue
+        args = json.load(open(CV / f"{tag}.json", encoding="utf-8"))["args"]
+        sh(to_cli(tag, args) + ["--device", "cuda"], log=CV / f"{tag}.log")
+        with open(done_file, "a") as f:
+            f.write(tag + "\n")
+    for out, pairs in PAIRS2.items():  # 필요한 결과가 없으면 (예: GVHMR 없음) 그 비교만 실패하고 넘어간다
+        try:
+            py("s20_seed_compare.py", "--out", out, "--pairs", *pairs)
+        except SystemExit as e:
+            print("비교 건너뜀:", e)
+    if not have_hmr:
+        print("GVHMR 새 좌표가 없어 hmr 실험", len(CV2_HMR), "개는 건너뜀:", " ".join(CV2_HMR))
+
+
 def step_convert(a):
     py("s28_gemx_to_mediapipe.py", "--kicks")
     py("s18_hmr_to_mediapipe.py")
@@ -154,14 +214,14 @@ def step_cv(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--steps", nargs="+", choices=STEPS + ["mb"], default=STEPS)
+    ap.add_argument("--steps", nargs="+", choices=STEPS + ["sel", "cv2", "mb"], default=STEPS)
     ap.add_argument("--root", default="C:/3DMoCap")
     a = ap.parse_args()
     import torch
     if not torch.cuda.is_available():
         raise SystemExit("CUDA를 못 찾음 (GPU용 torch 설치 확인)")
     print("GPU:", torch.cuda.get_device_name(0), "torch", torch.__version__)
-    for s in STEPS + ["mb"]:
+    for s in STEPS + ["sel", "cv2", "mb"]:
         if s in a.steps:
             print(f"\n===== {s} =====", flush=True)
             globals()[f"step_{s}"](a)
