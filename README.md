@@ -82,7 +82,7 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원�
 | 제공 코드 | 이 저장소 | 비고 |
 |---|---|---|
 | p1_create_raw_keypoints.py | s0_download_sources.py → s1_extract_keypoints.py | 영상 받기와 MediaPipe 좌표. 결과(키포인트)가 저장소에 있어 생략 가능 |
-| p1_2_post_processing.py | s1b_postprocess.py | 후처리 좌표는 비교 실험에만 썼다. 1D-CNN에서 0.061 낮아져 최종 모델은 원본 좌표를 쓴다 (보고서 표 A1) |
+| p1_2_post_processing.py | s1b_postprocess.py | 후처리 좌표는 비교 실험에만 썼다. 1D-CNN에서 차이가 없어서(+0.000) 최종 모델은 원본 좌표를 쓴다 (보고서 4.2) |
 | p2_create_dataset.py | s2_build_dataset.py | 같은 윈도우(30프레임, 간격 15), 영상 단위 분리. test 영상은 따로 둔다 |
 | p3_train_mlp.py | s6_cv.py, s7_final.py | 클래스 수를 labels.json에서 읽음. MLP(제공 구조)와 1D-CNN |
 | p4_predict.py | s89_predict.py, s8_demo_overlay.py | 저장된 모델로 예측, 영상 위에 라벨과 확률 표시 |
