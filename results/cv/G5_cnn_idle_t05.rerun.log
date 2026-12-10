@@ -1,0 +1,4 @@
+[G5_cnn_idle_t05] folds 0 seed 42: bal_acc 0.308 | kick 0.379 | video 0.261 | front 0.13 round 0.43 torna 0.36
+[G5_cnn_idle_t05] folds 0 seed 43: bal_acc 0.317 | kick 0.408 | video 0.261 | front 0.17 round 0.38 torna 0.40
+[G5_cnn_idle_t05] folds 0 seed 44: bal_acc 0.340 | kick 0.390 | video 0.348 | front 0.33 round 0.30 torna 0.39
+→ G5_cnn_idle_t05: bal_acc 0.322 ± 0.013, kick 0.392 ± 0.012, video 0.290

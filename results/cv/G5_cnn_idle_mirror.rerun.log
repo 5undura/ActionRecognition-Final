@@ -1,0 +1,4 @@
+[G5_cnn_idle_mirror] folds 0 seed 42: bal_acc 0.297 | kick 0.369 | video 0.435 | front 0.17 round 0.54 torna 0.18
+[G5_cnn_idle_mirror] folds 0 seed 43: bal_acc 0.315 | kick 0.354 | video 0.391 | front 0.17 round 0.45 torna 0.33
+[G5_cnn_idle_mirror] folds 0 seed 44: bal_acc 0.335 | kick 0.348 | video 0.304 | front 0.31 round 0.41 torna 0.29
+→ G5_cnn_idle_mirror: bal_acc 0.316 ± 0.016, kick 0.357 ± 0.009, video 0.377

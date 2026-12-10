@@ -1,0 +1,4 @@
+[G4_cnn] folds 0 seed 42: bal_acc 0.390 | kick 0.371 | video 0.478 | front 0.21 round 0.43 torna 0.53
+[G4_cnn] folds 0 seed 43: bal_acc 0.414 | kick 0.405 | video 0.435 | front 0.16 round 0.53 torna 0.56
+[G4_cnn] folds 0 seed 44: bal_acc 0.431 | kick 0.417 | video 0.522 | front 0.14 round 0.54 torna 0.61
+→ G4_cnn: bal_acc 0.412 ± 0.017, kick 0.398 ± 0.019, video 0.478

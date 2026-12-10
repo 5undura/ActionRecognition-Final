@@ -85,3 +85,12 @@ G1_raw_idle
 G1_ours_idle
 G2_ours_leg
 G2_ours_idle_leg
+G4_cnn
+G4_cnn_idle
+G2m_ours_mirror
+G2m_ours_idle_mirror
+G4_cnn_idle_leg
+G5_cnn_idle_raw
+G5_cnn_idle_t03
+G5_cnn_idle_mirror
+G5_cnn_idle_t05

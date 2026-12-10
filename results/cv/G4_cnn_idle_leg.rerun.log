@@ -1,0 +1,4 @@
+[G4_cnn_idle_leg] folds 0 seed 42: bal_acc 0.317 | kick 0.352 | video 0.217 | front 0.16 round 0.48 torna 0.31
+[G4_cnn_idle_leg] folds 0 seed 43: bal_acc 0.359 | kick 0.325 | video 0.348 | front 0.14 round 0.65 torna 0.29
+[G4_cnn_idle_leg] folds 0 seed 44: bal_acc 0.330 | kick 0.311 | video 0.304 | front 0.13 round 0.51 torna 0.35
+→ G4_cnn_idle_leg: bal_acc 0.336 ± 0.018, kick 0.329 ± 0.017, video 0.290

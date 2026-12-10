@@ -1,0 +1,4 @@
+[G2m_ours_idle_mirror] folds 0 seed 42: bal_acc 0.386 | kick 0.393 | video 0.348 | front 0.16 round 0.76 torna 0.23
+[G2m_ours_idle_mirror] folds 0 seed 43: bal_acc 0.288 | kick 0.341 | video 0.304 | front 0.21 round 0.28 torna 0.38
+[G2m_ours_idle_mirror] folds 0 seed 44: bal_acc 0.351 | kick 0.359 | video 0.261 | front 0.18 round 0.60 torna 0.27
+→ G2m_ours_idle_mirror: bal_acc 0.342 ± 0.041, kick 0.364 ± 0.022, video 0.304
