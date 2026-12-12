@@ -8,7 +8,8 @@ test 영상 위에 프레임마다 예측한 동작과 확률을 그리고, 영�
   - 위쪽 큰 글씨: 지금 예측한 발차기 (발차기 윈도우일 때만). 서 있는 장면은 'standing (no kick)'으로 표시
   - 클래스별 확률 막대
   - 아래쪽: 이 영상 전체 판정과 정답, 맞으면 초록 / 틀리면 빨강
-  - 처음 3초: 클래스 이름 안내 화면
+  - 처음 4초: 제목·클래스 색·화면 읽는 법, 영상 사이 1.5초: 몇 번째 test 영상인지와 정답
+  - 영상 순서: 앞차기, 돌려차기, 돌개차기 순으로 모은다
 
 길이: 데모는 1~3분이어야 해서, 긴 영상은 첫 발차기 2초 전부터 --max-sec 초만 쓴다.
 
@@ -108,13 +109,41 @@ def skeleton_frames(npz_path, start, stop):
         yield img
 
 
-def title_card(names, fps):
-    img = np.zeros((H, W, 3), np.uint8)
-    text(img, "Taekwondo kick recognition (unseen test videos)", (60, 200), 1.2)
+BG = (40, 30, 22)   # BGR: 짙은 남색 배경
+
+
+def center(img, s, y, scale, color=(255, 255, 255), thick=2):
+    (w, _), _ = cv2.getTextSize(s, cv2.FONT_HERSHEY_SIMPLEX, scale, thick)
+    cv2.putText(img, s, ((W - w) // 2, y), cv2.FONT_HERSHEY_SIMPLEX, scale, color, thick, cv2.LINE_AA)
+
+
+def title_card(names, fps, n_videos):
+    """처음 4초: 제목, 클래스 색, 화면 읽는 법."""
+    img = np.full((H, W, 3), BG, np.uint8)
+    center(img, "Taekwondo Kick Recognition", 150, 1.7, (255, 255, 255), 3)
+    center(img, f"MediaPipe 3D pose -> PyTorch classifier  |  {n_videos} test videos never used in training", 205, 0.75, (200, 200, 200), 1)
+    cv2.line(img, (340, 240), (W - 340, 240), (120, 110, 100), 1)
+    widths = [55 + cv2.getTextSize(SHOW[n], cv2.FONT_HERSHEY_SIMPLEX, 1.0, 2)[0][0] for n in names]
+    gap = 90
+    x = (W - sum(widths) - gap * (len(names) - 1)) // 2
     for c, n in enumerate(names):
-        text(img, f"{c}. {SHOW[n]}", (100, 300 + c * 60), 1.1, COLORS[c])
-    text(img, "label shown only while a leg is raised; standing frames are not judged", (60, 560), 0.7, (200, 200, 200), 1)
-    return [img] * int(3 * fps)
+        cv2.rectangle(img, (x, 300), (x + 40, 340), COLORS[c], -1)
+        cv2.putText(img, SHOW[n], (x + 55, 332), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
+        x += widths[c] + gap
+    lines = ["Top: predicted kick and class probabilities for the current 30-frame window",
+             "Bottom: verdict for the whole video vs. true label (green = correct, red = wrong)",
+             "A kick is judged only while the ankle is above hip - 0.4 m; otherwise 'standing'"]
+    for k, l in enumerate(lines):
+        center(img, l, 440 + k * 45, 0.7, (220, 220, 220), 1)
+    return [img] * int(4 * fps)
+
+
+def video_card(k, n, actual, fps):
+    """영상 사이 1.5초: 몇 번째 영상인지와 정답."""
+    img = np.full((H, W, 3), BG, np.uint8)
+    center(img, f"Test video {k} / {n}", 320, 1.4, (255, 255, 255), 3)
+    center(img, f"true label: {SHOW[actual]}", 400, 1.0, (220, 220, 220), 2)
+    return [img] * int(1.5 * fps)
 
 
 def main():
@@ -129,15 +158,21 @@ def main():
     a = ap.parse_args()
     caps = {}   # 영상 앞 4글자 -> (점수, 그림)
     out_dir = ROOT / "results" / ("predict" if a.from_predict else "final") / a.tag
-    tls = sorted((out_dir / "timeline").glob("*.json"))
+    order = {"front_kick": 0, "roundhouse_kick": 1, "tornado_kick": 2}
+    tls = sorted((out_dir / "timeline").glob("*.json"),
+                 key=lambda p: (order.get(json.load(open(p)).get("actual"), 3), p.name))   # 클래스별로 모아 보여 준다
     out_name = "demo_skeleton.mp4" if a.skeleton else "demo.mp4"
     writer = cv2.VideoWriter(str(out_dir / out_name), cv2.VideoWriter_fourcc(*"mp4v"), a.fps, (W, H))
     names = json.load(open(tls[0]))["names"]
-    for f in title_card(names, a.fps):
+    for f in title_card(names, a.fps, len(tls)):
         writer.write(f)
-    total = 3.0
-    for p in tls:
+    total = 4.0
+    for k, p in enumerate(tls, 1):
         tl = json.load(open(p))
+        if tl.get("actual") is not None:
+            for f in video_card(k, len(tls), tl["actual"], a.fps):
+                writer.write(f)
+            total += 1.5
         by_frame = {e["frame"]: e for e in tl["frames"]}
         kicks = [e["frame"] for e in tl["frames"] if e["kick"]]
         if a.skeleton:
