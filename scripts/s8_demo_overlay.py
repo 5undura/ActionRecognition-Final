@@ -5,10 +5,11 @@ s7_final.py가 저장한 타임라인(results/final/<tag>/timeline/<영상>.json
 test 영상 위에 프레임마다 예측한 동작과 확률을 그리고, 영상들을 하나로 이어 붙인다.
 
 화면에 그리는 것
-  - 위쪽 큰 글씨: 지금 예측한 발차기 (발차기 윈도우일 때만). 서 있는 장면은 'standing (no kick)'으로 표시
-  - 클래스별 확률 막대
-  - 아래쪽: 이 영상 전체 판정과 정답, 맞으면 초록 / 틀리면 빨강
-  - 처음 4초: 제목·클래스 색·화면 읽는 법, 영상 사이 1.5초: 몇 번째 test 영상인지와 정답
+  - 왼쪽 위 패널: 지금 예측한 발차기와 클래스별 확률 막대 (발차기 윈도우일 때만 크게 표시, 서 있는 장면은 'Standing, not judged')
+  - 오른쪽 위: 몇 번째 test 영상인지
+  - 아래 가운데: 이 영상 전체 판정과 정답, 맞으면 초록 CORRECT / 틀리면 빨강 WRONG
+  - 처음 5초: 제목·클래스 색·화면 읽는 법, 영상 사이 2초: 몇 번째 test 영상인지와 정답 (앞뒤로 서서히 밝아짐)
+  - 글자는 Pillow로 TrueType 글꼴(맥은 Helvetica Neue, 없으면 matplotlib의 DejaVu Sans)을 쓴다
   - 영상 순서: 앞차기, 돌려차기, 돌개차기 순으로 모은다
 
 길이: 데모는 1~3분이어야 해서, 긴 영상은 첫 발차기 2초 전부터 --max-sec 초만 쓴다.
@@ -30,6 +31,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 W, H = 1280, 720
@@ -52,30 +54,116 @@ def text(img, s, org, scale=1.0, color=(255, 255, 255), thick=2):
     cv2.putText(img, s, org, cv2.FONT_HERSHEY_SIMPLEX, scale, color, thick, cv2.LINE_AA)
 
 
-def draw(img, entry, names, verdict, actual):
-    overlay = img.copy()
-    cv2.rectangle(overlay, (0, 0), (W, 150), (0, 0, 0), -1)
-    cv2.rectangle(overlay, (0, H - 60), (W, H), (0, 0, 0), -1)
-    img[:] = cv2.addWeighted(overlay, 0.5, img, 0.5, 0)
+# ---- 글꼴: OpenCV 기본 글꼴은 거칠어서 Pillow로 TrueType 글꼴을 쓴다 (Pillow는 matplotlib과 같이 설치됨)
+FONT_CANDIDATES = ["/System/Library/Fonts/HelveticaNeue.ttc", "/System/Library/Fonts/Helvetica.ttc",
+                   "/System/Library/Fonts/Supplemental/Arial.ttf", "/Library/Fonts/Arial.ttf"]
+
+
+def _find_fonts():
+    import matplotlib
+    mpl = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
+    for path in FONT_CANDIDATES:
+        if not Path(path).exists():
+            continue
+        if path.endswith(".ttc"):
+            styles = {}
+            for i in range(12):
+                try:
+                    styles.setdefault(ImageFont.truetype(path, 10, index=i).getname()[1], i)
+                except OSError:
+                    break
+            if "Regular" in styles and "Bold" in styles:
+                return (path, styles["Regular"]), (path, styles["Bold"])
+        else:
+            bold = path.replace(".ttf", " Bold.ttf")
+            return (path, 0), ((bold if Path(bold).exists() else path), 0)
+    return (str(mpl / "DejaVuSans.ttf"), 0), (str(mpl / "DejaVuSans-Bold.ttf"), 0)
+
+
+_FONTS, _CACHE = None, {}
+
+
+def font(size, bold=False):
+    global _FONTS
+    if _FONTS is None:
+        _FONTS = _find_fonts()
+    key = (size, bold)
+    if key not in _CACHE:
+        path, idx = _FONTS[1 if bold else 0]
+        _CACHE[key] = ImageFont.truetype(path, size, index=idx)
+    return _CACHE[key]
+
+
+def rgb(bgr):
+    return bgr[2], bgr[1], bgr[0]
+
+
+def tw(d, s, f):
+    return d.textlength(s, font=f)
+
+
+def blend(img, layer):
+    """RGBA 레이어(Pillow)를 BGR 프레임 위에 덮는다."""
+    arr = np.asarray(layer).astype(np.float32)
+    al = arr[..., 3:4] / 255.0
+    img[:] = (img * (1 - al) + arr[..., [2, 1, 0]] * al).astype(np.uint8)
+
+
+PANEL = (12, 16, 24, 175)      # 반투명 남색 판
+MUTED = (170, 178, 190, 255)
+GREEN, RED = (72, 199, 116, 255), (235, 87, 87, 255)
+
+
+def draw(img, entry, names, verdict, actual, chip=None):
+    """한 프레임 위에 예측 패널(왼쪽 위), 영상 정보(오른쪽 위), 영상 판정(아래 가운데)을 그린다."""
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    x0, y0, pw = 28, 28, 500
+    d.rounded_rectangle((x0, y0, x0 + pw, y0 + 196), 18, fill=PANEL)
+    d.text((x0 + 22, y0 + 16), "WINDOW PREDICTION", font=font(15, True), fill=MUTED)
     if entry is None:
-        text(img, "no person detected", (20, 50), 1.2, (180, 180, 180))
+        d.text((x0 + 22, y0 + 42), "No person detected", font=font(32, True), fill=MUTED)
+        p = None
     else:
         p = entry["probs"]
         top = int(np.argmax(p))
         if entry["kick"]:
-            text(img, f"{SHOW[names[top]]}  {p[top] * 100:.0f}%", (20, 55), 1.5, COLORS[top], 3)
+            d.text((x0 + 22, y0 + 40), SHOW[names[top]], font=font(36, True), fill=rgb(COLORS[top]) + (255,))
+            pct = f"{p[top] * 100:.0f}%"
+            d.text((x0 + pw - 22 - tw(d, pct, font(36, True)), y0 + 40), pct, font=font(36, True), fill=(255, 255, 255, 255))
         else:
-            text(img, "standing (no kick)", (20, 55), 1.2, (200, 200, 200))
-        for c, n in enumerate(names):
-            y = 80 + c * 22
-            cv2.rectangle(img, (20, y), (20 + int(300 * p[c]), y + 16), COLORS[c], -1)
-            text(img, f"{SHOW[n]} {p[c] * 100:.0f}%", (330, y + 14), 0.5, (255, 255, 255), 1)
+            d.text((x0 + 22, y0 + 44), "Standing, not judged", font=font(30, True), fill=MUTED)
+    for c, n in enumerate(names):
+        y = y0 + 100 + c * 30
+        d.text((x0 + 22, y), SHOW[n], font=font(17), fill=(225, 230, 238, 255))
+        bx, bw = x0 + 190, 220
+        d.rounded_rectangle((bx, y + 4, bx + bw, y + 18), 7, fill=(255, 255, 255, 40))
+        if p is not None and p[c] > 0.03:
+            d.rounded_rectangle((bx, y + 4, bx + int(bw * p[c]), y + 18), 7, fill=rgb(COLORS[c]) + (255,))
+        if p is not None:
+            v = f"{p[c] * 100:.0f}%"
+            d.text((x0 + pw - 22 - tw(d, v, font(17)), y), v, font=font(17), fill=(225, 230, 238, 255))
+    if chip:
+        f = font(18, True)
+        cw = tw(d, chip, f) + 36
+        d.rounded_rectangle((W - 28 - cw, 28, W - 28, 70), 21, fill=PANEL)
+        d.text((W - 28 - cw + 18, 38), chip, font=f, fill=(235, 238, 244, 255))
     if actual is None:   # 정답을 모르는 새 영상 (s89_predict.py)
-        text(img, f"video verdict: {SHOW[verdict]}", (20, H - 20), 0.8)
-        return
-    ok = verdict == actual
-    text(img, f"video verdict: {SHOW[verdict]}   (true: {SHOW[actual]})  {'CORRECT' if ok else 'WRONG'}",
-         (20, H - 20), 0.8, (80, 220, 80) if ok else (60, 60, 240))
+        parts = [("Video verdict  ", MUTED), (SHOW[verdict], (255, 255, 255, 255))]
+    else:
+        ok = verdict == actual
+        parts = [("Video verdict  ", MUTED), (SHOW[verdict], (255, 255, 255, 255)),
+                 ("   true  ", MUTED), (SHOW[actual], (255, 255, 255, 255)),
+                 ("   CORRECT" if ok else "   WRONG", GREEN if ok else RED)]
+    f = font(22, True)
+    total = sum(tw(d, t, f) for t, _ in parts) + 48
+    bx = (W - total) / 2
+    d.rounded_rectangle((bx, H - 76, bx + total, H - 28), 24, fill=PANEL)
+    x = bx + 24
+    for t, col in parts:
+        d.text((x, H - 66), t, font=f, fill=col)
+        x += tw(d, t, f)
+    blend(img, layer)
 
 
 # MediaPipe 33관절 중 몸통·팔·다리 연결 (얼굴 점은 코만 쓴다)
@@ -109,41 +197,69 @@ def skeleton_frames(npz_path, start, stop):
         yield img
 
 
-BG = (40, 30, 22)   # BGR: 짙은 남색 배경
+def background():
+    """세로 그라데이션 배경 (짙은 남색)."""
+    t = np.linspace(0, 1, H)[:, None, None]
+    top, bot = np.array([46, 30, 22]), np.array([20, 12, 8])          # BGR
+    return np.broadcast_to(top * (1 - t) + bot * t, (H, W, 3)).astype(np.uint8).copy()
 
 
-def center(img, s, y, scale, color=(255, 255, 255), thick=2):
-    (w, _), _ = cv2.getTextSize(s, cv2.FONT_HERSHEY_SIMPLEX, scale, thick)
-    cv2.putText(img, s, ((W - w) // 2, y), cv2.FONT_HERSHEY_SIMPLEX, scale, color, thick, cv2.LINE_AA)
+def fade(frames, fps, sec=0.4):
+    """카드 앞뒤를 검은 화면에서 서서히 밝아지고 어두워지게."""
+    n = max(1, int(sec * fps))
+    out = []
+    for i, f in enumerate(frames):
+        k = min(1.0, (i + 1) / n, (len(frames) - i) / n)
+        out.append((f * k).astype(np.uint8) if k < 1 else f)
+    return out
+
+
+def ctext(d, s, y, f, fill):
+    d.text(((W - tw(d, s, f)) / 2, y), s, font=f, fill=fill)
 
 
 def title_card(names, fps, n_videos):
-    """처음 4초: 제목, 클래스 색, 화면 읽는 법."""
-    img = np.full((H, W, 3), BG, np.uint8)
-    center(img, "Taekwondo Kick Recognition", 150, 1.7, (255, 255, 255), 3)
-    center(img, f"MediaPipe 3D pose -> PyTorch classifier  |  {n_videos} test videos never used in training", 205, 0.75, (200, 200, 200), 1)
-    cv2.line(img, (340, 240), (W - 340, 240), (120, 110, 100), 1)
-    widths = [55 + cv2.getTextSize(SHOW[n], cv2.FONT_HERSHEY_SIMPLEX, 1.0, 2)[0][0] for n in names]
-    gap = 90
-    x = (W - sum(widths) - gap * (len(names) - 1)) // 2
+    """처음 5초: 제목, 클래스 색, 화면 읽는 법."""
+    base = background()
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    ctext(d, "AI & MACHINE LEARNING  FINAL PROJECT", 112, font(16, True), (120, 160, 230, 255))
+    ctext(d, "Taekwondo Kick Recognition", 140, font(62, True), (255, 255, 255, 255))
+    ctext(d, f"MediaPipe 3D pose  >  PyTorch classifier   \u00b7   {n_videos} test videos never used in training",
+          226, font(20), MUTED)
+    f = font(22, True)
+    widths = [tw(d, SHOW[n], f) + 64 for n in names]
+    gap = 22
+    x = (W - sum(widths) - gap * (len(names) - 1)) / 2
     for c, n in enumerate(names):
-        cv2.rectangle(img, (x, 300), (x + 40, 340), COLORS[c], -1)
-        cv2.putText(img, SHOW[n], (x + 55, 332), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
+        d.rounded_rectangle((x, 292, x + widths[c], 340), 24, fill=(255, 255, 255, 22), outline=rgb(COLORS[c]) + (255,), width=2)
+        d.ellipse((x + 20, 309, x + 34, 323), fill=rgb(COLORS[c]) + (255,))
+        d.text((x + 44, 302), SHOW[n], font=f, fill=(255, 255, 255, 255))
         x += widths[c] + gap
-    lines = ["Top: predicted kick and class probabilities for the current 30-frame window",
-             "Bottom: verdict for the whole video vs. true label (green = correct, red = wrong)",
-             "A kick is judged only while the ankle is above hip - 0.4 m; otherwise 'standing'"]
-    for k, l in enumerate(lines):
-        center(img, l, 440 + k * 45, 0.7, (220, 220, 220), 1)
-    return [img] * int(4 * fps)
+    d.rounded_rectangle((200, 392, W - 200, 586), 18, fill=(255, 255, 255, 14))
+    rows = [("Top left", "prediction for the current 30-frame window (about 1 s)"),
+            ("Bottom", "verdict for the whole video, compared with the true label"),
+            ("Note", "judged only while an ankle is raised (above hip height - 0.4 m)")]
+    for k, (h, t) in enumerate(rows):
+        y = 416 + k * 54
+        d.text((240, y), h, font=font(19, True), fill=(120, 160, 230, 255))
+        d.text((370, y), t, font=font(19), fill=(225, 230, 238, 255))
+    blend(base, layer)
+    return fade([base] * int(5 * fps), fps)
 
 
-def video_card(k, n, actual, fps):
-    """영상 사이 1.5초: 몇 번째 영상인지와 정답."""
-    img = np.full((H, W, 3), BG, np.uint8)
-    center(img, f"Test video {k} / {n}", 320, 1.4, (255, 255, 255), 3)
-    center(img, f"true label: {SHOW[actual]}", 400, 1.0, (220, 220, 220), 2)
-    return [img] * int(1.5 * fps)
+def video_card(k, n, actual, names, fps):
+    """영상 사이 2초: 몇 번째 영상인지와 정답."""
+    base = background()
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    col = rgb(COLORS[names.index(actual)]) + (255,)
+    ctext(d, f"TEST VIDEO {k:02d} / {n:02d}", 268, font(20, True), MUTED)
+    ctext(d, SHOW[actual], 302, font(64, True), col)
+    d.rounded_rectangle((W / 2 - 40, 396, W / 2 + 40, 400), 2, fill=col)
+    ctext(d, "true label", 414, font(18), MUTED)
+    blend(base, layer)
+    return fade([base] * int(2 * fps), fps)
 
 
 def main():
@@ -162,17 +278,20 @@ def main():
     tls = sorted((out_dir / "timeline").glob("*.json"),
                  key=lambda p: (order.get(json.load(open(p)).get("actual"), 3), p.name))   # 클래스별로 모아 보여 준다
     out_name = "demo_skeleton.mp4" if a.skeleton else "demo.mp4"
-    writer = cv2.VideoWriter(str(out_dir / out_name), cv2.VideoWriter_fourcc(*"mp4v"), a.fps, (W, H))
+    writer = cv2.VideoWriter(str(out_dir / out_name), cv2.VideoWriter_fourcc(*"avc1"), a.fps, (W, H))
+    if not writer.isOpened():   # H.264를 못 쓰는 OpenCV면 예전 코덱으로
+        writer = cv2.VideoWriter(str(out_dir / out_name), cv2.VideoWriter_fourcc(*"mp4v"), a.fps, (W, H))
     names = json.load(open(tls[0]))["names"]
     for f in title_card(names, a.fps, len(tls)):
         writer.write(f)
-    total = 4.0
+    total = 5.0
     for k, p in enumerate(tls, 1):
         tl = json.load(open(p))
         if tl.get("actual") is not None:
-            for f in video_card(k, len(tls), tl["actual"], a.fps):
+            for f in video_card(k, len(tls), tl["actual"], names, a.fps):
                 writer.write(f)
-            total += 1.5
+            total += 2.0
+        chip = f"Test {k} / {len(tls)}"
         by_frame = {e["frame"]: e for e in tl["frames"]}
         kicks = [e["frame"] for e in tl["frames"] if e["kick"]]
         if a.skeleton:
@@ -185,7 +304,7 @@ def main():
             n = 0
             for i, img in enumerate(skeleton_frames(kp, start, start + int(a.max_sec * a.fps)), start):
                 e = by_frame.get(i)
-                draw(img, e, names, tl["verdict"], tl["actual"])
+                draw(img, e, names, tl["verdict"], tl["actual"], chip)
                 writer.write(img)
                 n += 1
                 if a.captures and e is not None and e["kick"]:
@@ -212,7 +331,7 @@ def main():
                 break
             img = letterbox(frame)
             e = by_frame.get(i)
-            draw(img, e, names, tl["verdict"], tl["actual"])
+            draw(img, e, names, tl["verdict"], tl["actual"], chip)
             writer.write(img)
             if a.captures and e is not None and e["kick"]:
                 key, score = capture_score(tl["video"], e, names, tl["actual"])
