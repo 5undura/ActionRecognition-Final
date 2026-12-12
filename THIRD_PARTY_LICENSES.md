@@ -39,3 +39,6 @@
 - MADS: Zhang, Liu, Zhou, Leung, Chan, "Martial Arts, Dancing and Sports Dataset: a Challenging Stereo and Multi-View Dataset for 3D Human Pose Estimation", Image and Vision Computing 61:22-39, 2017 (visal.cs.cityu.edu.hk/research/mads). Copyright (c) 2017 Weichen Zhang, Antoni Chan, City University of Hong Kong.
 - 가라테 마커 데이터 (6.4 높이 복원 검증): figshare, doi:10.6084/m9.figshare.12315629. 원본은 올리지 않았고 계산 결과만 `results/capture/`에 있다.
 - 태권도 영상: 유튜브 공개 영상. 주소, 구간, 채널은 `sources.csv`. 영상은 올리지 않았다.
+
+## Inter 글꼴 (assets/fonts)
+데모 영상(`scripts/s8_demo_overlay.py`)의 글자에 쓴다. Inter 4.1, The Inter Project Authors, SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). 받은 곳: https://github.com/rsms/inter
