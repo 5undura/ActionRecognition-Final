@@ -1,5 +1,5 @@
 """
-[32단계] 공중 판정 규칙 (c)를 새 AIST++ 30시퀀스에서 한 번만 확인한다 (docs/mocap_flight_confirm.md)
+[32단계] 공중 판정 규칙 (c)를 새 AIST++ 30시퀀스에서 한 번만 확인한다 (docs/mocap/mocap_flight_confirm.md)
 
 실험 X(s26_flight_fix.py)에서 탐색으로 찾은 (c) "세계 좌표의 가장 낮은 발 점도 5cm 이상 올라가야 공중"을 주 규칙으로 미리 정했다.
 규칙 none / c / N을 s26의 height_with_rule 그대로 s22 evaluate의 높이 복원(Ga2) 자리에 끼운다. s17, s22, s26, s28은 고치지 않는다.
@@ -164,7 +164,7 @@ def fd(p, nd=2):
 
 def write_md(r, path):
     L = ["# 공중 판정 규칙 (c) 확인: 새 AIST++ 30시퀀스", "",
-         f"계획: `docs/mocap_flight_confirm.md`. 주 규칙 (c) 기준값 {RISE_3D * 100:.0f}cm, 높이 허용 +{HEIGHT_MARGIN_CM}cm. "
+         f"계획: `docs/mocap/mocap_flight_confirm.md`. 주 규칙 (c) 기준값 {RISE_3D * 100:.0f}cm, 높이 허용 +{HEIGHT_MARGIN_CM}cm. "
          "숫자는 시퀀스 평균, 짝 차이는 시퀀스 단위 부트스트랩 95% 구간.", ""]
     for est, s in r["estimators"].items():
         L += [f"## {est} (시퀀스 {s['n']}개, 정답 점프 {s['n_jumps']}개 / 점프 있는 시퀀스 {s['n_jump_seqs']}개)", "",

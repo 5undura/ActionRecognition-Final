@@ -1,5 +1,5 @@
 """
-[40단계] AIST++ 기존 30시퀀스를 카메라 c02~c09로 받고 MediaPipe 키포인트를 뽑는다 (docs/mocap_views.md)
+[40단계] AIST++ 기존 30시퀀스를 카메라 c02~c09로 받고 MediaPipe 키포인트를 뽑는다 (docs/mocap/mocap_views.md)
 
 s16_gt_fetch_aist.py를 고치지 않고 함수(download, extract, VIDEO_URL)만 불러 쓴다.
   영상: data/gt_aist/videos_views/c0X/<시퀀스 c0X>.mp4 (저장소에 안 올림)

@@ -23,7 +23,7 @@
       python s16_gt_fetch_aist.py --step 1        # 60fps 그대로 한 번 더 (data/aist_keypoints/fps60/)
       python s16_gt_fetch_aist.py --n-scale 0.34  # 10시퀀스로 줄일 때
       python s16_gt_fetch_aist.py --subset-file ../data/aist_gt_new/subset.txt --gt-name aist_gt_new \
-             --kp-name aist_keypoints_new --video-dir ../data/gt_aist/videos_new   # 미리 정한 목록 (docs/mocap_flight_confirm.md)
+             --kp-name aist_keypoints_new --video-dir ../data/gt_aist/videos_new   # 미리 정한 목록 (docs/mocap/mocap_flight_confirm.md)
 """
 import argparse
 import json
@@ -160,7 +160,7 @@ def main():
     ap.add_argument("--n-scale", type=float, default=1.0, help="시퀀스 수를 이 비율로 줄임 (멈춤 규칙용, 0.34면 약 10개)")
     ap.add_argument("--skip-extract", action="store_true", help="받기와 정답 정리만")
     ap.add_argument("--overwrite", action="store_true")
-    ap.add_argument("--subset-file", default=None, help="고르는 규칙 대신 이 목록 파일의 시퀀스를 씀 (docs/mocap_flight_confirm.md)")
+    ap.add_argument("--subset-file", default=None, help="고르는 규칙 대신 이 목록 파일의 시퀀스를 씀 (docs/mocap/mocap_flight_confirm.md)")
     ap.add_argument("--gt-name", default="aist_gt", help="정답 부분집합 폴더 이름 (data/ 아래)")
     ap.add_argument("--kp-name", default="aist_keypoints", help="MediaPipe 키포인트 폴더 이름 (data/ 아래)")
     ap.add_argument("--video-dir", default=None, help="영상을 받을 폴더 (기본 data/gt_aist/videos)")

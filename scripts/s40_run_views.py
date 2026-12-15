@@ -1,5 +1,5 @@
 """
-[40단계] c02~c09 영상을 GEM-X와 GVHMR로 돌린다 (docs/mocap_views.md)
+[40단계] c02~c09 영상을 GEM-X와 GVHMR로 돌린다 (docs/mocap/mocap_views.md)
 
 colab/gemx_batch.py, colab/gvhmr_batch.py는 고치지 않고 카메라마다 그대로 부른다. 두 추정기를 동시에 돌린다(GPU 하나, VRAM 32GB 안).
 두 batch 스크립트 모두 이미 있는 npz는 건너뛰므로, 끊기면 같은 명령을 다시 실행하면 이어서 한다.

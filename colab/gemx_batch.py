@@ -1,4 +1,4 @@
-"""GEM-X(NVIDIA, SOMA 77관절 몸 모델)로 영상마다 3D 관절을 구해 npz로 저장한다 (docs/mocap_gemx.md)
+"""GEM-X(NVIDIA, SOMA 77관절 몸 모델)로 영상마다 3D 관절을 구해 npz로 저장한다 (docs/mocap/mocap_gemx.md)
 
 GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같은 이름을 써서 s17·s22가 그대로 읽게 한다.
   joints_incam  (T,77,3) 카메라 좌표 [m] (OpenCV: x 오른쪽, y 아래, z 앞)
@@ -11,7 +11,7 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
   그래서 src_frames가 s16의 MediaPipe 추출(--step 2)과 1:1로 맞는다. GEM-X는 이것을 다시 30fps로 맞추는데(ffmpeg fps=30),
   이미 30fps라 프레임 수가 같아야 한다. 다르면 그 영상은 저장하지 않고 멈춘다.
 카메라: 기본은 고정 (camera.mode = static). 초점거리는 GEM-X 기본값(화면 대각선 길이, GVHMR과 같음).
-  --camera-mode background (docs/mocap_camera.md): GEM-X가 배경 SIFT 특징점의 호모그래피로 프레임 간 카메라 회전을 추정해
+  --camera-mode background (docs/mocap/mocap_camera.md): GEM-X가 배경 SIFT 특징점의 호모그래피로 프레임 간 카메라 회전을 추정해
   동작 네트워크 조건(카메라 각속도)에 넣는다. 회전만 추정하고 줌·이동은 모른다. 추정이 실패한 영상은 저장하지 않고
   log.csv에 실패로 적은 뒤 넘어간다. 출력에 camera_mode를 늘 저장하고, background이면 camera_R_w2c (T,3,3),
   camera_skipped_frames, camera_max_gap도 저장한다 (조각으로 나눈 영상은 camera_mode만).
@@ -34,12 +34,12 @@ GVHMR용 gvhmr_batch.py와 같은 역할이다. 출력 npz는 GVHMR npz와 같�
 --align-chunks (주지 않으면 전과 같음): 조각마다 GEM-X 세계 좌표의 원점과 방향이 달라서 이어 붙인 프레임에서 골반이
   65~200cm 튄다(발차기 60초 넘는 영상 7개). 겹친 프레임의 세계 좌표 관절로 뒤 조각을 앞 조각에 세로축 회전 + 이동으로 맞추고
   global_orient도 같이 돌린다. 맞춘 양과 남은 차이를 chunk_align_yaw_deg, chunk_align_shift_m, chunk_align_resid_mm로 저장한다.
---shared-shape S1|S2 (docs/mocap_shared_shape.md, 주지 않으면 전과 같음): 조각마다 GEM-X를 따로 돌리면 몸 모양·크기
+--shared-shape S1|S2 (docs/mocap/mocap_shared_shape.md, 주지 않으면 전과 같음): 조각마다 GEM-X를 따로 돌리면 몸 모양·크기
   (identity_coeffs, scale_params)도 조각마다 달라 BVH 뼈 길이가 조각 경계에서 바뀐다. 조각 결과가 다 나온 뒤 하나로 정해
   (S1 조각마다 고른 프레임 수로 가중한 평균, S2 첫 조각 값) 모든 조각의 incam·global 파라미터에 넣고 관절을 다시 구한 다음
   --align-chunks 를 한다. 정한 방법과 조각마다 원래 값을 shared_shape, chunk_identity_coeffs, chunk_scale_params,
   shared_identity_coeffs, shared_scale_params로 저장한다.
---boxes-from <폴더> (docs/mocap_gemx_select.md, 주지 않으면 지금과 완전히 같음): GEM-X가 스스로 사람을 검출·추적·고르는 대신
+--boxes-from <폴더> (docs/mocap/mocap_gemx_select.md, 주지 않으면 지금과 완전히 같음): GEM-X가 스스로 사람을 검출·추적·고르는 대신
   scripts/s60_person_track.py가 만든 상자 시퀀스(<폴더>/<영상 상대 경로>.npz 의 boxes_xyxy, observed, track_id)를 쓴다.
   GEM-X body_video 모듈의 YOLOXONNX와 detect_track 이름을 바꿔 끼우는 방식이고, 상자 다듬기(5프레임 이동 평균)와
   정사각 자르기(bbox_enlarge, 기본 1.2배)는 GEM-X의 smooth_boxes, square_crops를 그대로 쓴다. 상자 npz의 src_frames가

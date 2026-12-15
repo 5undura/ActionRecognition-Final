@@ -1,5 +1,5 @@
 """
-[50단계] MADS(가라테·태극권) 정답 변환, 주 카메라 고르기, 추정기 입력 영상, MediaPipe 추출 (docs/mocap_mads.md)
+[50단계] MADS(가라테·태극권) 정답 변환, 주 카메라 고르기, 추정기 입력 영상, MediaPipe 추출 (docs/mocap/mocap_mads.md)
 
 MADS 멀티뷰 데이터(받아서 푼 multi_view_data 폴더)를 우리 평가 형식으로 바꾼다. 영상과 zip은 저장소 밖에 둔다.
 

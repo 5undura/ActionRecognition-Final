@@ -4,7 +4,7 @@
 s25_export_bvh.py(GVHMR, SMPL-X 22관절)와 같은 방법이고 뼈대만 다르다: GEM-X가 쓰는 SOMA 77관절 그대로.
   npz의 회전(global_global_orient 1개 + global_body_pose 76개, 축각)과 joints_global 로 뼈 오프셋을 역산한다 (s25의 설명 참고).
   부모 관계는 관절 이름으로 짰고, 역산한 오프셋이 모든 프레임에서 같은지(표준편차)로 맞게 짰는지 확인한다.
-  계획과 결과: docs/mocap_extension.md 의 Y
+  계획과 결과: docs/mocap/mocap_extension.md 의 Y
 
 세 가지 버전 (관절 회전은 모두 같고 골반 위치만 다르다)
   raw            : GEM-X 세계 좌표 그대로

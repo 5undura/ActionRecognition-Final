@@ -1,5 +1,5 @@
 """
-[Z2] data/dataset 과 윈도우가 1:1로 맞는 화면 2D 좌표 데이터셋 data/dataset_img 를 만든다 (docs/plan_accuracy_z.md).
+[Z2] data/dataset 과 윈도우가 1:1로 맞는 화면 2D 좌표 데이터셋 data/dataset_img 를 만든다 (docs/plans/plan_accuracy_z.md).
 영상마다 world 윈도우를 다시 만들어 data/dataset 의 X와 같은지 먼저 확인하고, 같은 프레임으로 2D 윈도우를 만든다.
 
 사용: python z0_build_img.py

@@ -4,7 +4,7 @@
 문제 (실험 B·K에서 발견): motion_post.detect_contact 는 화면에서 가장 낮은 발 점이 바닥선보다 위에 있으면 공중으로 본다.
   사람이 카메라에서 멀어지는 쪽으로 디디면 원근 때문에 디딘 발이 화면에서 위로 올라가 공중으로 잘못 판정되고,
   그 구간에서는 화면에서 잰 높이를 써서 골반이 크게 뜬다 (뛰지 않는 발차기 영상에서 +40~183cm).
-  계획과 결과: docs/mocap_extension.md 의 X
+  계획과 결과: docs/mocap/mocap_extension.md 의 X
 
 motion_post.py 는 고치지 않는다 (자매 저장소와 같은 파일). 여기서 detect_contact 의 결과를 받아 고친 뒤 motion_post.height 에 넘긴다.
 

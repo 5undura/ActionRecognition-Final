@@ -1,6 +1,6 @@
 # 사람 고르기(s60) 빠르게 하기 결과
 
-만든 스크립트: 임시 비교 스크립트 (설명은 docs/mocap_person_speed.md). 설정 이름: CPU = 기본값(예전 동작), G = --providers cuda, GP = --providers cuda --prefetch 4.
+만든 스크립트: 임시 비교 스크립트 (설명은 docs/mocap/mocap_person_speed.md). 설정 이름: CPU = 기본값(예전 동작), G = --providers cuda, GP = --providers cuda --prefetch 4.
 
 ## 환경
 

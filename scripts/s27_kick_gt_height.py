@@ -2,7 +2,7 @@
 [추가 실험 K] 발차기 모션 캡처 정답으로 내 높이 복원 단계만 따로 확인한다 (영상 없이, 정답 3D를 가상 카메라로 투영)
 
 왜: 캡처 정확도 실험(C, H, G)의 정답은 모두 춤(AIST++)이었다. 발차기에서도 높이 복원이 되는지 본다.
-    계획과 결과: docs/mocap_extension.md 의 K
+    계획과 결과: docs/mocap/mocap_extension.md 의 K
 
 데이터: Kyokushin 가라테 모션 캡처 (Szczęsna, Błaszczyszyn, Pawlyta, Scientific Data 2021, CC0)
         https://doi.org/10.6084/m9.figshare.12315629  Vicon 마커 39개의 3D 궤적(C3D). 영상은 없다.

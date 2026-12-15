@@ -1,8 +1,8 @@
 """
-[85단계] 긴 영상에서 골반 수평 경로가 흘러가는 정도를 잰다 (docs/mocap_drift.md)
+[85단계] 긴 영상에서 골반 수평 경로가 흘러가는 정도를 잰다 (docs/mocap/mocap_drift.md)
 
 stage0: 지금 파이프라인(mocap/postprocess.solve, 규칙 ce, C1F1)의 골반 경로 오차를 단계마다 잰다. GPU 필요 없음.
-  세트: AIST++ 처음 30(aist), 새 30(aist_new), 점프 20(aist_jump). 30초 넘는 8개는 docs/mocap_shared_shape.md 목록.
+  세트: AIST++ 처음 30(aist), 새 30(aist_new), 점프 20(aist_jump). 30초 넘는 8개는 docs/mocap/mocap_shared_shape.md 목록.
   단계: raw (GEM-X 세계 좌표 그대로), ce (높이 복원 뒤, 수평은 raw와 같음), c1f1 (디딘 발 고정 뒤 = 지금 결과)
   지표 (골반 = 엉덩이 둘 가운데, 수평 x·z, 평가 프레임은 s81.evaluate와 같음)
     (가) traj_rmse     전체를 회전·이동으로 한 번 맞춘 RMSE (s36.rigid2d_rmse) [cm]
@@ -113,7 +113,7 @@ def stage0_seq(set_name, seq):
 
 
 TAUS = [0.5, 1, 2, 3, 5, 10, 20]
-EPS = [0.0, 0.1, 0.25, 0.5, 1.0]                 # P4 ε 후보 (docs/mocap_drift.md 9절)
+EPS = [0.0, 0.1, 0.25, 0.5, 1.0]                 # P4 ε 후보 (docs/mocap/mocap_drift.md 9절)
 
 
 def vkey(p, tau, eps=None, contact="c1", c3p=None, blend=None, omax="default"):
@@ -400,7 +400,7 @@ def judge_mads(work, gemx_taichi, n_proc):
 
 
 def p4_tune_and_judge(work, gemx_taichi, n_proc):
-    """P4 (docs/mocap_drift.md 9절): τ 는 P2 에서 고른 값 그대로, ε 를 조정 세트에서 고른 뒤 판정 세트(긴 7, 새 30, 점프 20, MADS 12)에서 P0 와 비교.
+    """P4 (docs/mocap/mocap_drift.md 9절): τ 는 P2 에서 고른 값 그대로, ε 를 조정 세트에서 고른 뒤 판정 세트(긴 7, 새 30, 점프 20, MADS 12)에서 P0 와 비교.
     결과는 mocap_drift.json 의 p4 항목 (P1~P3 결과는 건드리지 않는다)"""
     from concurrent.futures import ProcessPoolExecutor
     dst = RESULTS_DIR / "capture" / "mocap_drift.json"
@@ -449,7 +449,7 @@ P5_TAUS, P5_BLENDS = [1.0, 2.0, 5.0], [0.1, 0.2, 0.4]
 
 
 def p5_tune_and_judge(work, gemx_taichi, n_proc):
-    """P5 (docs/mocap_drift.md 10절): τ·blend 를 조정 세트에서 고르고 판정 세트(긴 7, 새 30, 점프 20, MADS 12)에서 P0 와 비교.
+    """P5 (docs/mocap/mocap_drift.md 10절): τ·blend 를 조정 세트에서 고르고 판정 세트(긴 7, 새 30, 점프 20, MADS 12)에서 P0 와 비교.
     결과는 mocap_drift.json 의 p5 항목 (다른 항목은 건드리지 않는다)"""
     from concurrent.futures import ProcessPoolExecutor
     dst = RESULTS_DIR / "capture" / "mocap_drift.json"
@@ -513,7 +513,7 @@ def _seq_rate(rows, vk, num, den):
 
 
 def p6_tune_and_judge(work, gemx_mads, n_proc):
-    """P6 (docs/mocap_drift.md 11절): 흡수 상한 omax 를 조정 세트(C3)에서 고르고, 새 AIST++ 30(aist_fresh)에서
+    """P6 (docs/mocap/mocap_drift.md 11절): 흡수 상한 omax 를 조정 세트(C3)에서 고르고, 새 AIST++ 30(aist_fresh)에서
     지금 기본(P0 + C1)과 P6 + C3 를 비교한다. P0 + C3, P6 + C1 은 나눠 보기용, MADS 12 는 참고. 결과는 mocap_drift.json 의 p6 항목"""
     from concurrent.futures import ProcessPoolExecutor
     dst = RESULTS_DIR / "capture" / "mocap_drift.json"
@@ -632,7 +632,7 @@ def bg_shift_filtered(npz):
 
 
 def gate_thr(work):
-    """docs/mocap_drift.md 7.1: AIST++ 처음 30 원본 배경 이동(필터 뒤) 99백분위 × 3"""
+    """docs/mocap/mocap_drift.md 7.1: AIST++ 처음 30 원본 배경 이동(필터 뒤) 99백분위 × 3"""
     files = sorted((Path(work) / "bg" / "tune_static").glob("*.npz"))
     allv = np.concatenate([bg_shift_filtered(f) for f in files])
     p99 = float(np.percentile(allv, 99))

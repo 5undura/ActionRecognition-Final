@@ -1,5 +1,5 @@
 """
-[50단계] MADS 가라테·태극권에서 캡처 정확도를 잰다 (계획: docs/mocap_mads.md, 결과를 보기 전에 커밋)
+[50단계] MADS 가라테·태극권에서 캡처 정확도를 잰다 (계획: docs/mocap/mocap_mads.md, 결과를 보기 전에 커밋)
 
 입력
   data/mads_gt/<동작>_<시퀀스>.npz, main_camera.json   s50_mads_fetch.py (정답 cm, COCO 17관절 순서, 카메라 3대)
@@ -395,7 +395,7 @@ def fd(p, nd=1):
 def write_md(r, path):
     S, A = r["summary"], r["aist"]
     L = ["# MADS 가라테·태극권 캡처 정확도 (주 카메라 C0, 15fps)", "",
-         "계획과 해석: `docs/mocap_mads.md`. `scripts/s50_mads_eval.py`가 만든 표. 지표는 s17·s22와 같은 정의(몸 12관절, 카메라 기준, 엉덩이 중심). "
+         "계획과 해석: `docs/mocap/mocap_mads.md`. `scripts/s50_mads_eval.py`가 만든 표. 지표는 s17·s22와 같은 정의(몸 12관절, 카메라 기준, 엉덩이 중심). "
          "짝 차이는 시퀀스 단위 부트스트랩 95% 구간(1만 번, 시드 0), 괄호는 낮아진 시퀀스 수.", ""]
     ck = r["checks"]
     L += [f"- 확인: 정답 투영과 MediaPipe 2D 거리 중앙값(시퀀스 중앙값) " + ", ".join(f"{k}프레임 {v:.1f}px" for k, v in ck["reproj_by_lag"].items())

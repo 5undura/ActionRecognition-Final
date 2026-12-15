@@ -2,7 +2,7 @@
 
 > 12/9 이전의 기록이다. 여기 나오는 발차기 영상 수(31·34개 등)와 분류기 숫자는 태권도 영상만으로 데이터셋을 바꾸기 전 것이다. 새 데이터(32영상) 숫자는 `docs/report_draft.md`에 있다. AIST++·MADS처럼 정답이 있는 데이터의 숫자는 데이터셋 변경과 관계없다.
 
-이 문서에만 기록한다. `report_draft.md`, `README.md`, `progress.md`, `experiment_log.md`, `process.md`, 기존 `mocap_*.md`는 고치지 않는다. 다른 PC가 쓰는 `scripts/s40_*`와 `docs/mocap_views.md`는 건드리지 않는다. 최종 모델과 test/test2 평가는 바꾸지 않는다.
+이 문서에만 기록한다. `report_draft.md`, `README.md`, `progress.md`, `experiment_log.md`, `process.md`, 기존 `mocap_*.md`는 고치지 않는다. 다른 PC가 쓰는 `scripts/s40_*`와 `docs/mocap/mocap_views.md`는 건드리지 않는다. 최종 모델과 test/test2 평가는 바꾸지 않는다.
 
 ## 계획 (실행 전에 적음, 2026-12-05)
 

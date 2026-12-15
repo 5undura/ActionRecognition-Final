@@ -1,5 +1,5 @@
 """
-[29단계] GEM-X를 MediaPipe·GVHMR과 시퀀스 짝으로 비교하고, 높이 복원(G0 → Ga2)을 GEM-X에 붙여 본다 (docs/mocap_gemx.md)
+[29단계] GEM-X를 MediaPipe·GVHMR과 시퀀스 짝으로 비교하고, 높이 복원(G0 → Ga2)을 GEM-X에 붙여 본다 (docs/mocap/mocap_gemx.md)
 
 입력
   results/capture/aist_fps30.json        s17 --hmr gvhmr 결과 (MediaPipe 원본 raw, GVHMR)

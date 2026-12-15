@@ -50,7 +50,7 @@ def main():
     ap.add_argument("--seq", type=int, default=SEQ_LENGTH, help="L: 윈도우 길이 (기본 30). 30이 아니면 data/dataset<sfx>_seq<N>에 저장")
     ap.add_argument("--source", choices=["raw", "provided", "ours", "swapfix", "hmr", "gemx", "gemx_sel"], default="raw",
                     help="실험 3: 어떤 키포인트로 만들지. raw=원본, provided=제공 후처리, ours=내 후처리 (s1b 먼저), hmr=GVHMR 좌표 (s18 먼저), gemx=GEM-X 좌표 (s28 --kicks 먼저), "
-                         "gemx_sel=사람 고르기를 붙인 GEM-X 좌표 (s61 먼저, docs/mocap_gemx_select.md)")
+                         "gemx_sel=사람 고르기를 붙인 GEM-X 좌표 (s61 먼저, docs/mocap/mocap_gemx_select.md)")
     ap.add_argument("--results-dir", default=str(RESULTS_DIR))
     args = ap.parse_args()
     data_dir, results_dir = Path(args.data_dir), Path(args.results_dir)

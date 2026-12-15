@@ -1,5 +1,5 @@
 """
-[61단계] GEM-X 사람 고르기 평가: 발차기 영상의 어긋남 비율 전후, AIST++ 30시퀀스 (a)(b)(c) MPJPE (docs/mocap_gemx_select.md)
+[61단계] GEM-X 사람 고르기 평가: 발차기 영상의 어긋남 비율 전후, AIST++ 30시퀀스 (a)(b)(c) MPJPE (docs/mocap/mocap_gemx_select.md)
 
 1. 발차기: data/gemx_out/sel/{train,test,test2}/<클래스>/*.npz (s60 + gemx_batch --boxes-from)를 s28의 convert(MediaPipe 프레임만)로
    data/{raw,test,test2}_keypoints_gemx_sel/ 에 바꾸고, s24의 mismatch로 기존(_gemx)과 새것(_gemx_sel)을 잰다.
@@ -165,7 +165,7 @@ def fmt(p):
 
 
 def write_md(res, path):
-    L = ["# GEM-X 사람 고르기와 추적 잇기 (s60 + gemx_batch --boxes-from)", "", "계획과 기록: `docs/mocap_gemx_select.md`.", ""]
+    L = ["# GEM-X 사람 고르기와 추적 잇기 (s60 + gemx_batch --boxes-from)", "", "계획과 기록: `docs/mocap/mocap_gemx_select.md`.", ""]
     k = res["kicks"]
     L += [f"## 발차기 {k['n']}개 영상: s24 어긋남 비율", "",
           f"- 20% 넘는 영상: 기존 {k['over_before']}개 → 고르기 {k['over_after']}개. 평균 {k['mean_before']:.1%} → {k['mean_after']:.1%}.",

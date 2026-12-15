@@ -1,5 +1,5 @@
 """
-[33단계] 점프 기준 확인용으로 체공이 있는 새 AIST++ 20시퀀스를 고른다 (docs/mocap_jump_confirm.md)
+[33단계] 점프 기준 확인용으로 체공이 있는 새 AIST++ 20시퀀스를 고른다 (docs/mocap/mocap_jump_confirm.md)
 
 규칙(계획에 먼저 적은 것 그대로):
   후보 = keypoints3d 주석 − ignore_list − data/aist_gt/subset.txt − data/aist_gt_new/subset.txt − 3600프레임 초과

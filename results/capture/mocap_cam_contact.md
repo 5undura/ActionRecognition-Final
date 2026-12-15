@@ -1,6 +1,6 @@
 # 움직이는 카메라에서 디딤 판정(C1) 고치기: 결과
 
-계획은 docs/mocap_cam_contact.md (d913f41, 결과를 보기 전에 커밋)이다. 숫자는 mocap_cam_contact.json, 그림은 results/figures/mocap_cam_contact.png 다. 평가는 s81_camera_eval.evaluate 와 같은 정의로 scripts/s84_cam_contact_eval.py 가 했다.
+계획은 docs/mocap/mocap_cam_contact.md (d913f41, 결과를 보기 전에 커밋)이다. 숫자는 mocap_cam_contact.json, 그림은 results/figures/mocap_cam_contact.png 다. 평가는 s81_camera_eval.evaluate 와 같은 정의로 scripts/s84_cam_contact_eval.py 가 했다.
 
 ## 요약
 

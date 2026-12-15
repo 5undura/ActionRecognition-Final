@@ -1,5 +1,5 @@
 """
-[60단계] GEM-X에 넣을 사람 상자를 직접 고른다: 검출, 추적, MediaPipe로 고르기, 빈 구간 잇기 (docs/mocap_gemx_select.md)
+[60단계] GEM-X에 넣을 사람 상자를 직접 고른다: 검출, 추적, MediaPipe로 고르기, 빈 구간 잇기 (docs/mocap/mocap_gemx_select.md)
 
 GEM-X(motion-video)는 사람 상자를 자기 YOLOX 검출기와 ByteTrack으로 만들고, 화면 넓이 합이 가장 큰 트랙을 쓴다.
 여러 사람이 나오는 영상에서는 MediaPipe가 잡은 사람과 다른 사람을 잡을 수 있어서, 이 스크립트가 상자 시퀀스를 대신 만든다.
@@ -39,7 +39,7 @@ GEM-X(motion-video)는 사람 상자를 자기 YOLOX 검출기와 ByteTrack으�
   --mp dir --mp-dir <폴더> : <폴더>/<영상 상대 경로>.npz 의 MediaPipe (mocap/run.py가 쓴다. src_frames가 있으면 그것으로 맞춤)
   --area-out <폴더> : 같은 검출·추적에서 GEM-X 기본 규칙(area, 잇기 없음) 상자도 이 폴더에 저장한다 (검출을 두 번 하지 않으려고)
   --check-gemx : --rule area 일 때 GEM-X의 detect_track이 같은 프레임에서 고른 상자와 같은지 확인해 csv에 적는다
-빠르게 돌리기 (docs/mocap_person_speed.md, 기본값은 예전과 같다)
+빠르게 돌리기 (docs/mocap/mocap_person_speed.md, 기본값은 예전과 같다)
   --providers cuda : 같은 ONNX 검출기를 onnxruntime CUDAExecutionProvider로 연다 (기본 cpu). onnxruntime-gpu가 필요하다.
                      torch cu128과 같은 CUDA 12 빌드(onnxruntime-gpu 1.23.2)로 시험했다. 최신 1.32는 CUDA 13이 필요해 켜지지 않았다.
   --prefetch K     : 프레임 읽기와 검출 전처리를 별도 스레드에서 K장 앞서 해 둔다 (기본 0 = 끔). 계산은 같아서 결과가 같다.

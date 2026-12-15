@@ -1,5 +1,5 @@
 """
-[86단계] 디딤 판정 재현율 올리기: C3 = C1 ∪ GEM-X 접촉 확률 (docs/mocap_contact_recall.md)
+[86단계] 디딤 판정 재현율 올리기: C3 = C1 ∪ GEM-X 접촉 확률 (docs/mocap/mocap_contact_recall.md)
 
 평가는 s85_drift_eval 의 eval_seq(AIST++), mads_seq(MADS)를 그대로 쓴다. 변형은 (경로, τ, ε, 디딤 판정, C3 문턱).
 GEM-X 접촉 로짓: AIST++ 는 data/gemx_contact/<세트>/ (s70_gemx_contact.py), MADS 는 --gemx-mads 폴더의 npz 안 (gemx_batch --save-contact).
@@ -152,7 +152,7 @@ def verdict(S):
 
 
 def stage2(gemx_mads, work, n_proc):
-    """참고 (docs/mocap_contact_recall.md 5절): P4(τ, ε 는 mocap_drift.json p4 값) + C3 − P0 + C3, 판정 기준은 s85 verdict 와 같다"""
+    """참고 (docs/mocap/mocap_contact_recall.md 5절): P4(τ, ε 는 mocap_drift.json p4 값) + C3 − P0 + C3, 판정 기준은 s85 verdict 와 같다"""
     res = load()
     p = res["tune"]["chosen_p"]
     dr = json.load(open(RESULTS_DIR / "capture" / "mocap_drift.json", encoding="utf-8"))["p4"]

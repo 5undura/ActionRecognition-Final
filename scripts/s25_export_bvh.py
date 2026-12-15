@@ -3,7 +3,7 @@
 
 왜: 지금까지의 출력(Unity CSV)은 관절 '위치'만 있다. 다른 캐릭터에 동작을 옮기려면 관절 '회전'이 필요하다.
     GVHMR은 SMPL-X 몸 모델의 관절 회전을 이미 주므로(npz의 global_global_orient, global_body_pose) 그것을 BVH로 옮겨 적는다.
-    계획과 결과: docs/mocap_extension.md 의 B
+    계획과 결과: docs/mocap/mocap_extension.md 의 B
 
 BVH가 담는 것
   HIERARCHY : 뼈대. 관절마다 '부모 관절에서 이 관절까지의 벡터'(OFFSET, 쉬는 자세 기준)
@@ -17,7 +17,7 @@ BVH가 담는 것
 두 가지 버전
   raw    : GVHMR 세계 좌표 그대로
   height : 골반의 수직 위치만 내 높이 복원 값으로 바꾼 것 (s22의 Ga2: GVHMR 관절을 화면에 투영한 2D로 닿음·공중 높이 판정)
-           공중 판정 규칙은 --flight-rule 로 바꿔 볼 수 있다 (기본 none = 고치지 않음. 실험 X에서 채택된 규칙은 없고 c는 탐색 결과. docs/mocap_extension.md 의 X)
+           공중 판정 규칙은 --flight-rule 로 바꿔 볼 수 있다 (기본 none = 고치지 않음. 실험 X에서 채택된 규칙은 없고 c는 탐색 결과. docs/mocap/mocap_extension.md 의 X)
            바닥이 y=0이 된다. 수평 이동과 회전은 raw와 같다.
 
 확인 (--check): 쓴 파일을 다시 읽어 FK로 22관절 위치를 계산하고 원래 joints_global과 비교 (왕복 오차, 기준 1mm 미만)

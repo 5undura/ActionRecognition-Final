@@ -7,9 +7,9 @@
   5. 높이 규칙 ce: 공중 판정·닿은 프레임 높이는 c와 같고 공중 경계의 골반 단차가 작은지 (돌개차기 GEM-X 결과 하나)
   6. run.py --camera: 기본은 static이고 work/gemx를 쓰며, background면 work/gemx_background를 쓰고 report.json에 모드와 회전 크기를 적는지
   7. gemx_batch --camera-mode: 주지 않으면 static이고, GEM-X 결과에 카메라 회전이 있어도 저장 항목은 camera_mode 하나만 늘어나는지
-  8. 움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md): 가짜 배경 이동을 준 2D 발 궤적에서 M2가 이동을 빼는지, 배경 고정 판정,
+  8. 움직이는 카메라 디딤 판정 (docs/mocap/mocap_cam_contact.md): 가짜 배경 이동을 준 2D 발 궤적에서 M2가 이동을 빼는지, 배경 고정 판정,
      postprocess의 bg·cam_contact 인자, run.py bg 단계가 가짜 팬 영상의 이동을 맞게 재는지
-  9. 골반 경로 (docs/mocap_drift.md): 가짜 흐르는 세계 좌표에서 P1·P2가 흐름을 없애는지, 움직이는 카메라·배경 파일 없음이면 P0, P3 디딤 고정
+  9. 골반 경로 (docs/mocap/mocap_drift.md): 가짜 흐르는 세계 좌표에서 P1·P2가 흐름을 없애는지, 움직이는 카메라·배경 파일 없음이면 P0, P3 디딤 고정
 사용: python tests/test_mocap.py   (pytest가 있으면 python -m pytest tests 로도 된다)
 """
 import json
@@ -414,7 +414,7 @@ def test_run_bg_stage():
 
 
 def test_camera_path_removes_drift():
-    """P1·P2 (docs/mocap_drift.md): 세계 좌표에만 흐름(프레임마다 일정하게 밀림)을 넣으면, 카메라 좌표에서 온 경로는 흐름이 없어지고
+    """P1·P2 (docs/mocap/mocap_drift.md): 세계 좌표에만 흐름(프레임마다 일정하게 밀림)을 넣으면, 카메라 좌표에서 온 경로는 흐름이 없어지고
     P0는 흐름이 그대로 남는다. 배경 움직임으로 고정 카메라가 아니면 P0로 돌아간다"""
     class Npz(dict):                                                               # np.load 결과처럼 .files 가 있는 dict
         files = property(lambda self: list(self))
@@ -453,7 +453,7 @@ def test_camera_path_removes_drift():
 
 
 def test_p4_spread_correction():
-    """P4 (docs/mocap_drift.md 9절): ε=0 이면 디딘 프레임(앞뒤 넓힌 것 포함)에서 보정이 안 움직이고, ε=1 이면 저역 보정 그대로다.
+    """P4 (docs/mocap/mocap_drift.md 9절): ε=0 이면 디딘 프레임(앞뒤 넓힌 것 포함)에서 보정이 안 움직이고, ε=1 이면 저역 보정 그대로다.
     어느 ε 든 긴 흐름은 거의 다 없앤다. solve 의 p4 는 몸 전체 이동만 한다"""
     from scipy.ndimage import binary_dilation, gaussian_filter1d
     fps, tau, T = 30.0, 2.0, 600
@@ -497,7 +497,7 @@ def test_p4_spread_correction():
 
 
 def test_c3_union():
-    """C3 (docs/mocap_contact_recall.md): C1 판정에 GEM-X 접촉 확률 > p 프레임을 더한다. C1 디딤은 그대로 남고, 접촉 값이 없거나 p 가 없으면 멈춘다"""
+    """C3 (docs/mocap/mocap_contact_recall.md): C1 판정에 GEM-X 접촉 확률 > p 프레임을 더한다. C1 디딤은 그대로 남고, 접촉 값이 없거나 p 가 없으면 멈춘다"""
     class Npz(dict):
         files = property(lambda self: list(self))
     z0 = Npz(load_npz(GEMX))
@@ -523,7 +523,7 @@ def test_c3_union():
 
 
 def test_p5_leg_ik():
-    """P5 (docs/mocap_drift.md 10절): 몸은 P4(ε=1)만큼 옮기고, 디딘 발목은 P0 처럼 움직이지 않으며, 다리 뼈 길이는 그대로다.
+    """P5 (docs/mocap/mocap_drift.md 10절): 몸은 P4(ε=1)만큼 옮기고, 디딘 발목은 P0 처럼 움직이지 않으며, 다리 뼈 길이는 그대로다.
     process 의 BVH 를 다시 읽은 관절이 저장한 관절과 같다"""
     class Npz(dict):
         files = property(lambda self: list(self))
@@ -573,7 +573,7 @@ def test_p5_leg_ik():
 
 
 def test_p6_reach_limit():
-    """P6 (docs/mocap_drift.md 11절): 다리가 못 닿거나 디딤 한 번 흡수량이 상한을 넘으면 골반을 덜 옮긴다.
+    """P6 (docs/mocap/mocap_drift.md 11절): 다리가 못 닿거나 디딤 한 번 흡수량이 상한을 넘으면 골반을 덜 옮긴다.
     상한을 주면 발목 되돌림 양이 상한을 거의 넘지 않고, 못 닿은 거리는 P5 보다 크지 않다"""
     class Npz(dict):
         files = property(lambda self: list(self))

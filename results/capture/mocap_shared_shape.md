@@ -1,6 +1,6 @@
 # GEM-X 조각마다 몸 크기 고정(--shared-shape) 결과 (2026-12-06)
 
-계획은 docs/mocap_shared_shape.md에 결과를 보기 전에 적고 커밋했다(4362944). 숫자는 mocap_shared_shape.json에 있고, 평가는 scripts/s73_shared_shape_eval.py로 했다. 영상, 상자, GEM-X 출력은 저장소 밖 C:/3DMoCap/ss_work에 두었고 끝난 뒤 지웠다.
+계획은 docs/mocap/mocap_shared_shape.md에 결과를 보기 전에 적고 커밋했다(4362944). 숫자는 mocap_shared_shape.json에 있고, 평가는 scripts/s73_shared_shape_eval.py로 했다. 영상, 상자, GEM-X 출력은 저장소 밖 C:/3DMoCap/ss_work에 두었고 끝난 뒤 지웠다.
 
 ## 요약
 

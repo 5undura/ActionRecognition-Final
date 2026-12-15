@@ -1,5 +1,5 @@
 """
-[Z] 계획(docs/plan_accuracy_z.md)의 교차검증을 한 번에 돌린다. GPU 컴퓨터용 (docs/gpu_run_z.md).
+[Z] 계획(docs/plans/plan_accuracy_z.md)의 교차검증을 한 번에 돌린다. GPU 컴퓨터용 (docs/plans/gpu_run_z.md).
 시드 42~54 × 겹 배정 3 = 39번씩. 고르기(42~44)와 판정(45~54)은 z_compare.py 가 시드로 나눠서 본다.
 
 사용: python z_run_all.py                      # GPU, 결정적 실행

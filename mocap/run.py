@@ -18,7 +18,7 @@
     python mocap/run.py --from-gemx data/gemx_out/aist/x.npz --mediapipe data/aist_keypoints/fps30/y.npz --out 결과폴더
 옵션
   --contact c1|c2|c3  디딤 판정. c1(기본) = 3D + MediaPipe 2D 발 속도, c2 = GEM-X 접촉 확률 (보고서 6.7에서 c1을 골랐다),
-                   c3 = c1 ∪ GEM-X 접촉 확률 > postprocess.C3_P (docs/mocap_contact_recall.md)
+                   c3 = c1 ∪ GEM-X 접촉 확률 > postprocess.C3_P (docs/mocap/mocap_contact_recall.md)
   --no-select      사람 고르기를 건너뛰고 GEM-X 기본 검출·고르기를 쓴다 (한 사람만 나오는 영상)
   --fingers        BVH에 손가락 관절도 넣는다 (기본은 뺀다. GEM-X 몸 모델의 손가락은 거의 움직이지 않는다)
   --stages         일부 단계만, 예: --stages mediapipe track
@@ -26,17 +26,17 @@
   --no-preview     확인용 영상(<이름>_preview.mp4: 원본 위에 뼈대, 디딤 발 초록·아니면 빨강, 공중 AIR)을 만들지 않음
   --track-python   사람 고르기(s60)에 쓸 python (기본: --gemx-python). s60은 검출기를 GPU(onnxruntime CUDAExecutionProvider)로
                    돌리므로 onnxruntime-gpu(CUDA 12 빌드, 1.23.x)가 깔린 환경이어야 한다. gemx_env에는 CPU 빌드만 있어서
-                   그 위에 onnxruntime-gpu를 얹은 환경(예: C:/3DMoCap/gemx_ort_env)을 쓴다 (docs/mocap_person_speed.md)
+                   그 위에 onnxruntime-gpu를 얹은 환경(예: C:/3DMoCap/gemx_ort_env)을 쓴다 (docs/mocap/mocap_person_speed.md)
   --track-providers cpu  s60 검출을 예전처럼 CPU로 (onnxruntime-gpu가 없을 때. 약 10배 느리다)
-  --cam-contact m0|m1|m2|m3  움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md). m0 = 예전 그대로, m1 배경 움직임으로 고정 카메라 판정,
+  --cam-contact m0|m1|m2|m3  움직이는 카메라 디딤 판정 (docs/mocap/mocap_cam_contact.md). m0 = 예전 그대로, m1 배경 움직임으로 고정 카메라 판정,
                    m2 2D 발 속도에서 배경 움직임 빼기, m3 = m1 + m2. 기본은 mocap/postprocess.CAM_CONTACT
-  --path p0|p1|p2|p3|p4|p5|p6  골반 수평 경로 (docs/mocap_drift.md). p0 = GEM-X 세계 좌표 그대로, p1 카메라 좌표 골반, p2 느린 성분만 카메라 좌표,
+  --path p0|p1|p2|p3|p4|p5|p6  골반 수평 경로 (docs/mocap/mocap_drift.md). p0 = GEM-X 세계 좌표 그대로, p1 카메라 좌표 골반, p2 느린 성분만 카메라 좌표,
                    p3 = p1 위에서 디딤 고정, p4 = F1 뒤에 P2 경로 쪽으로 옮기되 디딘 프레임에는 ε 배만 (ε는 postprocess.PATH_EPS).
-                   p5 = P4(ε=1) 처럼 몸을 옮기되 디딘 발은 제자리에 두고 다리 IK 로 흡수 (docs/mocap_drift.md 10절).
+                   p5 = P4(ε=1) 처럼 몸을 옮기되 디딘 발은 제자리에 두고 다리 IK 로 흡수 (docs/mocap/mocap_drift.md 10절).
                    p6 = p5 + 다리가 못 닿는 프레임은 골반을 덜 옮김 (11절).
                    배경 움직임으로 고정 카메라가 확인될 때만 p1~p6, 아니면 p0. 기본은 mocap/postprocess.PATH_MODE
   --camera static|background  GEM-X camera.mode (기본 static = 전과 같음). background는 배경 특징점으로 카메라 회전을 추정한다
-                   (docs/mocap_camera.md, results/capture/mocap_camera.md). static이 아니면 GEM-X 결과를 work/gemx_<모드>에 따로 둔다
+                   (docs/mocap/mocap_camera.md, results/capture/mocap_camera.md). static이 아니면 GEM-X 결과를 work/gemx_<모드>에 따로 둔다
 결과: <out>/<이름>.bvh, <이름>_mixamo.bvh, <이름>_joints.npz, <이름>_report.json, <이름>_preview.mp4 (mocap/postprocess.py 설명 참고)
 라이선스: MediaPipe(Apache-2.0), GEM-X 코드(Apache-2.0)·가중치(NVIDIA Open Model License, SAM License), COCO YOLOX(Apache-2.0),
   SOMA-X(Apache-2.0). GVHMR·SMPL은 쓰지 않는다. 자세한 것은 THIRD_PARTY_LICENSES.md.
@@ -198,7 +198,7 @@ def main():
         if not mp_npz.exists():
             raise SystemExit("사람 고르기에는 MediaPipe 결과가 먼저 필요하다 (--stages mediapipe)")
         place_video(video, vdir)
-        # 검출을 GPU로, 읽기·전처리를 미리 (docs/mocap_person_speed.md: 고른 트랙·이은 트랙은 CPU와 같고 약 10배 빠르다)
+        # 검출을 GPU로, 읽기·전처리를 미리 (docs/mocap/mocap_person_speed.md: 고른 트랙·이은 트랙은 CPU와 같고 약 10배 빠르다)
         speed = ["--providers", a.track_providers] + (["--prefetch", str(TRACK_PREFETCH)] if a.track_providers != "cpu" else [])
         sec = call([a.track_python or a.gemx_python, REPO / "scripts" / "s60_person_track.py", "--videos", vdir, "--out", box_dir, "--mp", "dir",
                     "--mp-dir", mp_dir, "--detector", Path(a.detector).resolve(), "--rule", "mp", "--stitch", "--work", work / "tmp_track",

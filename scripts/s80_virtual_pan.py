@@ -1,5 +1,5 @@
 """
-[80단계] 고정 카메라 AIST++ 영상에서 움직이는 창을 잘라 '움직이는 카메라' 영상을 만든다 (계획: docs/mocap_camera.md 세트 B)
+[80단계] 고정 카메라 AIST++ 영상에서 움직이는 창을 잘라 '움직이는 카메라' 영상을 만든다 (계획: docs/mocap/mocap_camera.md 세트 B)
 
 원본 c01 영상(1920×1080, 60fps)의 프레임마다 창을 잘라 1280×720 60fps 영상으로 쓴다. 프레임 수와 프레임 번호가 원본과 같아서
 정답(data/aist_gt)과 MediaPipe(data/aist_keypoints/fps30)의 프레임 맞추기가 그대로 된다.
@@ -10,8 +10,8 @@
          0.25초 가우시안으로 다시 다듬고 다시 자른다.
   zoom : 창 가로 w(t) = w_lo + (1920 − w_lo)(0.5 + 0.5 s2(t)), s2 = 주기 3~8초 사인 3개, w_lo = max(1152, 상자 높이 최대 × 1.1 × 16/9),
          세로 = w × 9/16. 창 가운데는 1초로 다듬은 상자 가운데, 화면 안으로 자른다. 잘라낸 창을 1280×720으로 줄인다(INTER_AREA).
-  시드: numpy default_rng([--seed-base + 시퀀스 번호, 종류(pan 0, zoom 1)]). --seed-base 기본 0 (docs/mocap_camera.md 세트 B와 같음),
-        docs/mocap_cam_contact.md 판정 세트(AIST++ 새 30, --gt-dir data/aist_gt_new)는 100
+  시드: numpy default_rng([--seed-base + 시퀀스 번호, 종류(pan 0, zoom 1)]). --seed-base 기본 0 (docs/mocap/mocap_camera.md 세트 B와 같음),
+        docs/mocap/mocap_cam_contact.md 판정 세트(AIST++ 새 30, --gt-dir data/aist_gt_new)는 100
 출력: <out>/<종류>/<c01 이름>.mp4 (영상, 저장소에 안 올림), <out>/<종류>/<c01 이름>_crop.npz
       (x0, y0, w, h: 원본 프레임마다 실제로 자른 창 [px], inside: 상자가 창 안에 다 든 프레임, K, dist, src_fps, seed)
 사용 (OpenCV, SciPy, imageio-ffmpeg가 있는 환경, 예: gemx_env):

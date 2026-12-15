@@ -7,7 +7,7 @@
 - Windows 11, RTX 5090 (드라이버 CUDA 13.3), AMD 8코어 CPU. 이 PC를 다른 작업이 같이 쓸 때가 있다.
 - run.py: 저장소 밖에 새로 만든 Python 3.12.10 venv. requirements.txt의 버전대로 mediapipe 0.10.21, opencv-python 4.11.0.86, numpy 1.26.4, scipy 1.17.1, pandas 3.0.6, yt-dlp를 깔았다. 처음에는 pandas를 빼고 깔았는데, 후처리(mocap/postprocess.py)가 s22_hybrid → motion_post를 import 하면서 pandas가 필요해서 더 깔았다. torch는 run.py에 필요 없어서 깔지 않았다.
 - GEM-X 단계: `--gemx-python C:/3DMoCap/gemx_env/Scripts/python.exe --gemx-dir C:/3DMoCap/GEM-X`.
-- 검출기: `--detector C:/3DMoCap/yolox_coco/yolox_x.onnx`. 이 PC에는 없어서 YOLOX 공식 릴리스 0.1.1rc0에서 받았고, sha256이 c892d7aa...로 docs/mocap_gemx_select.md에 적힌 값과 같았다.
+- 검출기: `--detector C:/3DMoCap/yolox_coco/yolox_x.onnx`. 이 PC에는 없어서 YOLOX 공식 릴리스 0.1.1rc0에서 받았고, sha256이 c892d7aa...로 docs/mocap/mocap_gemx_select.md에 적힌 값과 같았다.
 - 영상: AIST++ gBR_sBM_c01_d04_mBR0_ch01은 s16의 download로, 발차기 두 개는 s0_download_sources.py의 yt-dlp 설정과 cut 함수로 받았다. 프레임 수(420, 2697)가 저장소의 기존 결과와 같았다.
 
 ## 고친 것

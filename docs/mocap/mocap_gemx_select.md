@@ -2,7 +2,7 @@
 
 > 12/9 이전의 기록이다. 여기 나오는 발차기 영상 수(31·34개 등)와 분류기 숫자는 태권도 영상만으로 데이터셋을 바꾸기 전 것이다. 새 데이터(32영상) 숫자는 `docs/report_draft.md`에 있다. AIST++·MADS처럼 정답이 있는 데이터의 숫자는 데이터셋 변경과 관계없다.
 
-이 문서에만 기록한다. 보고서, README, 진행·실험·과정 문서와 기존 `mocap_*.md`는 건드리지 않는다. 다른 PC가 쓰는 `scripts/s50_*`, `docs/mocap_mads.md`도 건드리지 않는다. 최종 모델은 바꾸지 않는다.
+이 문서에만 기록한다. 보고서, README, 진행·실험·과정 문서와 기존 `mocap_*.md`는 건드리지 않는다. 다른 PC가 쓰는 `scripts/s50_*`, `docs/mocap/mocap_mads.md`도 건드리지 않는다. 최종 모델은 바꾸지 않는다.
 
 ## 왜 하는가
 GEM-X에는 사람을 고르는 단계가 따로 없어서, 발차기 영상 31개 중 5개에서 MediaPipe가 잡은 사람과 다른 사람을 잡았다(`results/gemx_track_mismatch.csv`, s24 정의로 20% 넘는 영상: mCq88uV_JpA 95.2%, RHvPB8NLPsg 84.4%, RlxAAeqyAmA 48.4%, 0KcjUUnD7Fg 30.5%, rERjXT_2xTo 24.6%). GEM-X 앞에 사람 고르기와 추적 잇기를 붙여 이 문제를 없앤다. 같이, GEM-X 기본 검출기(YOLOX HumanArt, 학습 데이터 라이선스가 분명하지 않음)를 COCO로 학습한 YOLOX로 바꿔도 정확도가 유지되는지 본다.

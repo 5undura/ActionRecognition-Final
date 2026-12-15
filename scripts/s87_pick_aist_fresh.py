@@ -1,5 +1,5 @@
 """
-[87단계] 골반 경로 P6 판정용 새 AIST++ 30시퀀스를 고른다 (docs/mocap_drift.md 11절)
+[87단계] 골반 경로 P6 판정용 새 AIST++ 30시퀀스를 고른다 (docs/mocap/mocap_drift.md 11절)
 
 규칙(계획에 먼저 적은 것 그대로):
   후보 = keypoints3d 주석이 있는 시퀀스 − ignore_list − 이미 쓴 세트(data/aist_gt, aist_gt_new, aist_gt_jump 의 subset.txt)

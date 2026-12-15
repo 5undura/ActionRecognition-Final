@@ -1,5 +1,5 @@
 """
-[84단계] 움직이는 카메라 디딤 판정 M0~M3 조정·판정 (계획: docs/mocap_cam_contact.md, 결과를 보기 전에 커밋)
+[84단계] 움직이는 카메라 디딤 판정 M0~M3 조정·판정 (계획: docs/mocap/mocap_cam_contact.md, 결과를 보기 전에 커밋)
 
 하위 명령
   prep-mp   s60(--mp dir)과 후처리에 넣을 MediaPipe npz를 영상 이름으로 만든다.

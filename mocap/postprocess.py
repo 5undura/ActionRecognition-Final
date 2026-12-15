@@ -1,7 +1,7 @@
 """
 GEM-X 결과 하나를 BVH와 관절 파일로 만드는 후처리 (mocap/run.py의 마지막 단계, GPU 필요 없음)
 
-순서는 보고서 6장에서 고른 설정 그대로다 (docs/mocap_foot_slide2.md, scripts/s72_foot_slide2_posthoc.py의 C1F1).
+순서는 보고서 6장에서 고른 설정 그대로다 (docs/mocap/mocap_foot_slide2.md, scripts/s72_foot_slide2_posthoc.py의 C1F1).
   1. GEM-X 카메라 좌표·세계 좌표를 MediaPipe 33관절 자리로 바꾼다 (s28.soma_names_to_mp33).
   2. 골반 높이 복원 + 공중 판정 규칙 c + 공중 구간 앞뒤 잇기 = s26.height_with_rule의 ce. 몸 전체를 수직으로 옮긴다.
      (ce는 공중으로 들어가고 나오는 프레임에서 골반이 수십 cm 건너뛰던 것을 고친 것, results/capture/mocap_height_step.md)
@@ -30,24 +30,24 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 
 C1 = dict(h=0.12, v=0.5, k=0.5)          # results/capture/foot_slide2_tune.json 의 c1 (AIST++ 처음 30 시퀀스에서 고름)
-C2_THRESHOLD = 0.25                     # docs/mocap_foot_slide2.md 사후 비교 C2
-C3_P = 0.4                              # C3 = C1 ∪ GEM-X 접촉(확률 > p) 의 p (docs/mocap_contact_recall.md), 조정 세트에서 고른 값 (results/capture/mocap_contact_recall.md)
+C2_THRESHOLD = 0.25                     # docs/mocap/mocap_foot_slide2.md 사후 비교 C2
+C3_P = 0.4                              # C3 = C1 ∪ GEM-X 접촉(확률 > p) 의 p (docs/mocap/mocap_contact_recall.md), 조정 세트에서 고른 값 (results/capture/mocap_contact_recall.md)
 HEIGHT_RULE = "ce"                      # s26.height_with_rule. 보고서 표 13·14와 s72 C1F1은 c (ce와 공중 프레임 높이만 다름)
 HIPS = (23, 24)
-CAM_CONTACT = "m0"                      # 움직이는 카메라 디딤 판정 (docs/mocap_cam_contact.md). m0 = 지금 그대로
+CAM_CONTACT = "m0"                      # 움직이는 카메라 디딤 판정 (docs/mocap/mocap_cam_contact.md). m0 = 지금 그대로
 CAM_THR = dict(m1=30.0, m3=30.0)        # M1·M3 배경 이동 문턱 [%/초], 조정 세트에서 고른 값 (results/capture/mocap_cam_contact.json tune.chosen_thr)
-PATH_MODE = "p0"                        # 골반 수평 경로 (docs/mocap_drift.md). p0 = 지금 그대로
+PATH_MODE = "p0"                        # 골반 수평 경로 (docs/mocap/mocap_drift.md). p0 = 지금 그대로
 PATH_TAU = 2.0                          # P2 차단 주기 τ [초], 조정 세트에서 고른 값 (results/capture/mocap_drift.md). 기본 p0 에서는 안 쓴다
-PATH_EPS = 0.0                          # P4 디딘 프레임 몫 ε (docs/mocap_drift.md 9절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P4)
+PATH_EPS = 0.0                          # P4 디딘 프레임 몫 ε (docs/mocap/mocap_drift.md 9절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P4)
 PATH_P4_DILATE = 2                      # P4: 디딤 판정 앞뒤로 이만큼 프레임을 디딘 것으로 넓힌다 (놓친 디딤 보호, 미리 정한 값)
-PATH_P5_BLEND = 0.1                     # P5 디딤이 끝난 뒤 다리 보정을 0 으로 돌리는 시간 [초] (docs/mocap_drift.md 10절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P5)
-PATH_P6_OMAX = 0.05                     # P6 디딤 한 번에 다리가 흡수하는 양의 상한 [m] (docs/mocap_drift.md 11절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P6). None = 상한 없음
+PATH_P5_BLEND = 0.1                     # P5 디딤이 끝난 뒤 다리 보정을 0 으로 돌리는 시간 [초] (docs/mocap/mocap_drift.md 10절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P5)
+PATH_P6_OMAX = 0.05                     # P6 디딤 한 번에 다리가 흡수하는 양의 상한 [m] (docs/mocap/mocap_drift.md 11절), 조정 세트에서 고른 값 (results/capture/mocap_drift.md P6). None = 상한 없음
 PATH_MIN_STATIC = 0.9                   # 배경 움직임 고정 판정 비율이 이보다 낮으면 P0
-PATH_GATE_THR = 6.42                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap_drift.md 7.1)
+PATH_GATE_THR = 6.42                    # 경로용 고정 판정 문턱 [%/초]: AIST++ 처음 30 원본 배경 이동 99백분위 × 3 (docs/mocap/mocap_drift.md 7.1)
 
 
 def anchor_contacts(W, contact):
-    """P3 (docs/mocap_drift.md 3절): 디딤 구간마다 발목을 그 구간 평균 위치에 고정하고, 구간 사이 보정은 직선으로 잇는다.
+    """P3 (docs/mocap/mocap_drift.md 3절): 디딤 구간마다 발목을 그 구간 평균 위치에 고정하고, 구간 사이 보정은 직선으로 잇는다.
     보정이 쌓이지 않는다 (F1 = s36.fix_trajectory 와 다른 점). 반환: 고친 세계 좌표, 옮긴 양 (T,3)"""
     import s36_foot_slide as s36
     T = len(W)
@@ -95,7 +95,7 @@ def camera_path(W, C, R, mode, tau, fps):
 
 
 def spread_correction(F, target, contact, tau, eps, fps, dilate=PATH_P4_DILATE):
-    """P4 (docs/mocap_drift.md 9절): F1 뒤 경로 F (T,2)를 목표 경로 target (T,2, P2 경로) 쪽으로 천천히 옮기되,
+    """P4 (docs/mocap/mocap_drift.md 9절): F1 뒤 경로 F (T,2)를 목표 경로 target (T,2, P2 경로) 쪽으로 천천히 옮기되,
     옮기는 속도를 디딘 프레임에는 ε 배만 주고 나머지를 안 디딘 프레임에 몰아 준다.
     g = 저역(target − F, τ), 프레임 증가분 dg 에 가중치 w = ε + (1−ε)·(안 디딤) 을 곱하고, 길이 τ 창 평균 w 로 나눠 창 안 총량을 지킨다.
     ε = 1 이면 F1 뒤에 저역 보정을 그대로 더한 것, ε = 0 이면 디딘 프레임에서 발이 전혀 안 밀린다. 반환: 보정 (T,2)"""
@@ -144,7 +144,7 @@ def two_bone_ik(H, K, A, target):
 
 
 def leg_offsets(d, contact, fps, blend_sec):
-    """P5 (docs/mocap_drift.md 10절): 몸을 d (T,2) 만큼 옮길 때 디딘 발목을 되돌릴 양 (T,2발,2).
+    """P5 (docs/mocap/mocap_drift.md 10절): 몸을 d (T,2) 만큼 옮길 때 디딘 발목을 되돌릴 양 (T,2발,2).
     디딤 구간 안에서는 구간 시작부터 쌓인 d, 구간이 끝나면 blend_sec 동안 직선으로 0 까지 줄인다"""
     from scipy.ndimage import label
     T = len(d)
@@ -167,7 +167,7 @@ MP_LEGS = ((23, 25, 27, (29, 31)), (24, 26, 28, (30, 32)))     # MediaPipe 33: �
 
 
 def reach_limited(F, d, contact, fps, blend_sec, iters=3, omax=None):
-    """P6 (docs/mocap_drift.md 11절): P5 에서 다리가 다 펴져 디딘 발목이 목표에 못 닿는 프레임은 그만큼 골반을 덜 옮긴다.
+    """P6 (docs/mocap/mocap_drift.md 11절): P5 에서 다리가 다 펴져 디딘 발목이 목표에 못 닿는 프레임은 그만큼 골반을 덜 옮긴다.
     omax: 디딤 한 번 동안 다리가 흡수하는 양의 상한 [m] (넘는 만큼도 골반을 덜 옮긴다, None 이면 없음).
     F: 몸 전체를 옮기기 전(C1F1 등 뒤) MediaPipe 33 세계 좌표, d: 옮길 양 (T,2). 반환: 고친 d, 그 d 로 만든 발목 되돌림 양 o"""
     d = d.copy()
@@ -335,7 +335,7 @@ def solve(z, mp=None, contact="c1", height_rule=None, bg=None, cam_contact=None,
         if prob is None:
             raise ValueError("--contact c2 에는 GEM-X 접촉 값이 필요하다 (gemx_batch.py --save-contact 로 다시 돌리기)")
         c = fc.gemx_contact(prob, fps, C2_THRESHOLD)
-    elif contact == "c3":                                          # C1 에 GEM-X 접촉 확률을 더한다 (docs/mocap_contact_recall.md)
+    elif contact == "c3":                                          # C1 에 GEM-X 접촉 확률을 더한다 (docs/mocap/mocap_contact_recall.md)
         if prob is None:
             raise ValueError("--contact c3 에는 GEM-X 접촉 값이 필요하다 (gemx_batch.py --save-contact 로 다시 돌리기)")
         p3 = c3_p if c3_p is not None else C3_P

@@ -1,5 +1,5 @@
 """
-[70단계] 디딤 판정 C1: 세계 좌표의 높이·속도 규칙에 화면 2D 단서를 더한다 (docs/mocap_foot_slide2.md)
+[70단계] 디딤 판정 C1: 세계 좌표의 높이·속도 규칙에 화면 2D 단서를 더한다 (docs/mocap/mocap_foot_slide2.md)
 
 발마다 다음이 모두 맞으면 디딤이다.
   높이   뒤꿈치·발끝 중 낮은 점이 바닥(y=0)에서 h [m] 안
@@ -11,7 +11,7 @@
 고정 카메라 구간: 프레임별 세계→카메라 회전이 시퀀스 평균 회전과 STATIC_DEG(15도) 안.
 k=None 이면 화면 단서를 쓰지 않는다 (3D 규칙만).
 
-움직이는 카메라용 (docs/mocap_cam_contact.md, 기존 함수의 기본 동작은 그대로):
+움직이는 카메라용 (docs/mocap/mocap_cam_contact.md, 기존 함수의 기본 동작은 그대로):
   static_from_bg     배경 움직임(s83_bg_motion.py의 bg_shift_pct)으로 고정 카메라 판정 (M1, M3)
   foot_speed_2d_comp 앞뒤 프레임 발 위치를 배경 호모그래피로 이 프레임 화면에 옮긴 뒤 잰 2D 발 속도 (M2, M3)
 
@@ -96,7 +96,7 @@ def warp(H, p):
 
 
 def foot_speed_2d_comp(img, vis, det, fps, H):
-    """M2 (docs/mocap_cam_contact.md 2.2): foot_speed_2d와 같되 카메라 움직임을 뺀 속도.
+    """M2 (docs/mocap/mocap_cam_contact.md 2.2): foot_speed_2d와 같되 카메라 움직임을 뺀 속도.
     H: (T,3,3) 앞 프레임 → 이 프레임 배경 호모그래피 (첫 프레임은 무시). 이웃 프레임 발 위치를 이 프레임 화면으로 옮긴 뒤
     가운데 차분 v_t = (H_{t+1}^-1 p_{t+1} − H_t p_{t-1}) / 2. 모든 H가 단위 행렬이면 foot_speed_2d와 같다."""
     body = body_size_px(img, det)
@@ -170,7 +170,7 @@ def gemx_contact(prob, fps, p):
 
 
 def contact_c3(c1, prob, fps, p):
-    """C3 (docs/mocap_contact_recall.md): C1 판정 (T,2) 에 GEM-X 접촉 확률이 p 를 넘는 프레임(gemx_contact, 짧은 구간 지움)을 더한다"""
+    """C3 (docs/mocap/mocap_contact_recall.md): C1 판정 (T,2) 에 GEM-X 접촉 확률이 p 를 넘는 프레임(gemx_contact, 짧은 구간 지움)을 더한다"""
     return np.asarray(c1, bool) | gemx_contact(prob, fps, p)
 
 

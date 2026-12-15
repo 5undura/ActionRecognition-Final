@@ -1,5 +1,5 @@
 """
-[73단계] GEM-X 조각마다 몸 크기 고정(--shared-shape)을 AIST++ 정답과 MADS 태극권으로 잰다 (계획: docs/mocap_shared_shape.md, 결과를 보기 전에 커밋)
+[73단계] GEM-X 조각마다 몸 크기 고정(--shared-shape)을 AIST++ 정답과 MADS 태극권으로 잰다 (계획: docs/mocap/mocap_shared_shape.md, 결과를 보기 전에 커밋)
 
 AIST++ 30초 넘는 8시퀀스를 colab/gemx_batch.py 로 다섯 가지로 돌린 결과(<root>/c0 ~ c4)를 비교한다.
   c0 조각 없이 한 번에, c1 --chunk-sec 20, c2 c1 + --align-chunks, c3 c2 + --shared-shape S1, c4 c2 + --shared-shape S2

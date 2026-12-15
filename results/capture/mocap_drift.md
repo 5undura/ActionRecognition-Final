@@ -1,6 +1,6 @@
 # 긴 영상에서 골반 경로가 흘러가는 문제: 결과
 
-계획은 docs/mocap_drift.md 다. 0단계와 계획은 8ad3695, 고정 판정 문턱을 바꾼 계획 변경 7.1 은 fce9da6 으로 P1~P3 결과를 보기 전에 커밋했다. 숫자는 mocap_drift.json, 그림은 results/figures/mocap_drift.png 다. 평가는 scripts/s85_drift_eval.py 가 했다.
+계획은 docs/mocap/mocap_drift.md 다. 0단계와 계획은 8ad3695, 고정 판정 문턱을 바꾼 계획 변경 7.1 은 fce9da6 으로 P1~P3 결과를 보기 전에 커밋했다. 숫자는 mocap_drift.json, 그림은 results/figures/mocap_drift.png 다. 평가는 scripts/s85_drift_eval.py 가 했다.
 
 ## 요약
 
@@ -123,7 +123,7 @@ results/figures/mocap_drift.png 왼쪽은 긴 7 중 P0 (가)가 가운데인 gHO
 - 판정 세트가 모두 고정 카메라라 게이트(카메라가 움직이면 P0)는 작업 1 의 잘라 만든 팬·줌으로만 확인했다. 실제로 손에 든 카메라에서는 확인하지 못했다.
 - 발 미끄러짐은 정답 디딤 프레임에서 잰다. P2 의 늘어난 미끄러짐이 사람 눈에 보이는 정도인지는 따로 보지 않았다.
 
-## P4 (F1 뒤에서 경로 고치기, docs/mocap_drift.md 9절)
+## P4 (F1 뒤에서 경로 고치기, docs/mocap/mocap_drift.md 9절)
 
 계획(9절)은 7f745bb 로 P4 결과를 보기 전에 커밋했다. 숫자는 mocap_drift.json 의 p4 항목이다. P1~P3 항목은 그대로 두었다. 실행은 s85_drift_eval.py p4 --work <작업 폴더> --gemx-taichi <태극권 GEM-X 폴더> --proc 8 이다.
 
@@ -191,7 +191,7 @@ P4 는 통과하지 못했다. 계획대로 ε·τ 를 바꿔 다시 판정하�
 
 P4 판정이 끝난 뒤 다시 만든 작업 폴더를 통째로 지웠다(AIST++ 영상 80개, MADS 원본 압축·풀린 영상·30fps 영상, 사람 상자·배경 파일·GEM-X npz, 분석용 파이썬 환경 두 개). 저장소에는 올리지 않았다.
 
-## P5 (몸을 옮기고 디딘 다리는 IK, docs/mocap_drift.md 10절)
+## P5 (몸을 옮기고 디딘 다리는 IK, docs/mocap/mocap_drift.md 10절)
 
 골반은 P4(ε=1)처럼 옮기고, 디딘 발은 엉덩이-무릎-발목 두 뼈 IK 로 제자리에 두었다. 디딤이 끝나면 blend 초 동안 보정을 0 으로 돌렸다. 디딤 판정은 C1 이다. 판정 세트(긴 7, 새 30, 점프 20, MADS 12)는 8절·9절(P1~P4)과 C3 에서 이미 쓴 세트를 다시 썼고, P5 는 그 결과를 보고 만든 방법이다. MPJPE 기준(구간 상한 ≤ +2mm)은 P5 가 다리 자세를 바꾸기 때문에 P5 를 위해 새로 정했다.
 
@@ -273,7 +273,7 @@ P5 는 통과하지 못했다. 계획대로 τ·blend 를 바꿔 다시 판정�
 
 P5 판정이 끝난 뒤 다시 만든 작업 폴더 C:/3DMoCap/cam_work 를 통째로 지웠다(약 19GB: AIST++ 영상 80개, MADS 원본 압축·풀린 영상·30fps 영상, 사람 상자·MediaPipe·배경 파일, 태극권 GEM-X npz 6개, 분석용 파이썬 환경 두 개). 저장소에는 올리지 않았다.
 
-## P6 (C3 + 닿는 만큼만 옮기는 P5, 새 판정 세트, docs/mocap_drift.md 11절)
+## P6 (C3 + 닿는 만큼만 옮기는 P5, 새 판정 세트, docs/mocap/mocap_drift.md 11절)
 
 P6 는 P5(τ 2초, blend 0.1초)와 같되, 디딤 판정을 C3(p = 0.4)로 하고 디딘 다리가 못 닿는 몫과 디딤 한 번에 쌓인 되돌림 양이 상한 omax 를 넘는 몫만큼 골반도 덜 옮긴다. 판정은 경로 판정에 한 번도 쓰지 않은 AIST++ fresh 30 으로 했고, 목록(data/aist_gt_fresh/subset.txt)은 영상·키포인트를 받기 전에 커밋돼 있었다. 계획과 목록은 바꾸지 않았다.
 

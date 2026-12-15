@@ -98,7 +98,7 @@ YOLO 추적은 데모와 같은 설정(yolov8x, conf 0.5, 사람만)으로 영�
 ### 변환과 데이터
 - `data/*_keypoints_hmr` 34개 중 바뀐 것은 위 3개뿐이다. 나머지 31개는 다시 변환한 배열이 v1과 모두 같았고(npz 안의 zip 시각만 달라서 v1 파일을 그대로 복사해 둠), 바뀌기 전 파일은 `data/*_keypoints_hmr_v1`에 있다. 드라이브의 오래된 학습 영상 Bp_QVO7kYtg_45-56(목록에서 빠진 영상)은 변환에서 뺐다.
 - `dataset_hmr`: 윈도우 수(train 1458, val 103, test 355), 라벨, 영상 번호가 `data/dataset`과 같았다. 계획과 다른 점: 이 PC에서 s2를 다시 돌리면 바뀌지 않은 영상 3개(U3KxTSadA7A, aWjz5NgzhTw, jmZgJXwHNQY)의 윈도우 몇 개가 6e-8 정도 다르게 나왔다(numpy 버전 차이로 보임). 비교를 깨끗하게 하려고 기존 `dataset_hmr`에서 RlxAAeqyAmA(학습 23윈도우)와 RHvPB8NLPsg(test 17윈도우)의 윈도우만 새 값으로 바꿔 넣었다. 그래서 S_H와 T_H의 입력 차이는 RlxAAeqyAmA 23윈도우뿐이다(test는 교차검증에 안 쓴다).
-- 참고: 저장소의 `results/dataset_summary.json`, `dataset_summary_hmr.json`은 예전 train/val 나눔(val 401윈도우)이 적혀 있고, 지금 `data/dataset`은 val 103윈도우다. 교차검증은 train과 val을 합쳐 채널 단위로 다시 나누므로 결과에는 영향이 없다. 이 문서 범위가 아니라 요약 파일은 고치지 않았다.
+- 참고: 저장소의 `results/dataset_summary.json`은 예전 train/val 나눔(val 401윈도우)이 적혀 있고, 지금 `data/dataset`은 val 103윈도우다. 교차검증은 train과 val을 합쳐 채널 단위로 다시 나누므로 결과에는 영향이 없다. 이 문서 범위가 아니라 요약 파일은 고치지 않았다.
 
 ### 분류 (`results/cv/T_compare.md`, 발차기 윈도우 balanced accuracy, 30쌍)
 

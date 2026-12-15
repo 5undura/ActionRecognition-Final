@@ -1,4 +1,4 @@
-"""영상 단위 짝 부트스트랩 (계획: docs/plan_optimizer.md)
+"""영상 단위 짝 부트스트랩 (계획: docs/plans/plan_optimizer.md)
 
 지금까지의 95% 구간은 같은 23영상 위에서 시드·겹 배정만 바꾼 흔들림이다.
 여기서는 저장된 9번 평균 확률(results/cv/<tag>_preds.npz)로, 클래스마다 영상(또는 채널)을 복원 추출하고

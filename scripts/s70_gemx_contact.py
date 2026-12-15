@@ -1,5 +1,5 @@
 """
-[70단계, 사후] GEM-X의 발 접촉 값(static_conf_logits)을 저장한다 (docs/mocap_foot_slide2.md)
+[70단계, 사후] GEM-X의 발 접촉 값(static_conf_logits)을 저장한다 (docs/mocap/mocap_foot_slide2.md)
 
 GEM-X 동작 네트워크는 프레임마다 접촉 로짓 6개를 낸다. 순서는 왼발목, 왼발, 오른발목, 오른발, 왼손목, 오른손목이고
 (GEM-X의 gem/motion/postprocess/api.py contact_logit_order), sigmoid를 하면 0~1 확률이 된다. GEM-X 기본 추론(run_body_video)은

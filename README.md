@@ -7,7 +7,7 @@
 2. 풀어 온 과정: `docs/process.md` (무엇을 왜 바꿨는지 순서대로)
 3. 실험 기록: `docs/experiment_log.md` (12/9 데이터셋 변경 전의 기록과 6장 캡처 실험 계획. 지금 분류 숫자의 출처는 `results/cv/*_compare.md`와 `results/final/<tag>/metrics.json`)
 4. 재현 명령과 폴더 구조: [`docs/reproduce.md`](docs/reproduce.md)
-5. 캡처 실험의 자세한 기록: `docs/mocap_*.md`, `docs/track_select.md`
+5. 캡처 실험의 자세한 기록: `docs/mocap/` 폴더
 
 ## 실행 방법
 키포인트(`data/raw_keypoints`, `data/test_keypoints`), Kimodo 생성 결과(`data/kimodo_raw`), 학습된 최종 모델(`checkpoints/final_*`)이 저장소에 있어서 영상 없이 아래를 그대로 돌리면 된다. 명령은 모두 `scripts/` 폴더에서 실행한다.
@@ -96,9 +96,9 @@ test 영상은 시드 3개 모델의 확률을 평균해 판정한 수다. 시�
 
 준비 (전체 실행에만 필요, 후처리만은 `requirements.txt`로 충분하다)
 - run.py를 돌리는 환경: `requirements.txt` (MediaPipe, numpy, scipy, pandas, OpenCV).
-- GEM-X: github.com/NVlabs/GEM-X 저장소와 가중치, 그 가상환경(PyTorch, CUDA). 설치와 필요한 파일은 `colab/gemx_batch.py` 위쪽 설명과 `docs/mocap_gemx.md`.
+- GEM-X: github.com/NVlabs/GEM-X 저장소와 가중치, 그 가상환경(PyTorch, CUDA). 설치와 필요한 파일은 `colab/gemx_batch.py` 위쪽 설명과 `docs/mocap/mocap_gemx.md`.
 - 사람 검출기: COCO로 학습한 YOLOX-X ONNX (`yolox_x.onnx`, YOLOX 0.1.1rc0 릴리스, Apache-2.0, sha256 c892d7aa...). 저장소에는 넣지 않았다.
-- 사람 고르기의 검출을 GPU로 돌리려면 onnxruntime-gpu가 있는 환경이 필요하다. GEM-X 환경에는 CPU 빌드만 있어서, 그 패키지를 그대로 쓰는 별도 가상환경에 onnxruntime-gpu 1.23.2(CUDA 12 빌드)를 얹어 `--track-python`으로 넘겼다(`docs/mocap_person_speed.md`). 이런 환경이 없으면 `--track-providers cpu`를 준다. 결과는 같고 이 단계가 약 10배 느리다.
+- 사람 고르기의 검출을 GPU로 돌리려면 onnxruntime-gpu가 있는 환경이 필요하다. GEM-X 환경에는 CPU 빌드만 있어서, 그 패키지를 그대로 쓰는 별도 가상환경에 onnxruntime-gpu 1.23.2(CUDA 12 빌드)를 얹어 `--track-python`으로 넘겼다(`docs/mocap/mocap_person_speed.md`). 이런 환경이 없으면 `--track-providers cpu`를 준다. 결과는 같고 이 단계가 약 10배 느리다.
 
 ```bash
 # 전체 (NVIDIA GPU)
@@ -117,17 +117,45 @@ python mocap/run.py --from-gemx data/gemx_out/aist/gBR_sBM_c01_d04_mBR0_ch01.npz
 - 시간 (RTX 5090): 14초짜리 480p 영상이 약 1분(MediaPipe 9초, 사람 고르기 9초, GEM-X 36초, 후처리 1초 미만)이었다. 실제 영상 확인은 `results/capture/mocap_cli_check.md`, `person_speed.md`, 예시 BVH는 `results/bvh/mocap_cli/`.
 
 ## 폴더
+분류(보고서 1~5장)에 필요한 것과 6장 캡처 추가 연구에 쓴 것을 나눠 적었다.
+
+분류 (1~5장)
 ```
-provided/      교수님 제공 코드 원본 (수정하지 않음)
-sources.csv    영상 주소·구간·채널·클래스·용도 (원본 영상은 올리지 않음)
-scripts/       s0~s33 (번호 순서가 실행 순서. s16부터는 6장의 추가 연구), k0~k2 (Kimodo), models.py, common.py
-data/          키포인트, Kimodo 결과, GVHMR·GEM-X 추정 결과 (영상, 몸 모델 파일, 중간 데이터셋은 git에 없음)
-checkpoints/   최종 모델 (final_*)
-results/       cv/ 교차검증, final/ test, figures/ 보고서 그림, capture/ 캡처 정확도
-colab/         Kimodo, GVHMR, GEM-X를 GPU에서 돌리는 노트북과 스크립트
-mocap/         영상 하나 → BVH 실행 명령 (run.py)과 후처리 (postprocess.py)
-tests/         GPU 없이 도는 시험 (사람 고르기, 디딤 판정, mocap)
-docs/          보고서, 실험 기록, 재현 명령
+provided/                      교수님 제공 코드 원본 (수정하지 않음)
+sources.csv                    영상 주소·구간·채널·클래스·용도 (원본 영상은 올리지 않음)
+scripts/s0~s15, s20, s21b,     데이터 받기 → 키포인트 → 데이터셋 → 학습·교차검증 → 최종 test → 데모·그림
+        s88~s91, k0~k2         (k0~k2는 Kimodo 합성, models.py·common.py는 공용)
+data/raw_keypoints, test_keypoints   학습·검증 23영상, test 9영상의 MediaPipe 좌표
+data/kimodo_raw(_extra)        Kimodo로 만든 합성 발차기
+checkpoints/final_*            최종 모델과 비교 모델 (시드 42·43·44)
+results/cv/                    교차검증 결과와 짝 비교 표 (*_compare.md)
+results/final/<tag>/           test 9영상 결과, 영상별 타임라인
+results/figures/, curves/, analysis/   보고서 그림, 학습 곡선, 영상별 분석
+results/E1~E4_*/, experiments.md       3.3의 처음 고정 분할 실험
+assets/fonts/                  데모 영상 글꼴 (Inter, SIL OFL)
+report/                        제출용 보고서 pptx와 미리보기 PDF
+```
+
+6장 캡처 추가 연구
+```
+mocap/                         영상 하나 → BVH 실행 명령 (run.py)과 후처리 (postprocess.py)
+colab/                         Kimodo, GVHMR, GEM-X를 GPU에서 돌리는 노트북과 스크립트
+scripts/s16~s87, z_*           정확도 평가, 사람 고르기, 디딤 판정, 카메라 이동 등
+data/aist_*, mads_*            정답이 있는 공개 데이터(AIST++, MADS)로 잰 좌표와 정답
+data/gvhmr_*, gemx_*, *_hmr*, *_gemx*   GVHMR·GEM-X 추정 결과와 MediaPipe 형식으로 바꾼 좌표
+results/capture/, bvh/, track_select/, segments/   캡처 정확도, BVH 예시, 사람 고르기 결과
+tests/                         GPU 없이 도는 시험 (사람 고르기, 디딤 판정, mocap)
+```
+
+문서 (`docs/`)
+```
+report_draft.md     보고서 원고 (먼저 읽을 것)
+reproduce.md        모든 숫자를 다시 내는 명령
+process.md          무엇을 왜 바꿨는지 순서대로
+experiment_log.md, evaluation_change.md, goals_and_rules.md, progress.md   실험 기록, 평가 방식 변경, 채택 규칙, 진행 상황
+course_requirements.md, kimodo_setup.md, model_graph.md                   과제 조건, Kimodo 설치, 모델 구조
+mocap/              6장 실험마다의 계획과 결과
+plans/              실험 전에 적어 둔 계획 (13주차 계획서 포함)
 ```
 
 저장소 용량은 약 1.4GB이고 그중 약 1GB가 6장 캡처 실험의 추정기 출력(`data/gemx_out` 480MB, `data/gvhmr_out` 417MB, `data/aist_keypoints_views` 106MB)이다. 파일 하나는 모두 10MB 이하이고, GPU 없이 6장 숫자를 다시 내는 데 필요해서 같이 올렸다. 분류(1~5장)만 재현할 때는 이 폴더들이 필요 없다.

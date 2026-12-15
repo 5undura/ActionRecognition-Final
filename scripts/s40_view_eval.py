@@ -1,5 +1,5 @@
 """
-[40단계] 카메라 각도별 정확도와 여러 시점 합치기 (docs/mocap_views.md)
+[40단계] 카메라 각도별 정확도와 여러 시점 합치기 (docs/mocap/mocap_views.md)
 
 1. 카메라마다 (c01~c09) 정답을 그 카메라 좌표로 옮겨 s17과 같은 지표로 평가한다.
    MediaPipe(원본, 높이는 후처리), GVHMR, GEM-X(s18·s28로 33관절), 높이는 G0, Ga2(none), Ga2 + 규칙 (c) (s32의 eval_estimator).
@@ -401,7 +401,7 @@ def fd(p, nd=1):
 
 def write_md(r, path):
     ct, L = r["cameras"], ["# 카메라 각도와 여러 시점 합치기 (AIST++ 30시퀀스 × 카메라 9대)", "",
-                           "계획: `docs/mocap_views.md`. 짝 차이는 시퀀스 단위 부트스트랩 95% 구간.", ""]
+                           "계획: `docs/mocap/mocap_views.md`. 짝 차이는 시퀀스 단위 부트스트랩 95% 구간.", ""]
     L += ["## 카메라별 (시퀀스 평균)", "",
           "| 카메라 | 각도 중앙값 [도] | MPJPE MP / GVHMR / GEM-X [mm] | PA-MPJPE MP / GVHMR / GEM-X | 무릎 각도 [도] | 팔꿈치 각도 [도] | 가속도 [m/s²] |",
           "|---|---|---|---|---|---|---|"]

@@ -1,5 +1,5 @@
 """
-[81단계] GEM-X 카메라 모드 static과 background를 AIST++ 정답으로 비교한다 (계획: docs/mocap_camera.md, 결과를 보기 전에 커밋)
+[81단계] GEM-X 카메라 모드 static과 background를 AIST++ 정답으로 비교한다 (계획: docs/mocap/mocap_camera.md, 결과를 보기 전에 커밋)
 
 세트
   A          AIST++ 처음 30시퀀스 원본 c01 영상 (고정 카메라). static은 data/gemx_out/aist, background는 <work>/out/A_bg

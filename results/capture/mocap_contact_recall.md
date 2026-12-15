@@ -1,6 +1,6 @@
 # 디딤 판정 C3 = C1 ∪ GEM-X 접촉 확률: 조정·판정·2단계 결과
 
-계획은 docs/mocap_contact_recall.md(0f6a291, 결과를 보기 전에 커밋)이고, 숫자는 results/capture/mocap_contact_recall.json 에 있다. 실행은 scripts/s86_contact_recall.py tune → judge → stage2 순서로 했다.
+계획은 docs/mocap/mocap_contact_recall.md(0f6a291, 결과를 보기 전에 커밋)이고, 숫자는 results/capture/mocap_contact_recall.json 에 있다. 실행은 scripts/s86_contact_recall.py tune → judge → stage2 순서로 했다.
 
 ## 요약
 

@@ -1,5 +1,5 @@
 """
-[Z9] MotionBERT 사전학습 인코더(고정)로 윈도우 특징을 뽑는다 (docs/plan_accuracy_z.md).
+[Z9] MotionBERT 사전학습 인코더(고정)로 윈도우 특징을 뽑는다 (docs/plans/plan_accuracy_z.md).
 MotionBERT(Zhu et al., ICCV 2023, Apache-2.0)는 사람 2D 관절 시퀀스로 미리 학습한 Transformer다 (AMASS, Human3.6M).
 가중치는 바꾸지 않고(고정) 특징만 뽑고, 그 위에 베이스라인과 같은 MLP 분류기만 학습한다 (s6_cv.py --input motionbert --model mlp).
 
@@ -7,7 +7,7 @@ MotionBERT(Zhu et al., ICCV 2023, Apache-2.0)는 사람 2D 관절 시퀀스로 �
   data/motionbert/lib/model/DSTformer.py
   data/motionbert/lib/model/drop.py
   data/motionbert/checkpoint/pretrain/MB_release/latest_epoch.bin
-  (docs/gpu_run_z.md 에 받는 명령이 있다. 인터넷에서 받은 코드를 실행하는 것이므로 실행 전에 두 .py 파일을 읽어 볼 것)
+  (docs/plans/gpu_run_z.md 에 받는 명령이 있다. 인터넷에서 받은 코드를 실행하는 것이므로 실행 전에 두 .py 파일을 읽어 볼 것)
 
 입력 변환
   1. 화면 2D 좌표(dataset_img, 합성은 world x·y) 33관절 → Human3.6M 17관절 (골반·척추·가슴은 중점으로 만듦)

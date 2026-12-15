@@ -2,7 +2,7 @@
 
 > 12/9 이전의 기록이다. 여기 나오는 발차기 영상 수(31·34개 등)와 분류기 숫자는 태권도 영상만으로 데이터셋을 바꾸기 전 것이다. 새 데이터(32영상) 숫자는 `docs/report_draft.md`에 있다. AIST++·MADS처럼 정답이 있는 데이터의 숫자는 데이터셋 변경과 관계없다.
 
-분류기와 최종 모델은 건드리지 않는다. 이 문서는 5.7~5.13의 캡처 실험 뒤에 한 작업의 계획과 결과를 적는다. 계획은 실행 전에 적었다. 실습실 PC에서 하는 트랙 이어 붙이기와 GEM-X 비교는 `docs/mocap_stitch.md`, `docs/mocap_gemx.md`에 따로 적는다.
+분류기와 최종 모델은 건드리지 않는다. 이 문서는 5.7~5.13의 캡처 실험 뒤에 한 작업의 계획과 결과를 적는다. 계획은 실행 전에 적었다. 실습실 PC에서 하는 트랙 이어 붙이기와 GEM-X 비교는 `docs/mocap/mocap_stitch.md`, `docs/mocap/mocap_gemx.md`에 따로 적는다.
 
 ## B 계획 (실행 전에 적음, 2026-12-04): GVHMR 결과를 BVH로 내보내기 (`scripts/s25_export_bvh.py`)
 - 왜: 지금 파이프라인은 관절 위치만 담은 Unity CSV를 낸다. 관절 회전이 없어서 다른 캐릭터에 옮기거나(리타게팅) Blender, Unity Humanoid에 넣을 수 없다. GVHMR 결과 npz에는 관절 회전(`global_global_orient`, `global_body_pose`)이 이미 들어 있으므로 이것을 표준 모션 파일인 BVH로 쓴다.
@@ -113,7 +113,7 @@ Unity: Unity는 BVH를 바로 읽지 못한다. Blender에서 리타게팅한 �
 - 카메라는 정면 하나만 봤다. 옆에서 본 조건은 계획에 없어서 하지 않았다.
 
 ## 바뀐 파일 (B, K)
-- 새 파일: `scripts/s25_export_bvh.py`, `scripts/s27_kick_gt_height.py`, `docs/mocap_extension.md`
+- 새 파일: `scripts/s25_export_bvh.py`, `scripts/s27_kick_gt_height.py`, `docs/mocap/mocap_extension.md`
 - 결과: `results/capture/bvh_roundtrip.md`, `bvh_roundtrip.json`, `results/capture/kick_gt_height.md`, `kick_gt_height.json`, `results/bvh/` (BVH 8개, 2.5MB)
 - git에 올라가지 않는 것 (`data/` 아래): `data/bvh_out/` (52MB), `data/gt_karate/` (186MB, CC0라 올려도 되지만 용량 때문에 두지 않음)
 - 기존 스크립트는 고치지 않았다.

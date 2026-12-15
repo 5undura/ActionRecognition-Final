@@ -7,7 +7,7 @@
 ## 계획 (실행 전에 적음, 2026-12-04)
 
 ### 왜 하는가
-AIST++ 30시퀀스에서 잰 몸 12관절 위치 오차(MPJPE)는 GEM-X 62.6mm, GVHMR 85.1mm, MediaPipe 126.0mm였다(`docs/mocap_gemx.md`). 실험 H·S·T에서는 GVHMR 좌표로 분류기를 학습하면 MediaPipe 좌표보다 발차기 윈도우 balanced accuracy가 올랐다(T: MLP +0.067, CNN +0.040, CNN+합성 +0.051). 캡처가 더 정확한 GEM-X 좌표를 넣으면 분류도 더 나아지는지 확인한다.
+AIST++ 30시퀀스에서 잰 몸 12관절 위치 오차(MPJPE)는 GEM-X 62.6mm, GVHMR 85.1mm, MediaPipe 126.0mm였다(`docs/mocap/mocap_gemx.md`). 실험 H·S·T에서는 GVHMR 좌표로 분류기를 학습하면 MediaPipe 좌표보다 발차기 윈도우 balanced accuracy가 올랐다(T: MLP +0.067, CNN +0.040, CNN+합성 +0.051). 캡처가 더 정확한 GEM-X 좌표를 넣으면 분류도 더 나아지는지 확인한다.
 
 ### 가설
 GEM-X 좌표로 학습한 분류기는 MediaPipe 좌표와 GVHMR 좌표(사람 고르기 적용본, T)로 학습한 것보다 발차기 윈도우 balanced accuracy가 높다.
@@ -17,7 +17,7 @@ GEM-X 좌표로 학습한 분류기는 MediaPipe 좌표와 GVHMR 좌표(사람 �
 
 ### 준비
 - 영상: 드라이브 `MoCap/videos`(train/test/test2 아래 클래스 폴더). 발차기 영상 34개 중 `sources.csv`의 use=no 3개(vFVL81miTgQ, CeLD84vV5S0, VGdFB19ILq8)를 건너뛰어 31개를 돌린다. 드라이브에 남아 있는 목록 밖 영상 Bp_QVO7kYtg_45-56도 건너뛴다. 영상은 커밋하지 않고 끝나면 지운다.
-- GEM-X 환경: GEM-X를 설치했던 컴퓨터가 이 PC가 아니어서, `docs/mocap_gemx.md`의 설치 기록대로 이 PC에 다시 설치한다. GEM-X 커밋 4aef145, torch 2.11.0+cu128, 같은 가중치(sha256 앞 16자리를 기록과 대조)와 SOMA-X v0.3.3 자산을 쓴다. 이 PC에는 Python 3.11이 없어서 3.12로 만든다. 차이가 생기면 결과에 적는다.
+- GEM-X 환경: GEM-X를 설치했던 컴퓨터가 이 PC가 아니어서, `docs/mocap/mocap_gemx.md`의 설치 기록대로 이 PC에 다시 설치한다. GEM-X 커밋 4aef145, torch 2.11.0+cu128, 같은 가중치(sha256 앞 16자리를 기록과 대조)와 SOMA-X v0.3.3 자산을 쓴다. 이 PC에는 Python 3.11이 없어서 3.12로 만든다. 차이가 생기면 결과에 적는다.
 - 분류 환경: S·T를 돌린 저장소 `.venv`가 이 PC에 남아 있지 않다. torch 2.11.0+cu128, numpy 1.26.4로 새로 만든다(`C:\3DMoCap\cls_env`). 본 실행 전에 환경 확인(아래)을 한다.
 
 ### 만드는 것과 바꾸는 것 (기본 동작은 그대로)
@@ -94,7 +94,7 @@ GEM-X 좌표로 학습한 분류기는 MediaPipe 좌표와 GVHMR 좌표(사람 �
 (발차기 윈도우 balanced accuracy, 30번 평균)
 
 ### GEM-X 실행 준비에서 바뀐 점
-- 가중치 sha256 앞 16자리 다섯 개와 Hugging Face 리비전(nvidia/GEM-X b111f2d, nvidia/SOMA-X v0.3.3 d281db2)이 모두 `docs/mocap_gemx.md`의 기록과 같았다. GEM-X 환경은 Python 3.12.10, torch 2.11.0+cu128이고 numpy는 기록(2.4.6)과 달리 2.5.4가 설치됐다.
+- 가중치 sha256 앞 16자리 다섯 개와 Hugging Face 리비전(nvidia/GEM-X b111f2d, nvidia/SOMA-X v0.3.3 d281db2)이 모두 `docs/mocap/mocap_gemx.md`의 기록과 같았다. GEM-X 환경은 Python 3.12.10, torch 2.11.0+cu128이고 numpy는 기록(2.4.6)과 달리 2.5.4가 설치됐다.
 - GEM-X는 한 번에 60초까지만 처리한다(`normalize_video`가 60초 넘는 영상을 거부). 발차기 영상 31개 중 4개(D01r29wCzwI_265-355, YANw1yTjDeY_222-312, oVhVn1Qm9M0_232-322, oU3yIVx0qK0_9-99)가 90초라 첫 실행이 멈췄다. 계획에 없던 일이라 `colab/gemx_batch.py`에 `--chunk-sec` 옵션을 추가했다(주지 않으면 지금처럼 멈춘다). 60초가 넘는 영상은 30fps로 다시 쓴 영상을 60초 조각으로 나누되 조각끼리 10초 이상 겹치게 하고(90초 영상은 0~60초, 30~90초), 프레임마다 조각 가운데에 더 가까운 쪽 결과를 쓴다. 조각마다 프레임 수가 60초 분량과 다르면 멈춘다. 분류에 쓰는 카메라 좌표 관절은 고정 카메라라 조각끼리 같은 좌표계다. 세계 좌표(joints_global)는 조각마다 원점이 달라 이어지지 않을 수 있는데, 분류 데이터셋은 카메라 좌표로 만든 `data`만 쓴다.
 - D01r29wCzwI_265-355로 먼저 시험했다. 조각 2개(시작 프레임 0, 897), 2697프레임으로 다시 쓴 영상과 1:1이었고, 겹친 903프레임에서 두 조각의 카메라 좌표 관절 평균 거리는 중앙값 23.7mm(5~95% 8.6~69.8mm, 최대 162.8mm)여서 다른 사람으로 바뀐 구간은 없었다. 처리 시간 1718초(겹친 구간을 두 번 돌려 프레임당 0.637초), 피크 VRAM 4.3GB. 이 결과를 그대로 쓰고 나머지 30개를 `--chunk-sec 60`으로 돌린다.
 

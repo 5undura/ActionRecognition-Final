@@ -205,7 +205,7 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS,
                     help="S: 시드 목록 (기본 42 43 44). 시드 확장 검증에서 42~51처럼 늘릴 때")
     ap.add_argument("--device", default="cpu", help="S: cpu(기본) 또는 cuda")
-    # Z 실험 (docs/plan_accuracy_z.md). 기본값이면 예전과 똑같이 동작
+    # Z 실험 (docs/plans/plan_accuracy_z.md). 기본값이면 예전과 똑같이 동작
     ap.add_argument("--input", choices=["world", "xy", "img", "world_img", "bone", "vel", "motionbert"], default="world",
                     help="Z1 xy=깊이 빼기, Z2 img=화면 2D+visibility, Z3 world_img=둘 다, Z7 bone·vel=뼈 벡터·속도")
     ap.add_argument("--drop-z", action="store_true", help="Z1+Z7 합친 설정용: bone·vel 입력에서도 깊이(z)를 뺌")

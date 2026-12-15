@@ -7,7 +7,7 @@
 ## 계획 (실행 전에 적음, 2026-12-04)
 
 ### 배경
-실험 T(`docs/track_select.md`)에서 트랙을 고르는 규칙 (a)를 적용한 뒤에도 세 영상은 GVHMR과 MediaPipe가 화면에서 다른 곳을 보는 프레임이 많이 남았다. 지금 저장소의 `data/*_keypoints_hmr`로 `scripts/s24_track_mismatch.py`를 돌린 어긋난 프레임 비율(엉덩이 중심 거리가 몸길이의 0.5배를 넘는 프레임)은 다음과 같다.
+실험 T(`docs/mocap/track_select.md`)에서 트랙을 고르는 규칙 (a)를 적용한 뒤에도 세 영상은 GVHMR과 MediaPipe가 화면에서 다른 곳을 보는 프레임이 많이 남았다. 지금 저장소의 `data/*_keypoints_hmr`로 `scripts/s24_track_mismatch.py`를 돌린 어긋난 프레임 비율(엉덩이 중심 거리가 몸길이의 0.5배를 넘는 프레임)은 다음과 같다.
 
 | 영상 | 나눔 | 어긋난 프레임 | 어긋난 구간 (T에서 본 것) |
 |---|---|---|---|

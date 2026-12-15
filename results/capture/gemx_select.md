@@ -1,6 +1,6 @@
 # GEM-X 사람 고르기와 추적 잇기 (s60 + gemx_batch --boxes-from)
 
-계획과 기록: `docs/mocap_gemx_select.md`.
+계획과 기록: `docs/mocap/mocap_gemx_select.md`.
 
 ## 발차기 32개 영상: s24 어긋남 비율
 

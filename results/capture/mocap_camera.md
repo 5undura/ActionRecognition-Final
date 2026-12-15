@@ -1,6 +1,6 @@
 # GEM-X 움직이는 카메라 모드(background) 확인 결과 (2026-12-07)
 
-계획은 docs/mocap_camera.md에 결과를 보기 전에 적고 커밋했다(6299393). 숫자는 mocap_camera.json, 그림은 results/figures/mocap_camera.png에 있다. 평가는 scripts/s81_camera_eval.py, 잘라 만든 영상은 scripts/s80_virtual_pan.py, 세트 C 고르기는 scripts/s82_camera_flow.py(mocap_camera_flow.json)로 했다. 영상, 잘라 만든 영상, 발차기 영상, 새로 만든 GEM-X npz는 저장소 밖 C:/3DMoCap/cam_work에 두었고 끝난 뒤 지웠다.
+계획은 docs/mocap/mocap_camera.md에 결과를 보기 전에 적고 커밋했다(6299393). 숫자는 mocap_camera.json, 그림은 results/figures/mocap_camera.png에 있다. 평가는 scripts/s81_camera_eval.py, 잘라 만든 영상은 scripts/s80_virtual_pan.py, 세트 C 고르기는 scripts/s82_camera_flow.py(mocap_camera_flow.json)로 했다. 영상, 잘라 만든 영상, 발차기 영상, 새로 만든 GEM-X npz는 저장소 밖 C:/3DMoCap/cam_work에 두었고 끝난 뒤 지웠다.
 
 ## 요약
 

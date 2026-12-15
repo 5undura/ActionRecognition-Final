@@ -1,5 +1,5 @@
 """
-[28단계] GEM-X 결과(SOMA 77관절)를 MediaPipe 33관절 npz로 바꾼다 (docs/mocap_gemx.md)
+[28단계] GEM-X 결과(SOMA 77관절)를 MediaPipe 33관절 npz로 바꾼다 (docs/mocap/mocap_gemx.md)
 
 s18_hmr_to_mediapipe.py가 GVHMR(SMPL-X)에 하는 일과 같다. 출력 형식도 s18과 같아서 s17이 --hmr gemx로 그대로 읽는다.
   관절 대응: k2_kimodo_to_mediapipe.py의 soma_to_mp33를 그대로 쓴다 (어깨 Arm, 팔꿈치 ForeArm, 손목 Hand, 엉덩이 Leg,

@@ -1,5 +1,5 @@
 """
-[71단계] 발 미끄러짐 줄이기 2: 디딤 판정 C1, C1F1, 경로 최적화 O1을 s36 F1과 비교한다 (계획: docs/mocap_foot_slide2.md, 결과를 보기 전에 커밋)
+[71단계] 발 미끄러짐 줄이기 2: 디딤 판정 C1, C1F1, 경로 최적화 O1을 s36 F1과 비교한다 (계획: docs/mocap/mocap_foot_slide2.md, 결과를 보기 전에 커밋)
 
 비교 대상 (모두 s36 base = GEM-X + 높이 복원 Ga2 + 규칙 c 위에 하나씩, 몸 전체를 프레임마다 수평으로 옮기는 것만 다름)
   base  s36 base 그대로 (참고)
@@ -401,7 +401,7 @@ def write_md(res, path):
     tp = res["params"]
     k = tp["c1"]["k"]
     L = ["# 발 미끄러짐 줄이기 2 (s71_foot_slide2_eval.py)", "",
-         "계획과 해석: `docs/mocap_foot_slide2.md`. 모든 비교 대상은 몸 전체를 프레임마다 수평으로 옮기는 것만 다르다. 짝 차이는 시퀀스 단위 부트스트랩 95% 구간(1만 번, 시드 0), 괄호는 낮아진 시퀀스 수.",
+         "계획과 해석: `docs/mocap/mocap_foot_slide2.md`. 모든 비교 대상은 몸 전체를 프레임마다 수평으로 옮기는 것만 다르다. 짝 차이는 시퀀스 단위 부트스트랩 95% 구간(1만 번, 시드 0), 괄호는 낮아진 시퀀스 수.",
          f"정한 값 (AIST++ 처음 30): C1 높이 {tp['c1']['h'] * 100:.0f}cm, 3D 속도 {tp['c1']['v']} m/s, 화면 단서 {'끔' if k is None else f'{k} 몸/초'}. "
          f"O1 가중치 wa 1, wb {tp['o1']['wb']}, wc {tp['o1']['wc']}." + (f" 사후 C2 확률 임계값 {tp['c2']['p']}." if "c2" in tp else ""), ""]
     for set_name, title in (("aist_new", "AIST++ 새 30시퀀스 (확인)"), ("mads", "MADS 12시퀀스, C0, 15fps (확인)"), ("aist", "AIST++ 처음 30시퀀스 (값을 정한 세트, 참고)")):

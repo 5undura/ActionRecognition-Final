@@ -84,7 +84,7 @@ python s6_cv.py --tag S_K1_synth --model cnn --dataset dataset --synth synth_key
 python s20_seed_compare.py --pairs S_R0_mlp:S_R7_cnn S_R7_cnn:S_K1_synth S_R0_mlp:S_K1_synth --out S_compare
 
 # 학습 과정 실험 (4.3): T1~T8은 s6_cv.py 옵션(--lr, --weight-decay, --label-smoothing, --class-weight, --epochs, --leg-norm, --mirror),
-# 옵티마이저·스케줄 O1~O3 (docs/plan_optimizer.md)
+# 옵티마이저·스케줄 O1~O3 (docs/plans/plan_optimizer.md)
 python s6_cv.py --tag O1_sgd    --model cnn --fold-repeats 3 --optimizer sgd --lr 1e-2
 python s6_cv.py --tag O2_adamw  --model cnn --fold-repeats 3 --optimizer adamw --weight-decay 1e-2
 python s6_cv.py --tag O3_cosine --model cnn --fold-repeats 3 --scheduler cosine
@@ -103,7 +103,7 @@ python s20_seed_compare.py --pairs R0_mlp_raw:R8_lstm_raw R0_mlp_raw:R7_cnn_raw 
 # 4.6의 GPU 확인: 실습실 GPU에서 돌린 같은 세 설정(E0_S_*)의 30쌍 비교
 python s20_seed_compare.py --pairs E0_S_R0_mlp:E0_S_R7_cnn E0_S_R7_cnn:E0_S_K1_synth E0_S_R0_mlp:E0_S_K1_synth --out S_compare_gpu
 
-# 마지막 정확도 실험 Z (5.7, docs/plan_accuracy_z.md): z_run_all.py, z_ens_cv.py, z_compare.py. 최종 모델은 바꾸지 않았다
+# 마지막 정확도 실험 Z (5.7, docs/plans/plan_accuracy_z.md): z_run_all.py, z_ens_cv.py, z_compare.py. 최종 모델은 바꾸지 않았다
 
 # 그림과 분석 → results/figures/, results/analysis/
 python s9_figures.py --base R0_mlp_raw --final K1_synth_all --chain R0_mlp_raw R8_lstm_raw R7_cnn_raw R4_cnn_ours R6_cnn_raw_idle \

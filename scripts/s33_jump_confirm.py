@@ -1,5 +1,5 @@
 """
-[33단계] 공중 판정 규칙 (c)의 점프 기준을 체공이 있는 새 AIST++ 20시퀀스에서 한 번만 확인한다 (docs/mocap_jump_confirm.md)
+[33단계] 공중 판정 규칙 (c)의 점프 기준을 체공이 있는 새 AIST++ 20시퀀스에서 한 번만 확인한다 (docs/mocap/mocap_jump_confirm.md)
 
 s32_flight_confirm.py의 함수(eval_estimator, summarize, gemx_mp33_dir)를 그대로 부르고 입력 폴더만 바꾼다. s32는 고치지 않는다.
 판단은 점프 기준만: 시퀀스별 평균 |추정 상승 − 정답 상승|의 짝 차이 c − N 의 95% 구간 상한 < 0.
@@ -26,7 +26,7 @@ f, fd = fc.f, fc.fd
 
 def write_md(r, path):
     L = ["# 공중 판정 규칙 (c)의 점프 기준 확인: 체공이 있는 새 AIST++ 시퀀스", "",
-         f"계획: `docs/mocap_jump_confirm.md`. 주 규칙 (c) 기준값 {RISE_3D * 100:.0f}cm. 점프 기준만 판단 (c − N 상한 < 0, 점프 있는 시퀀스 {MIN_JUMP_SEQS}개 이상). "
+         f"계획: `docs/mocap/mocap_jump_confirm.md`. 주 규칙 (c) 기준값 {RISE_3D * 100:.0f}cm. 점프 기준만 판단 (c − N 상한 < 0, 점프 있는 시퀀스 {MIN_JUMP_SEQS}개 이상). "
          "숫자는 시퀀스 평균, 짝 차이는 시퀀스 단위 부트스트랩 95% 구간.", "",
          f"평가 {r['n_eval']}개 / 목록 {r['n_listed']}개, 뺀 것: {r['excluded'] or '없음'}", ""]
     for est, s in r["estimators"].items():

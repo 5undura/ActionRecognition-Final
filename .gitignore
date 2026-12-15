@@ -15,6 +15,6 @@ data/gt_aist/
 # s89_predict.py 결과(타임라인, 데모 영상)는 다시 만들 수 있어서 올리지 않는다
 results/predict/
 
-# Z 실험의 실행별 확률 파일은 커서 올리지 않는다 (docs/gpu_run_z.md)
+# Z 실험의 실행별 확률 파일은 커서 올리지 않는다 (docs/plans/gpu_run_z.md)
 results/cv/*_runs.npz
 results/final/*/demo_captures_video.png
