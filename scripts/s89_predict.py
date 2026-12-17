@@ -11,13 +11,15 @@
      앙상블 모델(checkpoints/<tag>.json 이 있으면)은 입력 종류 3개 × 시드 3개 = 9개 모델의 확률을 평균한다.
   3. 발차기 윈도우(발목이 엉덩이 아래 0.4m보다 높이 올라간 윈도우)만 평균해 영상 판정을 낸다.
   4. 프레임마다 예측을 results/predict/<tag>/timeline/<이름>.json 에 저장한다.
-     s8_demo_overlay.py --timeline-dir 로 이 타임라인을 영상 위에 그릴 수 있다.
+     s8_demo_overlay.py --from-predict 로 이 타임라인을 영상 위에 그릴 수 있다.
+     실행할 때마다 이 폴더를 비우고 새로 쓴다. sources.csv에서 use=no 인 영상(제외한 test 영상)은 건너뛴다.
 
 사용
-  python s89_predict.py ../data/test_keypoints/front_kick/0KcjUUnD7Fg_75-165.0.npz
+  python s89_predict.py ../data/test_keypoints/*/*.npz          # test 9영상
   python s89_predict.py 내영상.mp4 --actual front_kick      # 정답을 알면 화면에 맞음·틀림 표시
 """
 import argparse
+import csv
 import json
 import tempfile
 from pathlib import Path
@@ -25,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from common import CHECKPOINT_DIR, RESULTS_DIR, SEQ_LENGTH, model_input
+from common import CHECKPOINT_DIR, FINAL_ROOT, RESULTS_DIR, SEQ_LENGTH, model_input
 from models import build_model
 from s3_train import predict_probs
 from s6_cv import SEEDS, kick_score
@@ -80,8 +82,14 @@ def main():
     n_cls = len(names)
     out = RESULTS_DIR / "predict" / a.tag / "timeline"
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.json"):   # 예전 실행의 타임라인이 데모에 섞이지 않게
+        old.unlink()
+    excluded = {r["video_id"] for r in csv.DictReader(open(FINAL_ROOT / "sources.csv", encoding="utf-8")) if r.get("use") == "no"}
     for inp in a.inputs:
-        p = Path(inp)
+        p = Path(inp).resolve()
+        if p.stem.rsplit("_", 1)[0] in excluded:
+            print(f"{p.name}: sources.csv에서 제외한 영상(use=no)이라 건너뜀")
+            continue
         actual = a.actual or (p.parent.name if p.parent.name in names else None)
         X, F = windows_with_frames(to_npz(p))
         if len(X) == 0:

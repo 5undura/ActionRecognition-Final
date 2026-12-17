@@ -33,7 +33,7 @@
 5. test 8영상과 test2 3영상은 판단에 쓰지 않는다. 채택된 것이 있으면 마지막에 한 번만 사후 확인으로 보고, 최종 모델을 바꿀지는 그 전에 정한 규칙(위 2·3)으로만 정한다.
 
 ## 결과를 어디에 적나
-- `results/cv/Z*.json`, 비교표 `results/cv/Z_compare.md`
+- `results/cv/Z*.json`, 비교표 `results/cv/Z_compare.md` (실제 파일은 `Z_compare_g.md`, `Z_compare_s.md`)
 - 이 문서 아래와 `docs/experiment_log.md`에 결과를 덧붙인다. 채택이 없어도 그대로 적는다.
 
 ## 추가 (같은 날, 결과를 보기 전에 적음): 어느 컴퓨터 결과로 판단하나

@@ -42,7 +42,7 @@ data/
   aist_keypoints/, aist_gt/         AIST++ 30시퀀스의 MediaPipe 키포인트와 정답 부분집합 (실험 C. 정답은 CC BY 4.0)
   dataset*/, synth_keypoints*/      s2, k2로 다시 만드는 중간 데이터 (git에 안 올림)
   gt_aist/                          AIST++ 주석 압축 파일과 영상 (git에 안 올림. 영상은 재배포 금지)
-  gvhmr_out/, *_keypoints_hmr/, aist_keypoints_gvhmr/   GVHMR 결과와 33관절로 바꾼 것 (실험 H. 바꾼 것만 git에 올림)
+  gvhmr_out/, *_keypoints_hmr/, aist_keypoints_gvhmr/   GVHMR 결과와 33관절로 바꾼 것 (실험 H. 모두 git에 올림)
 checkpoints/           최종 모델 (final_*)
 results/
   cv/                  교차검증 결과. <tag>.json에 실행 옵션(args)이 같이 저장됨
@@ -151,7 +151,7 @@ python s6_cv.py --tag G_stgcn_synth --model stgcn --model-size l --dataset datas
 python s6_cv.py --tag G_tf_synth --model transformer --model-size l --dataset dataset --synth synth_keypoints $S10
 python s20_seed_compare.py --pairs E0_S_R7_cnn:G_stgcn_s E0_S_R7_cnn:G_stgcn_l E0_S_R7_cnn:G_tf_s E0_S_R7_cnn:G_tf_l E0_S_K1_synth:G_stgcn_synth E0_S_K1_synth:G_tf_synth --out G_compare
 python s20_seed_compare.py --pairs E0_S_R0_mlp:T_H1_mlp_hmr E0_S_R7_cnn:T_H2_cnn_hmr E0_S_K1_synth:T_H3_cnn_hmr_synth --out T_compare
-python s7_final.py --tag posthoc_cnn_hmr_kimodo --model cnn --dataset dataset_hmr --kick-from dataset --synth synth_keypoints   # test 사후 확인 (mlp, cnn도 같은 방식)
+python s7_final.py --tag posthoc_cnn_hmr_kimodo --model cnn --dataset dataset_hmr --kick-from dataset --synth synth_keypoints   # 12/9 데이터셋 변경 전에 한 test 사후 확인 (mlp, cnn도 같은 방식). 결과 폴더는 올리지 않았고 보고서 숫자에 쓰지 않음
 
 # (추가 실험 G) 하이브리드: GVHMR + 내 후처리. data/gvhmr_out/aist (GVHMR 원본 결과)가 필요하다 → results/capture/hybrid.md, results/figures/capture_hybrid.png
 python s22_hybrid.py                   # 약 15초

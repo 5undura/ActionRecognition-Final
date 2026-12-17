@@ -14,7 +14,7 @@ test 영상 위에 프레임마다 예측한 동작과 확률을 그리고, 영�
 
 길이: 데모는 1~3분이어야 해서, 긴 영상은 첫 발차기 2초 전부터 --max-sec 초만 쓴다.
 
-사용: python s8_demo_overlay.py --tag final_cnn_idle
+사용: python s8_demo_overlay.py --tag final_cnn_raw_kimodo
 결과: results/final/<tag>/demo.mp4 (원본 영상이 들어 있으므로 git에 올리지 않음)
 
 --skeleton: 원본 영상 대신 저장소에 있는 test 키포인트(data/test_keypoints, 이미지 좌표)로
@@ -24,6 +24,7 @@ test 영상 위에 프레임마다 예측한 동작과 확률을 그리고, 영�
 --captures: 데모를 만들면서 보고서용 캡처 한 장(results/final/<tag>/demo_captures_video.png)도 저장한다.
 맞힌 영상(AL09)에서 확신이 가장 높은 프레임, 근소하게 맞힌 영상(dGQu)에서 확률이 가장 엇갈린 프레임,
 틀린 영상(f8G9)에서 틀린 클래스 확률이 가장 높은 프레임을 가로로 붙인다. 원본 영상이 들어 있으므로 git에 올리지 않는다.
+--skeleton 과 같이 쓰면 뼈대 그림으로 demo_captures_skeleton.png 를 만든다 (영상이 없어 git에 올림).
 """
 import argparse
 import json
@@ -128,7 +129,7 @@ def draw(img, entry, names, verdict, actual, chip=None):
     spaced(d, (x0 + 22, y0 + 18), "PREDICTION  \u00b7  1 S WINDOW", font(12, "semibold"), MUTED)
     p = None if entry is None else entry["probs"]
     if entry is None:
-        d.text((x0 + 22, y0 + 40), "No person detected", font=font(28, "semibold"), fill=MUTED)
+        d.text((x0 + 22, y0 + 40), "Not judged", font=font(28, "semibold"), fill=MUTED)   # 30프레임 창에 안 들어간 프레임 (사람이 안 잡혔거나 구간 끝)
     elif entry["kick"]:
         top = int(np.argmax(p))
         d.ellipse((x0 + 22, y0 + 54, x0 + 34, y0 + 66), fill=ccol(names[top]))
@@ -276,18 +277,37 @@ def main():
     caps = {}   # 영상 앞 4글자 -> (점수, 그림)
     out_dir = ROOT / "results" / ("predict" if a.from_predict else "final") / a.tag
     order = {"front_kick": 0, "roundhouse_kick": 1, "tornado_kick": 2}
-    tls = sorted((out_dir / "timeline").glob("*.json"),
-                 key=lambda p: (order.get(json.load(open(p)).get("actual"), 3), p.name))   # 클래스별로 모아 보여 준다
+    tls = sorted((json.load(open(p)) for p in (out_dir / "timeline").glob("*.json")),
+                 key=lambda t: (order.get(t.get("actual"), 3), t["video"]))   # 클래스별로 모아 보여 준다
+    if not tls:
+        raise SystemExit(f"타임라인 없음: {out_dir / 'timeline'} (s7_final.py 또는 s89_predict.py 먼저)")
+
+    def source(tl):   # 그릴 키포인트(--skeleton) 또는 원본 영상 경로
+        src = tl.get("source") or ""
+        if a.skeleton:
+            return Path(src) if src.endswith(".npz") else ROOT / "data" / "test_keypoints" / str(tl["actual"]) / f"{tl['video']}.npz"
+        return Path(src) if src and not src.endswith(".npz") else ROOT / "data" / "test_videos" / str(tl["actual"]) / f"{tl['video']}.mp4"
+
+    kept = []
+    for tl in tls:   # 파일이 없는 영상은 카드와 번호에서도 뺀다
+        if source(tl).exists():
+            kept.append(tl)
+        else:
+            print(f"[skip] {'키포인트' if a.skeleton else '영상'} 없음: {source(tl)}")
+    if not kept:
+        raise SystemExit("그릴 영상이 하나도 없음 (원본 영상이 없으면 --skeleton)")
+    tls = kept
     out_name = "demo_skeleton.mp4" if a.skeleton else "demo.mp4"
     writer = cv2.VideoWriter(str(out_dir / out_name), cv2.VideoWriter_fourcc(*"avc1"), a.fps, (W, H))
     if not writer.isOpened():   # H.264를 못 쓰는 OpenCV면 예전 코덱으로
         writer = cv2.VideoWriter(str(out_dir / out_name), cv2.VideoWriter_fourcc(*"mp4v"), a.fps, (W, H))
-    names = json.load(open(tls[0]))["names"]
+    if not writer.isOpened():
+        raise SystemExit("VideoWriter를 열 수 없음 (avc1, mp4v 둘 다 실패)")
+    names = tls[0]["names"]
     for f in title_card(names, a.fps, len(tls)):
         writer.write(f)
     total = 5.0
-    for k, p in enumerate(tls, 1):
-        tl = json.load(open(p))
+    for k, tl in enumerate(tls, 1):
         if tl.get("actual") is not None:
             for f in video_card(k, len(tls), tl["actual"], names, a.fps):
                 writer.write(f)
@@ -296,11 +316,7 @@ def main():
         by_frame = {e["frame"]: e for e in tl["frames"]}
         kicks = [e["frame"] for e in tl["frames"] if e["kick"]]
         if a.skeleton:
-            kp = Path(tl["source"]) if tl.get("source", "").endswith(".npz") else \
-                ROOT / "data" / "test_keypoints" / tl["actual"] / f"{tl['video']}.npz"
-            if not kp.exists():
-                print(f"[skip] 키포인트 없음: {kp}")
-                continue
+            kp = source(tl)
             start = max(0, (kicks[0] if kicks else 0) - int(2 * a.fps))
             n = 0
             for i, img in enumerate(skeleton_frames(kp, start, start + int(a.max_sec * a.fps)), start):
@@ -315,11 +331,7 @@ def main():
             total += n / a.fps
             print(f"[ok] {tl['video']}: {n / a.fps:.1f}s, 판정 {tl['verdict']} (정답 {tl['actual']})")
             continue
-        video = Path(tl["source"]) if tl.get("source") and not tl["source"].endswith(".npz") else \
-            ROOT / "data" / "test_videos" / str(tl["actual"]) / f"{tl['video']}.mp4"
-        if not video.exists():
-            print(f"[skip] 영상 없음: {video}")
-            continue
+        video = source(tl)
         cap = cv2.VideoCapture(str(video))
         fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
         start = max(0, (kicks[0] if kicks else 0) - int(2 * fps))
@@ -360,7 +372,7 @@ CAPTURE_ORDER = ["AL09", "dGQu", "f8G9"]
 def capture_score(video, e, names, actual):
     """캡처할 프레임 고르기: AL09는 정답 확률이 높을수록, dGQu는 1·2위 확률 차이가 작을수록, f8G9는 틀린 클래스 확률이 높을수록."""
     key = video[:4]
-    if key not in CAPTURE_ORDER:
+    if key not in CAPTURE_ORDER or actual is None:
         return None, 0
     p = np.array(e["probs"])
     t = names.index(actual)

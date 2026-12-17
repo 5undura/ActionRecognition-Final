@@ -54,7 +54,8 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict --skeleton
 python s89_predict.py --tag final_cnn_raw_kimodo 내영상.mp4 --actual front_kick
 python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원본 영상 위에 표시
 ```
-- 화면 위쪽은 지금 예측한 발차기와 확률(시드 3개 모델 평균), 세 클래스 확률 막대, 아래쪽은 영상 전체 판정과 맞음·틀림이다. 다리가 올라가지 않은 장면은 `standing (no kick)`으로 표시하고 판정에 넣지 않는다.
+- 화면 위쪽은 지금 예측한 발차기와 확률(시드 3개 모델 평균), 세 클래스 확률 막대, 아래쪽은 영상 전체 판정과 맞음·틀림이다. 다리가 올라가지 않은 장면은 `Standing, not judged`로 표시하고 판정에 넣지 않는다. 30프레임 창에 들어가지 않은 프레임(사람이 안 잡혔거나 구간 끝)은 `Not judged`로 표시한다.
+- `s89_predict.py`는 `sources.csv`에서 제외한 영상(`use=no`, 저장소에 키포인트만 남아 있는 VGdF)을 건너뛰어서 test 9영상만 예측한다.
 - 제출한 데모 영상은 test 원본 영상 위에 그린 것이다. 원본 영상을 `s0_download_sources.py`로 받은 뒤 `python s8_demo_overlay.py --tag final_cnn_raw_kimodo`로 만들었다. 영상은 저장소에 올리지 않는다.
 
 ### 4. 결과 요약
@@ -123,9 +124,11 @@ python mocap/run.py --from-gemx data/gemx_out/aist/gBR_sBM_c01_d04_mBR0_ch01.npz
 ```
 provided/                      교수님 제공 코드 원본 (수정하지 않음)
 sources.csv                    영상 주소·구간·채널·클래스·용도 (원본 영상은 올리지 않음)
-scripts/s0~s15, s20, s21b,     데이터 받기 → 키포인트 → 데이터셋 → 학습·교차검증 → 최종 test → 데모·그림
-        s88~s91, k0~k2         (k0~k2는 Kimodo 합성, models.py·common.py는 공용)
+scripts/s0~s15, s20_seed_compare, s21b_video_bootstrap, s88~s93, k0~k2, z0, z9, z_*
+                               데이터 받기 → 키포인트 → 데이터셋 → 학습·교차검증 → 최종 test → 데모·그림
+                               (k0~k2는 Kimodo 합성, z*는 5.7절 Z 실험, s92는 평가 이후 실험, models.py·common.py는 공용)
 data/raw_keypoints, test_keypoints   학습·검증 23영상, test 9영상의 MediaPipe 좌표
+                               (sources.csv에서 use=no로 뺀 영상 4개의 키포인트도 남아 있음. s2가 데이터셋에서 뺀다)
 data/kimodo_raw(_extra)        Kimodo로 만든 합성 발차기
 checkpoints/final_*            최종 모델과 비교 모델 (시드 42·43·44)
 results/cv/                    교차검증 결과와 짝 비교 표 (*_compare.md)
@@ -138,9 +141,10 @@ report/                        제출용 보고서 pptx와 미리보기 PDF
 
 6장 캡처 추가 연구
 ```
-mocap/                         영상 하나 → BVH 실행 명령 (run.py)과 후처리 (postprocess.py)
+mocap/                         영상 하나 → BVH 실행 명령 (run.py), 후처리 (postprocess.py), Mixamo 뼈대 변환 (retarget.py), 미리보기 (preview.py)
 colab/                         Kimodo, GVHMR, GEM-X를 GPU에서 돌리는 노트북과 스크립트
-scripts/s16~s87, z_*           정확도 평가, 사람 고르기, 디딤 판정, 카메라 이동 등
+scripts/s16~s19, s20_two_view, s21_depth_probe, s22~s87
+                               정확도 평가, 사람 고르기, 디딤 판정, 카메라 이동 등
 data/aist_*, mads_*            정답이 있는 공개 데이터(AIST++, MADS)로 잰 좌표와 정답
 data/gvhmr_*, gemx_*, *_hmr*, *_gemx*   GVHMR·GEM-X 추정 결과와 MediaPipe 형식으로 바꾼 좌표
 results/capture/, bvh/, track_select/, segments/   캡처 정확도, BVH 예시, 사람 고르기 결과
@@ -150,7 +154,7 @@ tests/                         GPU 없이 도는 시험 (사람 고르기, 디�
 문서 (`docs/`)
 ```
 report_draft.md     보고서 원고 (먼저 읽을 것)
-reproduce.md        모든 숫자를 다시 내는 명령
+reproduce.md        분류(1~5장)와 6장 일부 숫자를 다시 내는 명령 (6장 나머지 명령은 docs/mocap/ 문서마다 적었다)
 process.md          무엇을 왜 바꿨는지 순서대로
 experiment_log.md, evaluation_change.md, goals_and_rules.md, progress.md   실험 기록, 평가 방식 변경, 채택 규칙, 진행 상황
 course_requirements.md, kimodo_setup.md, model_graph.md                   과제 조건, Kimodo 설치, 모델 구조

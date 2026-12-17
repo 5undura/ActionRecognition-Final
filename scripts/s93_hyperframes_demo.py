@@ -250,7 +250,7 @@ def video_scene(cid, k, n, tl, names, start, n_frames, src_fps):
     function render(t) {{
       const d = D[Math.min(D.length - 1, Math.max(0, Math.floor(t * 10)))];
       head.style.transform = "translateX(" + (track * Math.min(1, t / {dur})).toFixed(1) + "px)";
-      if (!d) {{ lab.textContent = "No person detected"; lab.style.color = "#8C8F98"; pct.textContent = ""; dot.style.background = "transparent";
+      if (!d) {{ lab.textContent = "Not judged"; lab.style.color = "#8C8F98"; pct.textContent = ""; dot.style.background = "transparent";
         fl.forEach(f => f.style.transform = "scaleX(0)"); vv.forEach(v => v.textContent = ""); return; }}
       const p = d.slice(1), top = p.indexOf(Math.max(...p));
       if (d[0]) {{ lab.textContent = NAMES[top]; lab.style.color = "#F2F2F0"; pct.textContent = Math.round(p[top] * 100) + "%"; pct.style.color = COL[top]; dot.style.background = COL[top]; }}
