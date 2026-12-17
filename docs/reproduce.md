@@ -89,6 +89,10 @@ python s6_cv.py --tag O1_sgd    --model cnn --fold-repeats 3 --optimizer sgd --l
 python s6_cv.py --tag O2_adamw  --model cnn --fold-repeats 3 --optimizer adamw --weight-decay 1e-2
 python s6_cv.py --tag O3_cosine --model cnn --fold-repeats 3 --scheduler cosine
 python s20_seed_compare.py --pairs R7_cnn_raw:O1_sgd R7_cnn_raw:O2_adamw R7_cnn_raw:O3_cosine --out O_compare
+# 평가 이후 (보고서 10장): 최종 설정 + 차는 다리 정렬
+python s6_cv.py --tag P1_K1_leg --model cnn --dataset dataset --fold-repeats 3 --save-preds --synth synth_keypoints --leg-norm
+python s20_seed_compare.py --pairs K1_synth_all:P1_K1_leg --out P_compare
+python s92_leg_post_exam.py K1_synth_all P1_K1_leg
 # 보고서 표 1과 부록 표 A1의 짝 차이·구간 (모든 9번 실험을 한 표로)
 python s20_seed_compare.py --pairs R0_mlp_raw:R8_lstm_raw R0_mlp_raw:R7_cnn_raw R7_cnn_raw:R4_cnn_ours R7_cnn_raw:R6_cnn_raw_idle \
     R7_cnn_raw:T1_lr3e-4 R7_cnn_raw:T2_wd R7_cnn_raw:T7_ep5 R7_cnn_raw:T6_ep20 \

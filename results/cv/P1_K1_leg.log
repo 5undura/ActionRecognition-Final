@@ -1,0 +1,11 @@
+합성 윈도우 1260개 추가: front_kick 420, roundhouse_kick 420, tornado_kick 420
+[P1_K1_leg] folds 0 seed 42: bal_acc 0.393 | kick 0.374 | video 0.478 | front 0.25 round 0.51 torna 0.42
+[P1_K1_leg] folds 0 seed 43: bal_acc 0.349 | kick 0.326 | video 0.391 | front 0.18 round 0.47 torna 0.40
+[P1_K1_leg] folds 0 seed 44: bal_acc 0.428 | kick 0.405 | video 0.652 | front 0.25 round 0.47 torna 0.57
+[P1_K1_leg] folds 1 seed 42: bal_acc 0.372 | kick 0.417 | video 0.478 | front 0.25 round 0.44 torna 0.42
+[P1_K1_leg] folds 1 seed 43: bal_acc 0.393 | kick 0.423 | video 0.522 | front 0.21 round 0.46 torna 0.51
+[P1_K1_leg] folds 1 seed 44: bal_acc 0.417 | kick 0.414 | video 0.522 | front 0.23 round 0.57 torna 0.45
+[P1_K1_leg] folds 2 seed 42: bal_acc 0.387 | kick 0.375 | video 0.435 | front 0.30 round 0.52 torna 0.34
+[P1_K1_leg] folds 2 seed 43: bal_acc 0.352 | kick 0.371 | video 0.391 | front 0.32 round 0.38 torna 0.35
+[P1_K1_leg] folds 2 seed 44: bal_acc 0.451 | kick 0.458 | video 0.522 | front 0.25 round 0.55 torna 0.55
+→ P1_K1_leg: bal_acc 0.394 ± 0.032, kick 0.396 ± 0.036, video 0.488
