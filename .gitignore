@@ -19,3 +19,4 @@ results/predict/
 results/cv/*_runs.npz
 results/final/*/demo_captures_video.png
 graphify-out/
+demo_hf/
