@@ -325,7 +325,7 @@ def main():
         start = max(0, (kicks[0] if kicks else 0) - int(2 * fps))
         stop = start + int(a.max_sec * fps)
         cap.set(cv2.CAP_PROP_POS_FRAMES, start)
-        i, n = start, 0
+        i, n, w = start, 0, 0
         while i < stop:
             ok, frame = cap.read()
             if not ok:
@@ -333,7 +333,9 @@ def main():
             img = letterbox(frame)
             e = by_frame.get(i)
             draw(img, e, names, tl["verdict"], tl["actual"], chip)
-            writer.write(img)
+            while w < round((n + 1) * a.fps / fps):   # 원본 fps가 a.fps와 달라도 재생 속도가 같게 프레임을 빼거나 겹쳐 씀
+                writer.write(img)
+                w += 1
             if a.captures and e is not None and e["kick"]:
                 key, score = capture_score(tl["video"], e, names, tl["actual"])
                 if key and score > caps.get(key, (-1, None))[0]:
