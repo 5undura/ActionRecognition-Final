@@ -19,6 +19,8 @@ scripts/
   s7_final.py               최종 모델 학습 + test 평가 + 데모 타임라인
   s8_demo_overlay.py        (맥북) 타임라인을 test 영상 위에 그려 데모 mp4
   s9_figures.py, s10_curves.py, s11_timeline_fig.py    보고서 그림 (실험 흐름·혼동 행렬·차는 다리 / 학습 곡선 / test 타임라인)
+  s90_report_figs.py        보고서 슬라이드용 그림 (클래스별 라벨 예시, 데모 캡처)
+  s91_slide_curves.py       보고서 슬라이드용 학습 곡선 (results/figures/training_curves_slide.png)
   s15_training_curves.py    학습 과정 실험의 설정별 학습 곡선 (기준과 하나만 바꾼 설정을 나란히)
   s12_video_analysis.py     영상별 정답률과 부트스트랩 구간
   s14_dataset_table.py      데이터셋 영상별 표, Kimodo 예시 그림

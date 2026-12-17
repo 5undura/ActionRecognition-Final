@@ -786,7 +786,7 @@ H-K: 분류기 입력만 바꿈 (`s2_build_dataset.py --source hmr` → `dataset
 - 환경: 브레이크 기본 14개는 코랩 T4, 나머지 16개는 다른 컴퓨터에서 추출했다. 두 환경을 같은 영상으로 비교하지 못했으므로 장르별 숫자의 차이에는 환경 차이가 섞여 있을 수 있다.
 
 ## H-K 결과 (2026-12-02): 분류기 입력만 GVHMR 좌표로
-`s2_build_dataset.py --source hmr` → `data/dataset_hmr` (train 1160, val 401, test 355 윈도우. 라벨과 영상 번호가 `data/dataset`과 모두 같음). `s6_cv.py --fold-repeats 3 --save-preds --kick-from dataset`으로 설정마다 한 번. 짝 비교 표는 `scripts/s19_hk_compare.py` → `results/cv/H_compare.md`.
+`s2_build_dataset.py --source hmr` → `data/dataset_hmr` (train 1160, val 401, test 355 윈도우. 라벨과 영상 번호가 `data/dataset`과 모두 같음). `s6_cv.py --fold-repeats 3 --save-preds --kick-from dataset`으로 설정마다 한 번. 짝 비교 표는 `scripts/s19_hk_compare.py` → `results/cv/H_compare.md` (예전 데이터 결과라 12/10에 지웠다. 새 데이터 숫자는 `results/cv/T_compare.md`).
 - 실험 글자 H는 앞의 'H: 돌려차기 영상을 고친 뒤 18영상으로 데이터 고정'과 겹친다. 이번 것의 태그는 모두 `_hmr`가 붙어 있다 (`H1_mlp_hmr`, `H2_cnn_hmr`, `H3_cnn_hmr_synth`, `H3b_cnn_hmr_synth_clean`).
 - 환경 확인: 이 서버(torch 2.3.0, CPU)에서 R7(1D-CNN + 원본)을 다시 돌리니 0.4473 ± 0.024로 저장된 0.4475 ± 0.026과 평균은 같았지만, 9번 각각은 최대 0.006까지 달랐다. 아래 짝 비교의 기준은 저장된 값이고, 이 정도의 환경 잡음이 섞여 있다. 다시 돌린 R7을 기준으로 해도 H2의 차이는 +0.033(7/9)으로 같았다.
 

@@ -18,3 +18,4 @@ results/predict/
 # Z 실험의 실행별 확률 파일은 커서 올리지 않는다 (docs/plans/gpu_run_z.md)
 results/cv/*_runs.npz
 results/final/*/demo_captures_video.png
+graphify-out/

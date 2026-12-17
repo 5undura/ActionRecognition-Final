@@ -84,7 +84,7 @@ ST-GCN은 관절 연결 구조를 미리 알고 있어서, 같은 파라미터 �
 - 이 데이터(학습 약 1500윈도우, 클래스 3개, 시간 창 30프레임)에서는 관절 연결 구조를 넣거나 주의를 쓰는 것이 시간축 합성곱만 쓰는 작은 모델보다 낫지 않았다. ST-GCN과 Transformer는 보통 수만 개 이상의 시퀀스로 학습하는 모델이라 데이터가 적은 것이 한 원인일 수 있다. 하이퍼파라미터는 계획대로 고르지 않았으므로 더 좋은 설정이 있을 수는 있다.
 
 ### 사후 결과 (GVHMR 입력, 참고용)
-- MediaPipe 입력에서 평균이 더 높은 ST-GCN 크기는 l(0.386, s는 0.373)이어서 G_stgcn_l 설정을 GVHMR 좌표(`dataset_hmr`, `--kick-from dataset`)로 돌렸다(G_stgcn_hmr_post, 756.2초). 표 전체는 `results/cv/G_compare_post.md`에 있다.
+- MediaPipe 입력에서 평균이 더 높은 ST-GCN 크기는 l(0.386, s는 0.373)이어서 G_stgcn_l 설정을 GVHMR 좌표(`dataset_hmr`, `--kick-from dataset`)로 돌렸다(G_stgcn_hmr_post, 756.2초). 표 파일(`results/cv/G_compare_post.md`)은 예전 데이터 결과라 12/10에 지웠다. 새 데이터에서 입력을 GVHMR로 바꾼 숫자는 `results/cv/T_compare.md`에 있다.
 
 | 기준 → 바꾼 것 | 무엇을 바꿨나 | 기준 평균 | 바꾼 것 평균 | 짝 차이 평균 | 오른 횟수 | 95% 구간 |
 |---|---|---|---|---|---|---|
