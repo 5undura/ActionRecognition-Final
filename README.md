@@ -56,7 +56,15 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원�
 ```
 - 화면 위쪽은 지금 예측한 발차기와 확률(시드 3개 모델 평균), 세 클래스 확률 막대, 아래쪽은 영상 전체 판정과 맞음·틀림이다. 다리가 올라가지 않은 장면은 `Standing, not judged`로 표시하고 판정에 넣지 않는다. 30프레임 창에 들어가지 않은 프레임(사람이 안 잡혔거나 구간 끝)은 `Not judged`로 표시한다.
 - `s89_predict.py`는 `sources.csv`에서 제외한 영상(`use=no`, 저장소에 키포인트만 남아 있는 VGdF)을 건너뛰어서 test 9영상만 예측한다.
-- 제출한 데모 영상은 test 원본 영상 위에 그린 것이다. 원본 영상을 `s0_download_sources.py`로 받은 뒤 `python s8_demo_overlay.py --tag final_cnn_raw_kimodo`로 만들었다. 영상은 저장소에 올리지 않는다.
+- 제출한 데모 영상은 HyperFrames(HTML을 영상으로 렌더링하는 도구)로 만들었다. `s93_hyperframes_demo.py`가 소개, 처리 흐름, test 9영상(영상마다 첫 발차기 2초 전부터 최대 16초), 세 모델 비교 장면을 `demo_hf/`에 HTML로 쓰고, HyperFrames가 이것을 mp4로 렌더링한다. 원본 영상 버전은 `s0_download_sources.py`로 test 영상을 받은 뒤 만들고, `--skeleton`을 붙이면 영상 없이 키포인트 뼈대로 만든다. Node.js와 ffmpeg가 필요하다. 영상은 저장소에 올리지 않는다.
+
+```bash
+python s93_hyperframes_demo.py --tag final_cnn_raw_kimodo            # 원본 영상 버전 (--skeleton: 뼈대 버전)
+cd ../demo_hf
+npx --yes hyperframes@0.10.46 check
+npx --yes hyperframes@0.10.46 render -o ../results/final/final_cnn_raw_kimodo/demo_hf.mp4
+```
+- HyperFrames 화면에서는 발차기 윈도우가 아닌 장면을 모두 `Not judged`로 표시한다. 아래쪽 띠는 영상 전체의 0.5초 단위 예측, 오른쪽 위는 정답이다. 예전 OpenCV 화면(`s8_demo_overlay.py`)도 남겨 두었다.
 
 ### 4. 결과 요약
 평가: 채널 단위 5겹 교차검증, 발차기 윈도우 balanced accuracy(우연 0.33), 겹 배정 3가지 × 시드 3 = 9번 평균. test는 학습에 안 쓴 5개 채널의 영상 9개다. 최종 모델 결정을 기록한 뒤 세 모델을 한 번 평가했고, 보고서 3.3의 고정 분할 재현(E1~E4)도 같은 test를 썼다. 9개 중 f8G9와 RHvP는 데이터셋을 바꾸기(12/9) 전의 test에도 있었다.
