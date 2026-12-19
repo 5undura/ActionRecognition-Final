@@ -17,8 +17,10 @@ Python 3.11 (리눅스·맥 CPU에서 확인, GPU 필요 없음). 버전은 `req
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+export OMP_NUM_THREADS=1
 cd scripts
 ```
+- 보고서 숫자는 CPU 스레드 1개(`OMP_NUM_THREADS=1`)로 낸 값이다. 이 설정 없이 돌리면 소수 셋째 자리가 달라질 수 있다 (예: 베이스라인 교차검증 0.378 대신 0.381).
 
 ### 2. 학습 명령
 ```bash
@@ -87,7 +89,7 @@ test 영상은 시드 3개 모델의 확률을 평균해 판정한 수다. 시�
 - GVHMR 결과는 22관절 BVH로 내보냈다 (`scripts/s25_export_bvh.py`, 다시 읽었을 때 오차 최대 0.004mm).
 
 재현 참고
-- 위 숫자는 리눅스 CPU에서 낸 것이다. 같은 설정과 시드라도 CPU와 GPU에서는 결과가 조금 다르다. 30번 평균으로 MLP 0.379(CPU)와 0.389(GPU), 1D-CNN 0.405와 0.406, 1D-CNN + Kimodo 0.444와 0.440이었다 (보고서 4.6, 8장). 그래서 짝 비교는 같은 컴퓨터에서 돌린 결과끼리만 한다.
+- 위 숫자는 리눅스 CPU에서 스레드 1개(`OMP_NUM_THREADS=1`)로 낸 것이다. 스레드 수가 다르면 소수 셋째 자리가 달라질 수 있다. 같은 설정과 시드라도 CPU와 GPU에서는 결과가 조금 다르다. 30번 평균으로 MLP 0.379(CPU)와 0.389(GPU), 1D-CNN 0.405와 0.406, 1D-CNN + Kimodo 0.444와 0.440이었다 (보고서 4.6, 8장). 그래서 짝 비교는 같은 컴퓨터에서 돌린 결과끼리만 한다.
 
 ### 재실행 순서 (제공 코드 p1 → p1_2 → p2 → p3 → p4 와 대응)
 | 제공 코드 | 이 저장소 | 비고 |
@@ -170,7 +172,7 @@ mocap/              6장 실험마다의 계획과 결과
 plans/              실험 전에 적어 둔 계획 (13주차 계획서 포함)
 ```
 
-저장소 용량은 약 1.4GB이고 그중 약 1GB가 6장 캡처 실험의 추정기 출력(`data/gemx_out` 480MB, `data/gvhmr_out` 417MB, `data/aist_keypoints_views` 106MB)이다. 파일 하나는 모두 10MB 이하이고, GPU 없이 6장 숫자를 다시 내는 데 필요해서 같이 올렸다. 분류(1~5장)만 재현할 때는 이 폴더들이 필요 없다.
+저장소 용량은 약 2.3GB이고 그중 약 1.8GB가 6장 캡처 실험의 추정기 출력(`data/gemx_out` 860MB, `data/gvhmr_out` 700MB, `data/gvhmr_out_stitch` 110MB, `data/aist_keypoints_views` 106MB)이다. 파일 하나는 모두 10MB 이하이고, GPU 없이 6장 숫자를 다시 내는 데 필요해서 같이 올렸다. 분류(1~5장)만 재현할 때는 이 폴더들이 필요 없고, `git clone --depth 1`로 받으면 기록을 빼고 받아 조금 빠르다.
 
 ## 외부 데이터·모델 출처
 - AIST++ 3D 관절 좌표와 카메라 파라미터: Li, Yang, Ross, Kanazawa, "AI Choreographer: Music Conditioned 3D Dance Generation with AIST++", ICCV 2021. 주석은 Google LLC, CC BY 4.0 (https://google.github.io/aistplusplus_dataset/). `data/aist_gt/`는 그중 30시퀀스의 3D 관절 좌표와 c01 카메라 파라미터만 골라 npz로 바꾼 것이다.
