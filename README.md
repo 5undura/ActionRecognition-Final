@@ -58,7 +58,7 @@ python s8_demo_overlay.py --tag final_cnn_raw_kimodo --from-predict      # 원�
 ```
 - 화면 위쪽은 지금 예측한 발차기와 확률(시드 3개 모델 평균), 세 클래스 확률 막대, 아래쪽은 영상 전체 판정과 맞음·틀림이다. 다리가 올라가지 않은 장면은 `Standing, not judged`로 표시하고 판정에 넣지 않는다. 30프레임 창에 들어가지 않은 프레임(사람이 안 잡혔거나 구간 끝)은 `Not judged`로 표시한다.
 - `s89_predict.py`는 `sources.csv`에서 제외한 영상(`use=no`, 저장소에 키포인트만 남아 있는 VGdF)을 건너뛰어서 test 9영상만 예측한다.
-- 제출한 데모 영상은 HyperFrames(HTML을 영상으로 렌더링하는 도구)로 만들었다. `s93_hyperframes_demo.py`가 소개, 처리 흐름, test 9영상(영상마다 첫 발차기 2초 전부터 최대 16초), 세 모델 비교 장면을 `demo_hf/`에 HTML로 쓰고, HyperFrames가 이것을 mp4로 렌더링한다. 원본 영상 버전은 `s0_download_sources.py`로 test 영상을 받은 뒤 만들고, `--skeleton`을 붙이면 영상 없이 키포인트 뼈대로 만든다. Node.js와 ffmpeg가 필요하다. 영상은 저장소에 올리지 않는다.
+- 제출한 데모 영상은 HyperFrames(HTML을 영상으로 렌더링하는 도구)로 만들었다. `s93_hyperframes_demo.py`가 소개, 처리 흐름, test 9영상(영상마다 최대 16초, 관절이 잘 잡힌 발차기가 가장 많이 들어가는 구간), 세 모델 비교 장면을 `demo_hf/`에 HTML로 쓰고, HyperFrames가 이것을 mp4로 렌더링한다. 원본 영상 버전은 `s0_download_sources.py`로 test 영상을 받은 뒤 만들고, `--skeleton`을 붙이면 영상 없이 키포인트 뼈대로 만든다. Node.js와 ffmpeg가 필요하다. 영상은 저장소에 올리지 않는다.
 
 ```bash
 python s93_hyperframes_demo.py --tag final_cnn_raw_kimodo            # 원본 영상 버전 (--skeleton: 뼈대 버전)

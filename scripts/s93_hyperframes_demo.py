@@ -325,7 +325,13 @@ def main():
         kp = ROOT / "data" / "test_keypoints" / tl["actual"] / f"{tl['video']}.npz"
         src_fps = float(np.load(kp)["fps"]) if kp.exists() else 30.0
         kicks = [e["frame"] for e in tl["frames"] if e["kick"]]
-        start = max(0, (kicks[0] if kicks else 0) - int(2 * src_fps))
+        # 발차기 2초 전부터 시작하는 후보 중, 관절이 25개 이상 잡힌 발차기 프레임이 가장 많이 들어가는 구간을 쓴다.
+        # (첫 발차기부터 자르면 AL09처럼 앞부분이 하체 클로즈업이라 사람이 거의 안 잡히는 영상이 있다)
+        vis = (np.load(kp)["image"][:, :, 3] > 0.3).sum(1) >= 25 if kp.exists() else None
+        win = int(a.max_sec * src_fps)
+        cands = sorted({max(0, f - int(2 * src_fps)) for f in kicks}) or [0]
+        good = [f for f in kicks if vis is None or (f < len(vis) and vis[f])]
+        start = max(cands, key=lambda s: (sum(s <= f < s + win for f in good), -s))
         n = int(a.max_sec * src_fps)
         if a.skeleton:
             n = skeleton_clip(kp, start, n, out / "assets" / "clips" / f"{cid}.mp4")
