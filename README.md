@@ -134,7 +134,7 @@ python mocap/run.py --from-gemx data/gemx_out/aist/gBR_sBM_c01_d04_mBR0_ch01.npz
 ```
 provided/                      교수님 제공 코드 원본 (수정하지 않음)
 sources.csv                    영상 주소·구간·채널·클래스·용도 (원본 영상은 올리지 않음)
-scripts/s0~s15, s20_seed_compare, s21b_video_bootstrap, s88~s93, k0~k2, z0, z9, z_*
+scripts/s0~s15, s20_seed_compare, s21b_video_bootstrap, s88~s94, k0~k2, z0, z9, z_*
                                데이터 받기 → 키포인트 → 데이터셋 → 학습·교차검증 → 최종 test → 데모·그림
                                (k0~k2는 Kimodo 합성, z*는 5.7절 Z 실험, s92는 평가 이후 실험, models.py·common.py는 공용)
 data/raw_keypoints, test_keypoints   학습·검증 23영상, test 9영상의 MediaPipe 좌표
