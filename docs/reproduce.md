@@ -50,7 +50,7 @@ results/
   figures/, analysis/  보고서 그림과 영상별 분석
   curves/              학습 과정 실험의 epoch별 곡선 (s15)
   capture/             캡처 정확도 결과 (s17). aist_fps30.json, aist_fps60.json, summary.md
-  E1_*~E4_*/, experiments.md   초기 실험(E1~E4) 결과
+  early_split/         초기 고정 분할 실험(E1~E4) 결과와 experiments.md
 ```
 
 ## 실행 순서

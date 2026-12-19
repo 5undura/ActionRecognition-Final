@@ -9,7 +9,7 @@
   E4b E4a + 드롭아웃 0.3 + weight decay 1e-4 + early stopping 8 ← 정규화만 바꿈 (E4a 대비)
 E4는 E3 결과를 보고 입력을 고르므로 E3가 끝난 뒤 실행된다 (--stage 로 나눠 돌릴 수도 있음).
 
-출력: results/experiments.md (표), results/experiments.json, 각 실행 결과는 results/<tag>/
+출력: results/early_split/experiments.md (표), experiments.json, 각 실행 결과는 results/early_split/<tag>/
 사용: python s5_experiments.py               (전부)
       python s5_experiments.py --stage 1     (E1~E3만)  /  --stage 2 (E4만)
       python s5_experiments.py --epochs 5    (빠른 확인용)
@@ -50,7 +50,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--min-motion", type=float, default=0.0, help="모든 실험에 같은 움직임 필터 적용")
     ap.add_argument("--data-dir", default=str(DATA_DIR))
-    ap.add_argument("--results-dir", default=str(RESULTS_DIR))
+    ap.add_argument("--results-dir", default=str(RESULTS_DIR / "early_split"))
     a = ap.parse_args()
     res_dir = Path(a.results_dir)
     jpath = res_dir / "experiments.json"
